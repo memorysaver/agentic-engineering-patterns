@@ -95,6 +95,16 @@ v4 was a bundle of Agent Skills installed with `npx skills`. It is kept on the [
 
 A v4 project does not change behavior by installing the binary; the switch is an explicit migration.
 
+## Built with AEP
+
+Open-source projects developed with AEP:
+
+| Project | What it is | How it uses AEP |
+| --- | --- | --- |
+| [bungo](https://github.com/memorysaver/bungo) | A system that helps AI agents write copy, implemented as a single-file Node CLI. | Its `AGENTS.md` sends agents to `aep --skill` and its rules index; `.aep/config.toml` declares its stores, checks and policy. |
+
+To add your project, open a pull request that adds a row to this table: its name with a link, one line on what it is, and how it uses AEP.
+
 ## Documentation
 
 - [Native CLI and configuration](docs/workflow/aep-v5-cli.md)
