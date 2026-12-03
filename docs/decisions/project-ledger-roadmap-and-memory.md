@@ -71,7 +71,7 @@ project-rules/
   README.md                      # task/path -> applicable maintenance rules
   context.md                     # this project's source/authority routing
   aep.md                         # project workflow; links to CLI configuration
-  skills/                        # optional project-owned procedures, e.g. monet-*
+  skills/                        # optional project-owned procedures
 project-ledger/
   index.yaml                     # schema version and store locations
   stories/<story-id>.yaml         # one work item; retains existing ID

@@ -1,11 +1,11 @@
 # AEP v3.2.0 Downstream Migration Playbook
 
-**Status:** proven end-to-end on SIBYL, 2026-07-16 (PRs memorysaver/SIBYL#10 + #11, both merged) ·
+**Status:** proven end-to-end on Project D, 2026-07-16 (PRs Project D #10 + #11, both merged) ·
 **Applies to:** any consumer repo re-pinning v2.5.0 → v3.2.0 ·
 **Companions:** [`aep-v3.0.0-migration-guide.md`](aep-v3.0.0-migration-guide.md) (the v2.x→v3.0.0
 lean-skills cutover mechanics this jump crosses),
 [`audits/2026-07-15-project-b-v2.5.0-to-v3.0.0-compatibility.md`](audits/2026-07-15-project-b-v2.5.0-to-v3.0.0-compatibility.md),
-and SIBYL's instantiations: `docs/reviews/2026-07-16-aep-v3.2.0-migration-audit.md` (audit shape) +
+and Project D's instantiations: `docs/reviews/2026-07-16-aep-v3.2.0-migration-audit.md` (audit shape) +
 PR #11 (artifact-plane execution shape).
 
 The migration is **four phases in two PRs plus loop work**. Phases 1–2 are one PR (mechanical re-pin +
@@ -30,7 +30,7 @@ operator decisions the re-pin must not smuggle in.
    actuals only (budget-box cold start).
 6. **Human stop-loss until the tier cap lands** — if an eval loop repeats same-class findings for two
    consecutive rounds, stop and surface evidence (rounds, tokens, USD) to the human. The measured
-   SIBYL/project-b failure mode is unbounded repeated verification; the cap is Phase-4 work, so until it
+   failure mode in Project D and Project B is unbounded repeated verification; the cap is Phase-4 work, so until it
    exists the human IS the cap.
 
 ## Phase 1 — Mechanical re-pin (PR 1, ~30 min)
@@ -53,7 +53,7 @@ operator decisions the re-pin must not smuggle in.
    - Blast radius: `git status` touches only `aep-*` + `skills-lock.json`. The project-owned
      `skills/e2e-test/` and non-AEP skills must be untouched.
 7. **Cutover safety (per repo):**
-   - Live worktrees/workspaces: does any in-flight worker read the vendored tree mid-story? (SIBYL's
+   - Live worktrees/workspaces: does any in-flight worker read the vendored tree mid-story? (Project D's
      kernel worktrees don't — verify per repo. An AEP-launched `.feature-workspaces/` worker DOES:
      quiesce it first per the v3.0.0 guide.)
    - AEP autopilot state: paused / zero workspaces, or quiesce.
@@ -90,7 +90,7 @@ continuation contract every later session executes against.
   is what turns the migration from compliance into a fix for the repo's real cost problem.
 
 Close the audit with: an ordered execution plan (§5-style), **one backlog story** for the self-owned
-sync (SIBYL-202-pattern: single-source PASS rule, `failure_class` typed findings, additive signals,
+sync (D-202-pattern: single-source PASS rule, `failure_class` typed findings, additive signals,
 template parity, retire dead skills), and named follow-ups (F1 tier-cap = the actual un-sticker,
 F2 budget-box activation, F3 evidence-class reconciliation, F4 env preflight in the repo's loop).
 
@@ -108,7 +108,7 @@ hygiene; explicitly NOT the self-loop plane; in-flight stories untouched).
 3. Re-ground the repo's verification-adjacent backlog stories on the vendored canon
    (`aep-gen-eval/references/verification-economics.md` sections) so builders implement the upstream
    schema instead of re-deriving it.
-4. **Functionally verify, never just emit** (the step that caught a real bug on SIBYL: a probe whose
+4. **Functionally verify, never just emit** (the step that caught a real bug on Project D: a probe whose
    CLI invocation always exited 0/2 would have refused valid providers):
    - `bash -n` both scripts, then RUN them: derive-recipe against a real diff (expect the referee
      floor / a synthetic sensitive-path touch → deep), preflight all three paths (required-met exit 0,
@@ -122,17 +122,17 @@ hygiene; explicitly NOT the self-loop plane; in-flight stories untouched).
 1. Land in-flight stories under their original contracts; close the current layer.
 2. **The first post-migration layer gate** uses the new evidence template: named tamper-evident class
    (the repo's existing digest/CI machinery usually qualifies — name it), budget box with actuals only.
-3. Dispatch the sync story (SIBYL-202-pattern), then F1 (tier-derived round cap + recipe consumption in
+3. Dispatch the sync story (D-202-pattern), then F1 (tier-derived round cap + recipe consumption in
    the repo's loop) — F1 is what actually changes the cost curve; everything before it is plumbing.
 4. Calibration stays record-only until ≥2 layers of accounting data exist in THIS repo.
 
 ## Per-repo variance checklist
 
-Before starting, answer these five questions — they are where repos differ, and every SIBYL-specific
+Before starting, answer these five questions — they are where repos differ, and every Project D-specific
 choice above came from one of them:
 
 1. **Layout**: where do real skill files live vs symlinks? (Match the repo's existing non-AEP pattern.)
-2. **Self-implementing?** If the repo's product runs its own agent loop (SIBYL), Plane B is the bulk of
+2. **Self-implementing?** If the repo's product runs its own agent loop (Project D), Plane B is the bulk of
    the work; if it's a plain consumer (project-b), Plane B collapses to AGENTS.md wording checks.
 3. **In-flight work**: what is mid-build right now, and does its worker read the vendored tree?
 4. **Policy reality**: dogfood target / live_policy / milestone gates / trust-boundary paths are

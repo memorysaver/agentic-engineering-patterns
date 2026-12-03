@@ -4,7 +4,7 @@ Result: native migration applied and post-migration orientation completed in an 
 
 ## Snapshot and binaries
 
-- Original: `/home/memorysaver/Work/github/Project A`, clean `main` at `1de339116c11c9a7a8f6de12c638cdb677b98d46` before and after; original unchanged: `True`.
+- Original: `~/Work/github/Project A`, clean `main` at `1de339116c11c9a7a8f6de12c638cdb677b98d46` before and after; original unchanged: `True`.
 - Independent clone: `/tmp/aep-project-a-pilot-rly6kn3y/Project A`, no Git remotes. Pilot checkpoint `7e09f476b2b654220f3b446b0ff32e2ccfc5273b`, clean. Ignored runtime state, machine-local settings, dependency outputs and production memory vault were not copied. Tracked project hooks were preserved.
 - Original release candidate AEP 5.0.0-preview.1 source `808fa3e`, binary SHA-256 `d0b8a6ff43014e5e12cda86ec3ea6dad71f55dd78c0a4c2db4a782d0a6a948ef`.
 - First central collision repair used for apply: `/tmp/aep-pilot-id-fix`, SHA-256 `11b980c3db187bdec9c520f1f6dbd176b795081c0b7bf5d45953cdd0777b771e`.

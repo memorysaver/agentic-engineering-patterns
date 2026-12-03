@@ -4,7 +4,7 @@
 
 Full cutover is blocked honestly; no live checkout was modified. AEP 5.0.0-preview.1 initialization works and preserves the default v4 owner. Apply rejects unresolved context rather than converting this active research project incompletely.
 
-- Original: `/home/memorysaver/Work/github/Project C`, clean HEAD `e551a2ab368cb7f3b439e1a40a6596d4a4323987`.
+- Original: `~/Work/github/Project C`, clean HEAD `e551a2ab368cb7f3b439e1a40a6596d4a4323987`.
 - Candidate source: `808fa3e29530311ddc3fae942cde9ad1a1a98d0f`; binary `/tmp/aep-preview-release-uqtkfv0t/extracted/aep`.
 - Isolated independent clone: `/tmp/aep-project-c-pilot-ga18j4vs/repo`; origin removed. No original `.venv`, `.dev-workflow`, credentials or runtime jobs copied; existing original Python interpreter used read-only with isolated cwd, sanitized environment and bytecode disabled.
 - Evidence: `/tmp/aep-project-c-pilot-ga18j4vs/evidence`. Exact command argv, exit codes, stdout/stderr are retained in per-command JSON.

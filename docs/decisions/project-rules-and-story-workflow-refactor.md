@@ -52,7 +52,7 @@ project-rules/
   devops.md
   release.md
   aep.md                        # workflow; links to CLI pin/configuration
-  skills/                       # optional project-owned procedures, e.g. monet-*
+  skills/                       # optional project-owned procedures
   packages/
     web.md
     server.md
@@ -226,7 +226,7 @@ observation -> diagnosis -> smallest useful correction -> candidate diff
 | One-time incident or uncertain cause | Lesson with evidence; no new rule yet |
 | Wrong/missing executable setting | Fix the configuration or test before adding prose |
 | Stable project-specific maintenance requirement | Scoped `project-rules/` entry |
-| Repeated project procedure | Project-owned skill under its project prefix, such as `monet-` |
+| Repeated project procedure | Project-owned skill under its project prefix |
 | Defect in reusable AEP behavior | AEP decision and upstream skill PR, then release/re-pin |
 | Changed product assumption or desired behavior | Existing story/design/reflect product path |
 
@@ -234,7 +234,7 @@ A candidate records the observed failure, evidence/attempt, proposed scope, why 
 
 Workers may record lessons and prepare candidate diffs within task authorization. Adoption follows existing project authority: normal reviewed PRs by default, or an explicit standing policy for automatic changes within a narrow scope. This is not a new confirmation question for every lesson. Changes to permissions, verification floors, merge/deployment authority, or global agent policy need the corresponding authorization and independent validation. The same run cannot rewrite its acceptance criteria to make itself pass.
 
-Built-in AEP guidance changes in AEP source and ships with a CLI release. Put project-specific behavior in project rules or local procedures such as `monet-*`, exposed through `aep skills`; send reusable changes upstream. Existing vendored AEP copies are not the learning surface. Record the CLI/instruction release and design/rule revision used by each attempt. Apply an adopted rule to new attempts; explicitly restart affected work when a correction must apply immediately.
+Built-in AEP guidance changes in AEP source and ships with a CLI release. Put project-specific behavior in project rules or local procedures, exposed through `aep skills`; send reusable changes upstream. Existing vendored AEP copies are not the learning surface. Record the CLI/instruction release and design/rule revision used by each attempt. Apply an adopted rule to new attempts; explicitly restart affected work when a correction must apply immediately.
 
 **Acceptance:** a repeated deploy configuration error becomes a scoped config fix or DevOps rule with a reproduction check, not a generic AGENTS warning. Duplicate lessons propose one amendment. A failed candidate is not activated. A rollout regression can revert the rule without deleting the evidence. Rule removal is evaluated as carefully as rule addition.
 

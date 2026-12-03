@@ -40,7 +40,7 @@ These results are simulated instruction interpretation, not proof of autonomous 
 ## Local preview artifact and observation
 
 - Version remains `5.0.0-preview.1`; no tag or public release was created.
-- Installed binary: `/home/memorysaver/.local/share/aep/builds/98689e4053158a96/bin/aep` via `~/.local/bin/aep`.
+- Installed binary: `~/.local/share/aep/builds/98689e4053158a96/bin/aep` via `~/.local/bin/aep`.
 - SHA-256: `98689e4053158a9619df4199bbcd8de1aa6c63de4b2a86aacb52cdb365f0d572`.
 - Archive SHA-256: `7dc067e6cfad728c1d56da45280511a1675a5d39c96e2a38e74d7704be32b72f`.
 - Build provenance and previous executable path: `~/.local/share/aep/builds/98689e4053158a96/manifest.json`. Prior binary retained for rollback.

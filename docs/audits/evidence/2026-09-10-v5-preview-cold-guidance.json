@@ -1,7 +1,7 @@
 {
   "observed_at": "2026-09-10T07:22:33.018616+00:00",
   "observer": "cold_guidance_review (independent reader; did not author guidance)",
-  "repository": "/home/memorysaver/Work/github/agentic-engineering-patterns",
+  "repository": "~/Work/github/agentic-engineering-patterns",
   "catalog": {
     "cli_version": "5.0.0-preview.1",
     "data": {

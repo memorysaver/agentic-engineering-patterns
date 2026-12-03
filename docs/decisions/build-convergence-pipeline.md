@@ -1,10 +1,10 @@
 # Build Convergence Pipeline: Gather, Distill, Reflect
 
-Why build-time runtime signal dies at `git worktree remove` while the methodology's whole purpose is retrospective and distillation-into-skills — and how to carry that signal into the archive, synthesize it per layer, and feed it back through `/aep-reflect`. Proven downstream in SIBYL across 21 layers; this document upstreams the project-agnostic shape. Complements [deterministic-orchestration.md](deterministic-orchestration.md) — the gather-before-archive ordering invariant proposed here is exactly the class of mechanical step that document argues must not live as recallable prose.
+Why build-time runtime signal dies at `git worktree remove` while the methodology's whole purpose is retrospective and distillation-into-skills — and how to carry that signal into the archive, synthesize it per layer, and feed it back through `/aep-reflect`. Proven downstream in Project D across 21 layers; this document upstreams the project-agnostic shape. Complements [deterministic-orchestration.md](deterministic-orchestration.md) — the gather-before-archive ordering invariant proposed here is exactly the class of mechanical step that document argues must not live as recallable prose.
 
 > **Status:** Accepted — implemented in **v2.7.0** (PR #22). This document records the design precisely; the implementation was reviewed against it. It changes how AEP works, so it lives in `decisions/` per the [docs routing guide](../README.md).
 
-> **Sourcing note:** The pipeline below was designed, implemented, and dogfooded in SIBYL (`SIBYL/docs/AEP-improvement-suggestion/2026-07-06-build-convergence-pipeline.md`, Status: implemented in SIBYL as SIBYL-owned determinism). SIBYL's harness-specific machinery (its `wrap-gather` / `distill` CLIs and YAML splice transactions) stays downstream; what upstreams here is the abstract three-phase shape and its determinism boundary.
+> **Sourcing note:** The pipeline below was designed, implemented, and dogfooded in Project D (`project-d/docs/AEP-improvement-suggestion/2026-07-06-build-convergence-pipeline.md`, Status: implemented in Project D as Project D-owned determinism). Project D's harness-specific machinery (its `wrap-gather` / `distill` CLIs and YAML splice transactions) stays downstream; what upstreams here is the abstract three-phase shape and its determinism boundary.
 
 ---
 
@@ -116,7 +116,7 @@ Reflect thus consumes **one converged, distilled source** per layer instead of r
 
 ## Granularity: layer-only, deliberately
 
-Distillation fires at the **layer** gate, not per story. Patterns emerge across a layer; per-story distillation would multiply cost and dilute signal (SIBYL evaluated both and chose layer-only). Gather, by contrast, is per-story — it must be, since the worktree dies per-story. **Open question recorded for a future revision:** whether to offer an optional per-story distillation mode hanging off the same execution records; nothing in this design precludes it.
+Distillation fires at the **layer** gate, not per story. Patterns emerge across a layer; per-story distillation would multiply cost and dilute signal (Project D evaluated both and chose layer-only). Gather, by contrast, is per-story — it must be, since the worktree dies per-story. **Open question recorded for a future revision:** whether to offer an optional per-story distillation mode hanging off the same execution records; nothing in this design precludes it.
 
 ---
 
@@ -159,14 +159,14 @@ Each phase is independently shippable; **nothing is removed or renumbered** — 
 
 ---
 
-## Worked example: one SIBYL layer, end to end
+## Worked example: one Project D layer, end to end
 
 - Eight stories build in worktrees; each `/aep-wrap` step 2.5 writes `openspec/changes/<id>/convergence/execution-record.yaml` (lessons + three gen-eval rounds + review findings + `cost_usd` from `signals/status.json`); the archive commit carries each record into `openspec/changes/archive/`.
 - The eighth story completes the layer. The wrap's Layer Distillation check finds all stories completed and no `retrospectives/layer-21.md` → spawns the isolated distiller, which reads eight archived records and writes the retrospective plus a distillation: two `refinements` targeting layer 22, one `skill_amendment` proposing a build-skill guardrail, one `weak_area` (flaky seeding).
 - The next `/aep-reflect` ingests the distillation via the adapter: the human confirms both refinements (slotted into layer 22), routes the skill amendment to the changelog as a proposed change (applied by hand after review), and reclassifies the weak area as a discovery.
 - Cost of the whole pipeline beyond wrap's existing work: one subagent run per **layer**, not per story.
 
-(SIBYL ran exactly this loop for its layer 21 — the distillation artifacts are `SIBYL/docs/retrospectives/layer-21.md` + `layer-21.distillation.yaml`.)
+(Project D ran exactly this loop for its layer 21 — the distillation artifacts are `project-d/docs/retrospectives/layer-21.md` + `layer-21.distillation.yaml`.)
 
 ---
 
@@ -182,7 +182,7 @@ Each phase is independently shippable; **nothing is removed or renumbered** — 
 
 ## References
 
-- `SIBYL/docs/AEP-improvement-suggestion/2026-07-06-build-convergence-pipeline.md` — the originating downstream proposal; SIBYL's `execution-record.yaml` / `distillation.yaml` and `wrap-gather` / `distill` CLIs are the reference implementation (harness-specific; not upstreamed as-is).
+- `project-d/docs/AEP-improvement-suggestion/2026-07-06-build-convergence-pipeline.md` — the originating downstream proposal; Project D's `execution-record.yaml` / `distillation.yaml` and `wrap-gather` / `distill` CLIs are the reference implementation (harness-specific; not upstreamed as-is).
 - [deterministic-orchestration.md](deterministic-orchestration.md) — the companion proposal: gather-before-archive is an ordering invariant of exactly the class it argues belongs behind mechanism, and the distillation trigger's file-existence idempotence is an instance of its world-derived resumability.
 - `skills/product-context/_shared/references/telemetry-ingestion.md` — the `dogfood_report` adapter (`:49-98`) this design mirrors: file-glob source, hint-only classes, dedupe-only idempotency.
 - `skills/agentic-development-workflow/wrap/SKILL.md` — the lifecycle this slots into (steps `:57-173`, Reflect and Advance `:187-252`).

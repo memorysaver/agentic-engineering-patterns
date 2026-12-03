@@ -5,7 +5,7 @@ Date: 2026-09-10. Result: **isolated migration applied; source preservation, str
 ## Candidate and isolation
 
 - Final inspected binary: `/tmp/aep-preview-final-7x626jh8/extracted/aep`, version `5.0.0-preview.1`, SHA-256 `11195ffddc9010c4cae91fa7062afd5c60defa01532a7c0736ef177862345175`.
-- Original checkout: `/home/memorysaver/Work/github/project-b`, develop, HEAD `eebcd25d1f7477b93da912d67d43bf5e4e8b7011`.
+- Original checkout: `~/Work/github/project-b`, develop, HEAD `eebcd25d1f7477b93da912d67d43bf5e4e8b7011`.
 - Independent local clone: `/tmp/aep-project-b-preview-20260910`, branch `aep-v5-preview-pilot`, source snapshot commit `7fa9542f4ce010064844dadf89106cf1f9f9dcf5`. Cloned without hardlinks, no push remote. Original Git/worktree metadata was not changed.
 - Snapshot includes only the four current non-host dirty inputs (commits convention, CI draft, two setup notes) and a new tracked consumer review. Local concurrency-hook settings were kept outside version control. No ignored workstation settings, credentials, `.env`, dependencies, runtime state, services, external provider calls or production operations were copied/run.
 - Native migration changes are left uncommitted in the isolated clone for inspection. Original checkout still has its initial five dirty paths and unchanged HEAD.

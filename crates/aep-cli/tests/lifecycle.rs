@@ -255,19 +255,19 @@ fn offline_guidance_and_idempotent_setup() {
     assert_eq!(before, fs::read(root.join("AGENTS.md")).unwrap());
     write(
         root,
-        "project-rules/skills/monet-test/SKILL.md",
-        "---\nname: monet-test\ndescription: Project-specific test procedure.\n---\n\nRead project-rules/README.md.\n",
+        "project-rules/skills/example-test/SKILL.md",
+        "---\nname: example-test\ndescription: Project-specific test procedure.\n---\n\nRead project-rules/README.md.\n",
     );
     assert!(
         call(root, &["--skill"], 0)
             .to_string()
-            .contains("monet-test")
+            .contains("example-test")
     );
     let config_path = root.join(".aep/config.toml");
     let mut config: aep_core::Config =
         toml::from_str(&fs::read_to_string(&config_path).unwrap()).unwrap();
     config.stores.rules = "./project-rules/".into();
-    config.skill_paths = vec!["project-rules/skills/monet-test".into()];
+    config.skill_paths = vec!["project-rules/skills/example-test".into()];
     fs::write(&config_path, toml::to_string(&config).unwrap()).unwrap();
     write(root, "package/.aep/config.toml", "cli_version = '6.0.0'\n");
     let nested = Command::new(env!("CARGO_BIN_EXE_aep"))
@@ -287,7 +287,7 @@ fn offline_guidance_and_idempotent_setup() {
             .as_array()
             .unwrap()
             .iter()
-            .filter(|s| s["name"] == "monet-test")
+            .filter(|s| s["name"] == "example-test")
             .count(),
         1
     );

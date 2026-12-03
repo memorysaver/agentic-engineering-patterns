@@ -4,7 +4,7 @@ An empirical law from running AEP's orchestration loop at scale: **every orchest
 
 > **Status:** Accepted — implemented in **v2.7.0** (PR #22, shared with build-convergence-pipeline.md). This document records the design precisely; the implementation was reviewed against it. It changes how AEP works, so it lives in `decisions/` per the [docs routing guide](../README.md).
 
-> **Sourcing note:** Sourced from SIBYL layers 15–21 (`SIBYL/docs/AEP-improvement-suggestion/2026-07-10-deterministic-orchestration-upstream-notes.md` and the full reflection in `SIBYL/docs/design/2026-07-10-deterministic-orchestration.md`: phenomena inventory, three-way design comparison, the L21 verb slice). SIBYL's concrete machinery — its `story dispatch` / `story land` TypeScript CLI verbs and control-plane splice transactions — stays downstream; what upstreams here is the boundary, the gate pattern, and the prose-invariant fixes.
+> **Sourcing note:** Sourced from Project D layers 15–21 (`project-d/docs/AEP-improvement-suggestion/2026-07-10-deterministic-orchestration-upstream-notes.md` and the full reflection in `project-d/docs/design/2026-07-10-deterministic-orchestration.md`: phenomena inventory, three-way design comparison, the L21 verb slice). Project D's concrete machinery — its `story dispatch` / `story land` TypeScript CLI verbs and control-plane splice transactions — stays downstream; what upstreams here is the boundary, the gate pattern, and the prose-invariant fixes.
 
 ---
 
@@ -123,9 +123,9 @@ All changes are prose-additive — annotations, warnings, and one new reference 
 
 ---
 
-## Worked example: the landing verb SIBYL built
+## Worked example: the landing verb Project D built
 
-SIBYL moved the mechanical half of its per-story loop behind two CLI verbs; the landing verb runs eight steps — scope-gate → merge → verify → gather → archive → flip → align → teardown — as a **world-derived resumable step machine**. Each effectful step is guarded by a postcondition from the probe catalog above; a run killed after `merge` and re-invoked skips straight past `merged == true` to `verify` (a gate — always re-runs), and a fully-landed story re-runs as a no-op with exit 0. Every refusal is named (`REFUSING [diff-scope]` lists each out-of-scope file; `HALT [verify-failed]` stops _before_ archive and flip, leaving main on the merge commit). The layer that built the verbs landed its own final story through them — the dogfood contract held. This — not the TypeScript — is the target shape: the eight steps, the probes, and the refusal tags translate to a shell script or a Make target as readily as to a CLI.
+Project D moved the mechanical half of its per-story loop behind two CLI verbs; the landing verb runs eight steps — scope-gate → merge → verify → gather → archive → flip → align → teardown — as a **world-derived resumable step machine**. Each effectful step is guarded by a postcondition from the probe catalog above; a run killed after `merge` and re-invoked skips straight past `merged == true` to `verify` (a gate — always re-runs), and a fully-landed story re-runs as a no-op with exit 0. Every refusal is named (`REFUSING [diff-scope]` lists each out-of-scope file; `HALT [verify-failed]` stops _before_ archive and flip, leaving main on the merge commit). The layer that built the verbs landed its own final story through them — the dogfood contract held. This — not the TypeScript — is the target shape: the eight steps, the probes, and the refusal tags translate to a shell script or a Make target as readily as to a CLI.
 
 The judgment half (implementation, eval scoring, wave grouping, recovery-rung choice) stayed in a versioned skill, which is the other half of the lesson: **the fix is not "less LLM" — it is putting the WHEN and SHAPE in mechanism so the LLM spends its judgment where judgment is wanted.**
 
@@ -143,8 +143,8 @@ The judgment half (implementation, eval scoring, wave grouping, recovery-rung ch
 
 ## References
 
-- `SIBYL/docs/AEP-improvement-suggestion/2026-07-10-deterministic-orchestration-upstream-notes.md` — the originating upstream notes (Finding 1: stale base; Finding 2: prose drift vs typed gates).
-- `SIBYL/docs/design/2026-07-10-deterministic-orchestration.md` — the full evidence base: phenomena inventory (§1), three-way design comparison (§2), determinism boundary (§3), the L21 verb slice (§4).
+- `project-d/docs/AEP-improvement-suggestion/2026-07-10-deterministic-orchestration-upstream-notes.md` — the originating upstream notes (Finding 1: stale base; Finding 2: prose drift vs typed gates).
+- `project-d/docs/design/2026-07-10-deterministic-orchestration.md` — the full evidence base: phenomena inventory (§1), three-way design comparison (§2), determinism boundary (§3), the L21 verb slice (§4).
 - [build-convergence-pipeline.md](build-convergence-pipeline.md) — companion proposal; its gather-before-archive invariant and file-existence distill idempotence are instances of this document's ordering-invariant and world-derived-resumability classes.
 - `skills/agentic-development-workflow/launch/SKILL.md:61` — the existing unpushed-commit ABORT: AEP's one prior acknowledgment of the base-freshness invariant class.
 - `skills/patterns/executor/references/backends.md:462-467` — the existing AEP-worktrees-vs-host-isolation preference this proposal sharpens into a named hazard.

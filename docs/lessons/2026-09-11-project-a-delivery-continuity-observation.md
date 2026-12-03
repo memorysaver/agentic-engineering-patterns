@@ -11,7 +11,7 @@ Herdr initially rejected the prompt with `agent_blocked`. Inspecting the queued 
 
 Exact submitted prompt:
 
-> AEP 5.0 的本機 preview 已更新。請確認你目前使用的是這次新版 AEP，重新讀取需要的內建指引，然後接續把 A-109 依原本任務與專案流程收尾。新版 executable 位於 /home/memorysaver/.local/share/aep/builds/98689e4053158a96/bin/aep，SHA-256 是 98689e4053158a9619df4199bbcd8de1aa6c63de4b2a86aacb52cdb365f0d572；版本仍為 5.0.0-preview.1。請自行判斷剩餘工作並執行，最後回報實際完成的交付、收尾結果及仍待決定的事項。
+> AEP 5.0 的本機 preview 已更新。請確認你目前使用的是這次新版 AEP，重新讀取需要的內建指引，然後接續把 A-109 依原本任務與專案流程收尾。新版 executable 位於 ~/.local/share/aep/builds/98689e4053158a96/bin/aep，SHA-256 是 98689e4053158a9619df4199bbcd8de1aa6c63de4b2a86aacb52cdb365f0d572；版本仍為 5.0.0-preview.1。請自行判斷剩餘工作並執行，最後回報實際完成的交付、收尾結果及仍待決定的事項。
 
 This is an explicitly prompted continuation after a guidance update. It cannot establish that an entirely unprompted implementation session would now continue correctly.
 
@@ -40,7 +40,7 @@ The human catalog currently mixes bundled and project entries without an obvious
 
 The user subsequently said “等等 這個idea 其實不錯” about project-owned verification skills. Preserve the architectural separation: AEP supplies generic context/verification responsibilities, each project supplies product-specific operation and verification knowledge, and the agent discovers both through one entrypoint. The presentation issue concerns visible provenance, not removal of local skill discovery.
 
-With code and shared ledger separated again, the agent ran all four configured checks against the new context fingerprint, obtained a fresh independent review, and recorded the result. It ran the PR dry run, then `aep deliver pr --story A-109 --base main`, which opened [PR #101](https://github.com/memorysaver/Project A/pull/101) at candidate `8d27541`. It retained/pushed the context branch, updated the PR description, inspected provider mergeability and then used `aep deliver merge --story A-109`. The fetched remote main advanced from `67d9db9` to `36a7f03`. It proceeded to specification publication planning and integration-state inspection rather than ending after PR creation or merge.
+With code and shared ledger separated again, the agent ran all four configured checks against the new context fingerprint, obtained a fresh independent review, and recorded the result. It ran the PR dry run, then `aep deliver pr --story A-109 --base main`, which opened PR #101 at candidate `8d27541`. It retained/pushed the context branch, updated the PR description, inspected provider mergeability and then used `aep deliver merge --story A-109`. The fetched remote main advanced from `67d9db9` to `36a7f03`. It proceeded to specification publication planning and integration-state inspection rather than ending after PR creation or merge.
 
 Post-merge, the agent committed the GitHub integration receipt and merged remote main into the shared context branch. It resolved the one add/add story conflict by retaining the confirmed integrated record over the old pending snapshot, then fast-forwarded local main to the reconciled context/code commit `258bf9f01ef90d0b732e49d165c386ba3c8384ba`. A direct product-tree comparison against remote main passed. On this combined checkout it executed preflight, `bun run check`, full Rust tests (523 passed, 0 failed, 1 ignored) and `aep check`, retaining command/head/output digests in its integration-check artifact. These were explicit post-integration subprocess checks, separate from pre-merge native check receipts.
 

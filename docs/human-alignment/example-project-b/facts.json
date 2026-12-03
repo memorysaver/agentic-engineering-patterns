@@ -1833,7 +1833,7 @@
         },
         {
           "id": "LR-033",
-          "title": "Add agents@0.11.9 and LoopliaAgent DO skeleton",
+          "title": "Add agents@0.11.9 and ProjectBAgent DO skeleton",
           "status": "completed",
           "stage": 5,
           "exception": null,
@@ -2044,7 +2044,7 @@
         },
         {
           "id": "LR-050",
-          "title": "packages/agent-runtime + LoopliaAgent fiber tools (run_long_shell, cancel_story) + STATE_DELTA progress emission",
+          "title": "packages/agent-runtime + ProjectBAgent fiber tools (run_long_shell, cancel_story) + STATE_DELTA progress emission",
           "status": "completed",
           "stage": 5,
           "exception": null,
@@ -2163,7 +2163,7 @@
         },
         {
           "id": "LR-061",
-          "title": "LoopliaAgent SQLite: add email_message table + onStart migration",
+          "title": "ProjectBAgent SQLite: add email_message table + onStart migration",
           "status": "completed",
           "stage": 5,
           "exception": null,
@@ -2187,7 +2187,7 @@
         },
         {
           "id": "LR-062",
-          "title": "LoopliaAgent.onEmail — inbound handler",
+          "title": "ProjectBAgent.onEmail — inbound handler",
           "status": "completed",
           "stage": 5,
           "exception": null,
@@ -2195,7 +2195,7 @@
         },
         {
           "id": "LR-064",
-          "title": "LoopliaAgent.sendEmail — outbound handler",
+          "title": "ProjectBAgent.sendEmail — outbound handler",
           "status": "completed",
           "stage": 5,
           "exception": null,
@@ -2203,7 +2203,7 @@
         },
         {
           "id": "LR-065",
-          "title": "LoopliaAgent.listMessages / getMessage / getRaw RPC methods",
+          "title": "ProjectBAgent.listMessages / getMessage / getRaw RPC methods",
           "status": "completed",
           "stage": 5,
           "exception": null,
@@ -2302,7 +2302,7 @@
         },
         {
           "id": "LR-083",
-          "title": "LoopliaAgent: enqueue email.received / email.delivered / email.bounced events",
+          "title": "ProjectBAgent: enqueue email.received / email.delivered / email.bounced events",
           "status": "completed",
           "stage": 5,
           "exception": null,
@@ -3546,7 +3546,7 @@
           "status": "completed",
           "stage": 5,
           "exception": null,
-          "why": "The autonomous loop needs a durable, steerable target. Adds the company_north_star record (statement + objectives + success_criteria) on the LoopliaCompany supervisor SQLite — named apart from the work ledger's per-task goal_id so the two 'goal' concepts never collide — plus the fixed-id 'pursue north star' anchor task every heartbeat tick hangs on (a stable id, NOT a fresh UUID, so the unique-active-run coalescing survives anchor recreation). Foundation: without it L18-003 has nothing to pursue and there is no human-writable goal surface."
+          "why": "The autonomous loop needs a durable, steerable target. Adds the company_north_star record (statement + objectives + success_criteria) on the ProjectBCompany supervisor SQLite — named apart from the work ledger's per-task goal_id so the two 'goal' concepts never collide — plus the fixed-id 'pursue north star' anchor task every heartbeat tick hangs on (a stable id, NOT a fresh UUID, so the unique-active-run coalescing survives anchor recreation). Foundation: without it L18-003 has nothing to pursue and there is no human-writable goal surface."
         },
         {
           "id": "L18-002",
@@ -4146,7 +4146,7 @@
           "status": "completed",
           "stage": 5,
           "exception": null,
-          "why": "Same dogfood: inbound mail is PASSIVE — LoopliaCompany.onEmail -> facet.ingestInboundEmail -> #dispatchInbound -> handleInboundEmail stores the row + fans out email.received webhooks, but creates NO task and schedules NO wake. Nothing wakes the recipient employee on a reply, and the COO (which reads the supervisor work-ledger — a DIFFERENT SQLite store from the facet's email_message rows) never sees it -> the COO's status said '0 replies' while a reply sat unread (state desync). Replies must promptly wake the owner AND be visible to the COO."
+          "why": "Same dogfood: inbound mail is PASSIVE — ProjectBCompany.onEmail -> facet.ingestInboundEmail -> #dispatchInbound -> handleInboundEmail stores the row + fans out email.received webhooks, but creates NO task and schedules NO wake. Nothing wakes the recipient employee on a reply, and the COO (which reads the supervisor work-ledger — a DIFFERENT SQLite store from the facet's email_message rows) never sees it -> the COO's status said '0 replies' while a reply sat unread (state desync). Replies must promptly wake the owner AND be visible to the COO."
         },
         {
           "id": "FIX-EMAIL-PRECEDENCE",
@@ -5358,7 +5358,7 @@
       "gate_status": "passed",
       "tense": "IS",
       "settles_on": null,
-      "definition": "Agent email — inbound + outbound through LoopliaAgent. User creates <user-slug>-default@project-b.run, an external Gmail account sends a test message (with attachment) to the alias, the inbox row appears in the dashboard with parsed body + downloadable attachment, user clicks Reply, the reply lands in Gmail in the original thread, Gmail 'Show original' confirms SPF=pass + DKIM=pass + DMARC=pass. HMAC reply-routing header on outbound roundtrips back to the correct LoopliaAgent. Spam-score header captured.",
+      "definition": "Agent email — inbound + outbound through ProjectBAgent. User creates <user-slug>-default@project-b.run, an external Gmail account sends a test message (with attachment) to the alias, the inbox row appears in the dashboard with parsed body + downloadable attachment, user clicks Reply, the reply lands in Gmail in the original thread, Gmail 'Show original' confirms SPF=pass + DKIM=pass + DMARC=pass. HMAC reply-routing header on outbound roundtrips back to the correct ProjectBAgent. Spam-score header captured.",
       "completed_at": "2026-05-27T10:13:59Z",
       "source": "layer_gates[layer=4]"
     },
@@ -5843,7 +5843,7 @@
       {
         "module": "company-work-system",
         "declared": true,
-        "responsibility": "The auto-company work ledger on the LoopliaCompany supervisor DO (Layer 9a): company_task / task_run / task_comment / approval tables, atomic checkout, heartbeat wake protocol, run liveness supervision, failure taxonomy, and the task board + approval card surfaces. Layer 26 (goal-ownership recursion): goal-ownership generalizes from the single COO north-star anchor to any goal-owner (owned-goal marker + generalized routeHeartbeatWake + parametrized goal-pursuit assembler); the single cron fans out schedule-wakes to each goal-owning EMPLOYEE (wiring the dead wakeForSchedule seam through the existing one-active-run coalescing) on a per-goal cadence (active/awaiting_reply/paused); the COO throttles to a planner (#needsSupervision); heartbeat + event unify into one trigger taxonomy (buildTurnTrigger). No new clock, no per-facet scheduleEvery; trust hierarchy (hire/mission COO-only) preserved. Layer 27 (topology closure, research-note/21): the cadence lifecycle gets its WRITE paths (set_goal_cadence own-goal-scoped verb, inbound-reply reactivation, per-goal cadence_seconds honored by the fan-out enumeration); owned goals get a completion lifecycle (employee proposes in_review -> a new #needsSupervision arm wakes the COO to verify -> done + cadence done, or feedback-return); the COO gains assign_standing_goal (kind:plan approval-gated, graduating to direct-mint via a per-company autonomy setting — goal-tree depth stays 2 by construction); employees escalate structurally (tagged @default comments counted by supervision); and the strategy surface lands (strategic-tier decision-log calls, cadenced CEO briefing email, approval-gated autonomous mission changes). Layer 29 adds a read-only scoped board verb (list_company_work: own subtree full, foreign goals summary-only) and the goal-portfolio operating-state projection v2 refreshed by EMPLOYEE owned-goal turns.",
+        "responsibility": "The auto-company work ledger on the ProjectBCompany supervisor DO (Layer 9a): company_task / task_run / task_comment / approval tables, atomic checkout, heartbeat wake protocol, run liveness supervision, failure taxonomy, and the task board + approval card surfaces. Layer 26 (goal-ownership recursion): goal-ownership generalizes from the single COO north-star anchor to any goal-owner (owned-goal marker + generalized routeHeartbeatWake + parametrized goal-pursuit assembler); the single cron fans out schedule-wakes to each goal-owning EMPLOYEE (wiring the dead wakeForSchedule seam through the existing one-active-run coalescing) on a per-goal cadence (active/awaiting_reply/paused); the COO throttles to a planner (#needsSupervision); heartbeat + event unify into one trigger taxonomy (buildTurnTrigger). No new clock, no per-facet scheduleEvery; trust hierarchy (hire/mission COO-only) preserved. Layer 27 (topology closure, research-note/21): the cadence lifecycle gets its WRITE paths (set_goal_cadence own-goal-scoped verb, inbound-reply reactivation, per-goal cadence_seconds honored by the fan-out enumeration); owned goals get a completion lifecycle (employee proposes in_review -> a new #needsSupervision arm wakes the COO to verify -> done + cadence done, or feedback-return); the COO gains assign_standing_goal (kind:plan approval-gated, graduating to direct-mint via a per-company autonomy setting — goal-tree depth stays 2 by construction); employees escalate structurally (tagged @default comments counted by supervision); and the strategy surface lands (strategic-tier decision-log calls, cadenced CEO briefing email, approval-gated autonomous mission changes). Layer 29 adds a read-only scoped board verb (list_company_work: own subtree full, foreign goals summary-only) and the goal-portfolio operating-state projection v2 refreshed by EMPLOYEE owned-goal turns.",
         "files": 33,
         "units": [
           "@project-b/agent-e2e-test",
@@ -5942,7 +5942,7 @@
       {
         "module": "email-api",
         "declared": true,
-        "responsibility": "External agent surface. /v1/email/* REST and /mcp MCP server, mounted on apps/server. Validates Bearer aelk_… API keys, checks scope + rate limit + quota, RPCs into LoopliaAgent.",
+        "responsibility": "External agent surface. /v1/email/* REST and /mcp MCP server, mounted on apps/server. Validates Bearer aelk_… API keys, checks scope + rate limit + quota, RPCs into ProjectBAgent.",
         "files": 12,
         "units": [
           "@project-b/do-agent",
@@ -5964,7 +5964,7 @@
       {
         "module": "email-ingress",
         "declared": true,
-        "responsibility": "MX-level inbound handler mounted on apps/server. Resolves <alias> → userId via a single D1 lookup; dispatches into LoopliaAgent.onEmail through routeAgentEmail.",
+        "responsibility": "MX-level inbound handler mounted on apps/server. Resolves <alias> → userId via a single D1 lookup; dispatches into ProjectBAgent.onEmail through routeAgentEmail.",
         "files": 3,
         "units": [
           "server"
@@ -5973,7 +5973,7 @@
       {
         "module": "email-outbound",
         "declared": true,
-        "responsibility": "Adapter over Cloudflare Email Sending (public beta). Builds MIME with PostalMime, attaches HMAC-signed routing headers, calls env.EMAIL.send. Invoked only from LoopliaAgent.sendEmail.",
+        "responsibility": "Adapter over Cloudflare Email Sending (public beta). Builds MIME with PostalMime, attaches HMAC-signed routing headers, calls env.EMAIL.send. Invoked only from ProjectBAgent.sendEmail.",
         "files": 2,
         "units": [
           "@project-b/email-protocol"
@@ -6022,7 +6022,7 @@
       {
         "module": "project-b-agent",
         "declared": true,
-        "responsibility": "Per-user agent Durable Object (extends Cloudflare Agents SDK). Already orchestrates stories and runs Claude inference via CF AI Gateway. Layer 4 adds onEmail / sendEmail / listMessages / getMessage methods — LoopliaAgent is now also the canonical execution surface for inbound + outbound mail.",
+        "responsibility": "Per-user agent Durable Object (extends Cloudflare Agents SDK). Already orchestrates stories and runs Claude inference via CF AI Gateway. Layer 4 adds onEmail / sendEmail / listMessages / getMessage methods — ProjectBAgent is now also the canonical execution surface for inbound + outbound mail.",
         "files": 10,
         "units": [
           "@project-b/do-agent",

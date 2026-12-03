@@ -1,6 +1,6 @@
 {
   "artifact": {
-    "binary": "/home/memorysaver/.local/share/aep/builds/dcf177ca0c90eb99/bin/aep",
+    "binary": "~/.local/share/aep/builds/dcf177ca0c90eb99/bin/aep",
     "sha256": "dcf177ca0c90eb99e991eaf87130b8a7e0444e9bed13b6f2e50b9e7f393008dd"
   },
   "projects": [
@@ -163,7 +163,7 @@
   ],
   "passed": true,
   "disposable_fixture": {
-    "binary": "/home/memorysaver/.local/share/aep/builds/dcf177ca0c90eb99/bin/aep",
+    "binary": "~/.local/share/aep/builds/dcf177ca0c90eb99/bin/aep",
     "binary_sha256": "dcf177ca0c90eb99e991eaf87130b8a7e0444e9bed13b6f2e50b9e7f393008dd",
     "surfaces": [
       "embedded guidance outside source checkout",
@@ -192,13 +192,13 @@
     "clippy": true,
     "skill_checks": 4,
     "native_skills_validated": 9,
-    "mits_bun_check": true,
-    "rewarc_bun_check": true,
-    "rewarc_operational_truth": true,
+    "project_a_bun_check": true,
+    "project_c_bun_check": true,
+    "project_c_operational_truth": true,
     "review": "Two renderer findings fixed and independently rechecked; 28 downstream entrypoint changes independently reviewed with no material findings."
   },
   "archive": {
-    "path": "/home/memorysaver/.local/share/aep/builds/dcf177ca0c90eb99/aep-5.0.0-preview.1-linux-x86_64.tar.gz",
+    "path": "~/.local/share/aep/builds/dcf177ca0c90eb99/aep-5.0.0-preview.1-linux-x86_64.tar.gz",
     "sha256": "17e5d3bde8f99f2cca061196bfc9952881177babd800361692302691416a2e44"
   }
 }

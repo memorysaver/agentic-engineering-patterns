@@ -76,7 +76,7 @@ These do not verify every imported feature. Project B's broad typecheck/E2E limi
 
 ## 11. Verify a fresh clone after integration
 
-PR integration exposed a boundary that original-machine checks missed. Project B's receipt required an untracked `.claude/settings.json`; the original checkout passed, but a fresh GitHub clone failed migration verification. PR [#362](https://github.com/memorysaver/project-b/pull/362) retained that exact digest as a source-machine observation instead of a portable file requirement. Its tracked `.claude/settings.local.json` stayed mandatory. A negative control confirmed changing the tracked file still fails. No local host contents were published.
+PR integration exposed a boundary that original-machine checks missed. Project B's receipt required an untracked `.claude/settings.json`; the original checkout passed, but a fresh GitHub clone failed migration verification. PR #362 retained that exact digest as a source-machine observation instead of a portable file requirement. Its tracked `.claude/settings.local.json` stayed mandatory. A negative control confirmed changing the tracked file still fails. No local host contents were published.
 
 Source-commit reachability also matters. Project B's required squash integration leaves the migration source commit off develop ancestry, so its migration branch remains on origin. Project A and Project C use merge commits to preserve source ancestry. A full fresh clone, rather than only the original checkout or a shallow integration tip, exercises both provenance and portable files. Future CLI import should distinguish Git-backed consumer requirements from untracked local-host observations at receipt creation.
 

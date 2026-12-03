@@ -4,9 +4,9 @@ Owner-authorized PR creation and merge completed on 2026-09-10. [Provider eviden
 
 | Project | Target | Merged PRs |
 | --- | --- | --- |
-| Project B | develop | [#361](https://github.com/memorysaver/project-b/pull/361), portability follow-up [#362](https://github.com/memorysaver/project-b/pull/362) |
-| Project A | main | [#100](https://github.com/memorysaver/Project A/pull/100) |
-| Project C | main | [#131](https://github.com/memorysaver/Project C/pull/131) |
+| Project B | develop | #361, portability follow-up #362 |
+| Project A | main | #100 |
+| Project C | main | #131 |
 
 All original checkouts and fresh GitHub clones passed native integrity/migration verification after integration. Local checkouts now match their remote integration branches. Project B retains its four original unrelated untracked files; Project A and Project C roots are clean. Project C's separate OBS worktree still matches the original HEAD and all 13 dirty-file hashes.
 
