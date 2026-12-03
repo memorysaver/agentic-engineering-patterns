@@ -8,9 +8,11 @@ browser="$(command -v chromium || command -v chromium-browser || command -v goog
 [[ -n "$browser" ]] || { echo "render.sh: chromium or google-chrome is required" >&2; exit 1; }
 
 shot() { # page theme width height output
+  : >"$out/$5" # empty first, so a run that writes nothing is caught below
   "$browser" --headless=new --disable-gpu --hide-scrollbars --allow-file-access-from-files \
     --force-device-scale-factor=1 --window-size="$3,$4" --virtual-time-budget=2000 \
     --screenshot="$out/$5" "file://$src/$1#$2" >/dev/null 2>&1
+  [[ -s "$out/$5" ]] || { echo "render.sh: $5 was not written" >&2; exit 1; }
   echo "rendered $5"
 }
 
