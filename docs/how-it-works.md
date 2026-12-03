@@ -1,0 +1,63 @@
+# How AEP works
+
+This page holds the detail behind the [README](../README.md): the records AEP keeps, the lifecycle, the commands, verification and policy, observing a project, guidance for coding agents, and runbooks. The full command and configuration reference is [Native CLI and configuration](workflow/aep-v5-cli.md).
+
+## Records and stores
+
+Everything is a YAML or Markdown record with an ID, status, references and typed data, kept in plain directories that Git retains:
+
+| Store | Default path | Holds |
+| --- | --- | --- |
+| Ledger | `project-ledger/` | Stories, changes with BDD specs, layers, waves, releases, gates, attempts, reviews, evidence, deliveries, events |
+| Roadmap | `project-roadmap/` | Product direction, journeys, decisions (ADRs), published specifications |
+| Rules | `project-rules/` | Project-specific code, testing and release rules, indexed for agents |
+| Designs | `docs/design/` | Design drafts and research behind a change |
+| Lessons | `lesson-learned/` | Observations that should change future work |
+
+Stores are created when first needed. `aep check` validates every record, reference and specification and warns about containers with no members. Every write records an event with the affected IDs, status transitions and revision hashes; add `--note "<reason>"` to any write command and the reason is stored with that event.
+
+## Lifecycle
+
+The agent chooses skills and order; the CLI enforces structure.
+
+1. **roadmap**: state direction, group a multi-story concept in a layer, record decisions with attribution.
+2. **design**: write the change contract with BDD scenarios, accept it under the user's authority, create its stories.
+3. **implement**: `aep dispatch start` checks readiness (dependencies, gates, capacity) and opens an isolated worktree for one attempt.
+4. **validate**: `aep verify run` executes the project's configured checks in that worktree and records revision-bound evidence; policy can require an independent review.
+5. **deliver**: `aep deliver merge` or `deliver pr` records the actual integration with a receipt tied to the verified tree, then `spec publish` and `change close`.
+6. **reflect**: turn what was observed into lessons, rules or context updates.
+
+Readiness comes from explicit dependencies, gates and accepted contracts, never from numbering or folder order. Delivery is recorded separately from intent, so `aep status` reports what is integrated, what is ready and why something is blocked.
+
+## Commands
+
+| Group | Commands |
+| --- | --- |
+| Start | `init`, `doctor`, `status`, `context`, `check` |
+| Plan | `query`, `timeline`, `story`, `roadmap`, `change`, `decision`, `layer`, `wave` |
+| Implement and verify | `dispatch`, `worktree`, `attempt`, `verify`, `review`, `gate` |
+| Deliver and learn | `deliver`, `release`, `spec`, `lesson`, `reflect`, `rule` |
+| Maintain | `config`, `migrate`, `recover` |
+| Observe | `eval`, `runbook` |
+
+Every command accepts `--json` for structured output, `--dry-run` for supported writes and `--note` for the reason. `aep --skill [name] [--ref name]` prints the embedded guidance; it is the only place agents read procedures from.
+
+## Verification and policy
+
+`.aep/config.toml` pins the CLI version, names the stores and declares the project's checks as explicit command arrays, together with policy: parallel attempt capacity, whether independent review is required, protected paths. Checks run inside the attempt's worktree and their results are stored as evidence bound to the revision they checked. Passing `aep check` proves structure; product behavior is proved by the project's own verification procedure, which `aep --skill project --ref verification-setup` helps establish.
+
+## Observing a project from outside
+
+`aep eval` is a neutral view of how a project is run. `aep eval snapshot` collects structural facts (records, verification policy, delivery receipts, Git state, legacy residue, CI and secret scanning) into a run under `~/.aep/eval/<project>/<run>/` and `aep eval report` applies fixed rules that name the engineering practice behind each finding. Nothing is written into the project. Under Herdr, you open a pane for the observer, start an agent there and tell it which agent to watch; `aep eval watch` lists the candidates, the agent confirms the target with you, and `aep eval watch --target <pane>` turns it into the observer following `aep --skill eval`: `aep eval tick` paces it (at least ten minutes between looks) and reports what changed; only then does it read the transcript, compare claims with records and Git, and store an observation with `aep eval record`. The observer never sends input to the working agent and never judges product decisions or feature value.
+
+The machine-level AEP home is `~/.aep` (`AEP_HOME` overrides it): `config.toml` from `aep eval init`, `eval/` for runs, and `builds/` from the installer.
+
+## For coding agents
+
+`aep init` writes an `AGENTS.md` that tells any agent to run `aep --skill` and follow the project's rules index. The guidance is embedded in the binary and versioned with it, so every agent working in the project reads the same procedures. Handoffs carry story, change, container and worktree identity; a later agent resumes from `aep context <id>` rather than from chat history.
+
+## Runbooks and principles
+
+`aep --skill bug-fix` serves an ordered runbook; `aep --skill principles` lists the four admitted principles. Read a cited principle with `aep --skill principles --ref prove-it --attempt <attempt-id>` to record a local read receipt. `aep runbook check progress.yaml` checks a bundled runbook's completed or explicitly skipped steps, evidence references and prior principle reads. It does not execute steps or replace verification. Ordinary guidance reads remain read-only; attempt-scoped reads write under Git metadata. See [the contract and limits](decisions/aep-v5-runbooks-and-principles.md) and [progress format](workflow/aep-v5-cli.md#runbook-progress).
+
+New web projects use `aep --skill stack` for the Better-T-Stack / Vite+ setup. AEP 5.0 retires OpenSpec integration; specifications are native change and published specification records.

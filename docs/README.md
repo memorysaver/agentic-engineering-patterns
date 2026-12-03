@@ -1,5 +1,24 @@
-# AEP Documentation Structure
+# AEP documentation
 
+## Start here
+
+- [How AEP works](how-it-works.md)
+- [Native CLI and configuration](workflow/aep-v5-cli.md)
+- [Migration to native records](workflow/aep-v5-migration.md)
+- [Architecture and accepted design](decisions/aep-v5-rust-cli-architecture.md)
+- [Human-readable CLI](decisions/aep-v5-human-cli.md)
+- [Skill classification: context and self verification](decisions/aep-v5-context-and-self-verification.md)
+- [Purpose-driven research and product context](decisions/aep-v5-purpose-driven-research.md)
+- [Layer and wave encapsulation](decisions/aep-v5-layer-wave-encapsulation.md)
+- [Context reverse edges and container completeness](decisions/aep-v5-context-reverse-edges.md)
+- [Delivery continuity and closure](decisions/aep-v5-delivery-continuity.md)
+- [Publication after integration context changes](decisions/aep-v5-publication-reverification.md)
+- [Preview adoption and v4/v5 coexistence](decisions/aep-v5-preview-adoption.md)
+- [Migration cleanliness and projects new to AEP](decisions/aep-v5-migration-cleanliness.md)
+- [Downstream pilots and live migrations](audits/2026-09-10-aep-v5-downstream-pilots.md), [lessons](lessons/)
+- [Changelog](../CHANGELOG.md)
+
+## Where new documents go
 Rules for organizing documentation in this directory.
 
 ## Categories
