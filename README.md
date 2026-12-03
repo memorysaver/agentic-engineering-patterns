@@ -121,6 +121,7 @@ To add your project, open a pull request that adds a row to this table: its name
 - [Preview adoption and v4/v5 coexistence](docs/decisions/aep-v5-preview-adoption.md)
 - [Migration cleanliness and projects new to AEP](docs/decisions/aep-v5-migration-cleanliness.md)
 - [Downstream pilots and live migrations](docs/audits/2026-09-10-aep-v5-downstream-pilots.md), [lessons](docs/lessons/)
+- [Roadmap](ROADMAP.md): what is planned for the 5.x releases
 - [Changelog](CHANGELOG.md)
 
 ## Develop AEP
