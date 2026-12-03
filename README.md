@@ -1,3 +1,11 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/cover-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="assets/brand/cover-light.png">
+    <img src="assets/brand/cover-dark.png" alt="aep, Agentic Engineering Patterns: context, work, evidence" width="1280">
+  </picture>
+</p>
+
 # Agentic Engineering Patterns
 
 AEP is a command-line tool, `aep`, for people who build software with coding agents. It keeps a project's plans, work and verification results in the repository, next to the code, so any agent can pick up the work, see what is ready, and prove what it delivered. The agent decides what to do; `aep` serves the procedures, keeps the records, gives each piece of work its own Git worktree, runs your project's checks and records what actually happened.

@@ -1,0 +1,36 @@
+/* AEP brand: blueprint style. Fonts: IBM Plex Mono (SIL OFL 1.1, see fonts/LICENSE.txt). */
+@font-face { font-family: "Plex Mono"; src: url("fonts/IBMPlexMono-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Plex Mono"; src: url("fonts/IBMPlexMono-Medium.ttf"); font-weight: 500; }
+@font-face { font-family: "Plex Mono"; src: url("fonts/IBMPlexMono-Bold.ttf"); font-weight: 700; }
+
+:root, .dark {
+  --bg: #0e1216; --panel: #151b21; --line: #2a333c; --fg: #e8edf2;
+  --mute: #8b98a5; --acc: #2dd4bf; --ok: #4ade80; --grid: #1c242c;
+}
+.light {
+  --bg: #f6f5f1; --panel: #ffffff; --line: #d9dcd6; --fg: #1b2126;
+  --mute: #5d6871; --acc: #0f766e; --ok: #15803d; --grid: #e4e3dc;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow: hidden; background: var(--bg); color: var(--fg); font-family: "Plex Mono", monospace; }
+body {
+  background-image: radial-gradient(var(--grid) 1.6px, transparent 1.6px);
+  background-size: 24px 24px; background-position: 12px 12px;
+}
+
+/* corner crop marks */
+.mark { position: absolute; width: 26px; height: 26px; border-color: var(--mute); border-style: solid; opacity: .7; }
+.tl { left: 40px; top: 40px; border-width: 2px 0 0 2px; }
+.tr { right: 40px; top: 40px; border-width: 2px 2px 0 0; }
+.bl { left: 40px; bottom: 40px; border-width: 0 0 2px 2px; }
+.br { right: 40px; bottom: 40px; border-width: 0 2px 2px 0; }
+
+.center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.word { font-weight: 700; line-height: 1; letter-spacing: -0.033em; background: var(--bg); padding: 0 .16em; white-space: nowrap; }
+.cur { display: inline-block; width: .39em; height: .64em; background: var(--acc); vertical-align: -0.07em; margin-left: .07em; }
+.name { font-weight: 500; letter-spacing: .4em; text-transform: uppercase; color: var(--mute); background: var(--bg); padding: 2px 14px; white-space: nowrap; }
+.pills { display: flex; gap: 14px; }
+.pill { border: 1.5px solid var(--line); background: var(--panel); border-radius: 999px; padding: 6px 16px; white-space: nowrap; }
+.pill svg { color: var(--ok); vertical-align: -1px; margin-right: 4px; }
+.tag { color: var(--fg); background: var(--bg); padding: 2px 12px; }
