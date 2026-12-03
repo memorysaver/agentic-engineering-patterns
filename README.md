@@ -6,13 +6,15 @@ Current release: **5.0.1**. [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
 ## Install
 
-**Linux (x86_64), macOS (Apple Silicon), and Windows through WSL:**
+**Linux (x86_64) and macOS (Apple Silicon):**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/memorysaver/agentic-engineering-patterns/main/scripts/install.sh | bash
 ```
 
 The script downloads the newest v5 release for your platform, checks its SHA-256 and links `aep` into `~/.local/bin` (add that folder to your `PATH` if it is not there). The only runtime requirement is `git`. To pin a version, set `AEP_VERSION=v5.0.1`; `AEP_HOME` and `AEP_BIN_DIR` change where it installs.
+
+On Windows, use WSL and the Linux command above (not yet tested there).
 
 **Other platforms, such as macOS on Intel or Linux on ARM:** build from source. Install [rustup](https://rustup.rs); it picks up the Rust version this repository pins.
 

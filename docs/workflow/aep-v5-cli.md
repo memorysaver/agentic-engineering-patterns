@@ -1,10 +1,10 @@
-# AEP 5.0 native CLI preview
+# AEP 5 native CLI and configuration
 
 AEP serves instructions and maintains evidence-bearing project records. The working agent interprets intent, chooses skills, writes designs, and decides the requested terminal action. The CLI has no semantic routing engine or model dependency.
 
 ## Installation and guidance
 
-From this source checkout, run `cargo install --locked --path crates/aep-cli`. The pinned Rust toolchain and Cargo.lock build one `aep` binary containing the native skill Markdown and templates. A tagged native release also provides platform archives and SHA-256 checksums; an implementation branch does not publish those artifacts.
+Install a release with `scripts/install.sh`, as the [README](../../README.md#install) shows. From this source checkout, run `cargo install --locked --path crates/aep-cli`. The pinned Rust toolchain and Cargo.lock build one `aep` binary containing the native skill Markdown and templates. A tagged native release also provides platform archives and SHA-256 checksums; an implementation branch does not publish those artifacts.
 
 The installed executable runs without this checkout, Node, Bun, or a web server.
 The native archive contains only `aep` and `LICENSE`, with a
@@ -16,7 +16,7 @@ Dashboard implementation is deferred; native inspection uses the commands below.
 
 `aep --skill` prints the complete agent entrypoint in SKILL.md format (YAML frontmatter and Markdown), including discovered procedures. `aep --skill design` reads one procedure; `aep --skill design --ref bdd` reads one reference. Named procedure/reference output is byte-exact source text without transport footers. These commands work outside Git and without project setup. Add `--json` for release, source, digest, completeness and reference metadata. Project procedures in `project-rules/skills/<name>/SKILL.md`, or configured `skill_paths`, use the same interface. Duplicate names and the reserved entrypoint name `aep` are errors.
 
-This unreleased preview replaces `aep skills` and `aep skills show` with the single `--skill` surface; no alias or second skill entrypoint remains. Update active project instructions and scripts together with the binary. Historical migration sources retain their original commands.
+Since 5.0, the single `--skill` surface replaces `aep skills` and `aep skills show`; no alias or second skill entrypoint remains. Update active project instructions and scripts together with the binary. Historical migration sources retain their original commands.
 
 Run `aep init` in an existing Git repository. It creates `.aep/config.toml`, a rules index if needed, and a short `AGENTS.md` that says to read `README.md` and run `aep --skill`. An existing `AGENTS.md` is kept; if it does not mention `aep --skill`, that pointer is prepended. Only a detected legacy (v4) project gets an explicit workflow route defaulting to v4, so its old instructions stay scoped until migration; an explicit user choice takes precedence and legacy skill files are preserved. `--claude` adds `@AGENTS.md`. `--dry-run` exposes planned files. Repeated initialization changes nothing. Migration explicitly switches ownership to v5 while retaining legacy source files. See the [preview trial](aep-v5-preview-trial.md).
 
