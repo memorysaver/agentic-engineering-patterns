@@ -24,7 +24,7 @@ cd agentic-engineering-patterns
 cargo install --locked --path crates/aep-cli
 ```
 
-Check the install with `aep --version`.
+`cargo install` puts `aep` in `~/.cargo/bin`. Check the install with `aep --version`.
 
 ## Quick start
 
@@ -59,7 +59,7 @@ Everything is plain YAML or Markdown under folders such as `project-ledger/` and
 
 ## Coming from v4
 
-v4 was a set of Agent Skills installed with `npx skills`. It stays on the [`v4` branch](https://github.com/memorysaver/agentic-engineering-patterns/tree/v4) and its tags for existing installs and gets no new features. Installing the v5 binary does not change a v4 project; `aep migrate` moves it over explicitly ([guide](docs/workflow/aep-v5-migration.md)). The v4 documents, including the [v4.1 guide](docs/archive/v4/workflow/aep-v4.1-guide.md), are in [docs/archive/v4](docs/archive/v4/README.md).
+v4 was a set of Agent Skills installed with `npx skills`. It stays on the [`v4` branch](https://github.com/memorysaver/agentic-engineering-patterns/tree/v4) and its tags for existing installs, gets no new features and is being retired ([decision](docs/decisions/aep-v4-sunset.md)). Installing the v5 binary does not change a v4 project; `aep migrate` moves it over explicitly ([guide](docs/workflow/aep-v5-migration.md)). The v4 documents, including the [v4.1 guide](docs/archive/v4/workflow/aep-v4.1-guide.md), are in [docs/archive/v4](docs/archive/v4/README.md).
 
 ## Built with AEP
 
@@ -70,6 +70,7 @@ Open-source projects developed with AEP:
 | [bungo](https://github.com/memorysaver/bungo) | A system that helps AI agents write copy, implemented as a single-file Node CLI. | Its `AGENTS.md` sends agents to `aep --skill` and its rules index; `.aep/config.toml` declares its stores, checks and policy. |
 
 To add your project, open a pull request that adds a row to this table: its name with a link, one line on what it is, and how it uses AEP.
+
 ## Contributing
 
 Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build and test AEP.

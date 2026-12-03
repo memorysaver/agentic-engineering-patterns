@@ -19,6 +19,7 @@
 - [Changelog](../CHANGELOG.md)
 
 ## Where new documents go
+
 Rules for organizing documentation in this directory.
 
 ## Categories

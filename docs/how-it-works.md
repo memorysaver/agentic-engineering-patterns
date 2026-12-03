@@ -1,6 +1,6 @@
 # How AEP works
 
-This page holds the detail behind the [README](../README.md): the records AEP keeps, the lifecycle, the commands, verification and policy, observing a project, guidance for coding agents, and runbooks. The full command and configuration reference is [Native CLI and configuration](workflow/aep-v5-cli.md).
+This page holds the detail behind the [README](../README.md): install and first steps in detail, the records AEP keeps, the lifecycle, the commands, verification and policy, observing a project, guidance for coding agents, and runbooks. The full command and configuration reference is [Native CLI and configuration](workflow/aep-v5-cli.md).
 
 ## Install and first steps in detail
 
