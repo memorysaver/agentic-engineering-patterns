@@ -17,6 +17,8 @@ A few documents from before 5.0 still apply and stay where they were:
 - `docs/decisions/skill-authoring-standard.md`, `claude-5-context-engineering.md` and `fable-5-1-behavioral-rebaseline.md`: the authoring rules and steering ceilings that `project-rules/skills.md` and CI still enforce for every skill, including the native ones.
 - `docs/decisions/project-ledger-roadmap-and-memory.md` and `project-rules-and-story-workflow-refactor.md`: the research that the 5.0 architecture is built on.
 - `docs/decisions/aep-v4-sunset.md`: the decision that governs how v4 is retired.
+
+The [Astra 6 design guidance](decisions/astra6-v4.1-design-guidance.md) is archived here on purpose: it reviews v4.1, although the 5.0 architecture decisions cite it as an input.
 - `docs/article/` and `docs/tech-stack/`: not tied to a release line.
 
-The v4 skill sources (`skills/` outside `skills/native/`, and `.claude-plugin/marketplace.json`) also stay where they are, because the v4 install path and the repository's skill checks read them from there.
+The v4 skill sources (`skills/` outside `skills/native/`, and `.claude-plugin/marketplace.json`) also stay where they are, because the repository's skill checks, and installs without a version ref, read them from there.

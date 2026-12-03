@@ -18,7 +18,7 @@ Vague specs don't slow down a human — they ask a colleague and adjust. Vague s
 
 AEP inverts the design logic: **invest heavily in spec precision up front, then let agents execute in parallel.** A 10-minute conversation in `/aep-envision` saves hours of agent confusion downstream.
 
-Read the full argument in [README.md "Why This Exists"](../../../README.md#why-this-exists).
+Read the full argument in [v4.1 guide "Why This Exists"](workflow/aep-v4.1-guide.md#why-this-exists).
 
 ---
 
@@ -44,7 +44,7 @@ These three concepts are the backbone of every AEP skill. If you internalize the
 
 **Why it matters:** When you're deciding _what_ to build, you should be on the integration branch (`main`, or `develop` in two-branch mode) with fresh context. When an agent is _building_, it should be in an isolated workspace with fresh implementation context. Mixing the two wastes tokens and corrupts reasoning.
 
-More: [README.md "The Mental Model"](../../../README.md#the-mental-model).
+More: [v4.1 guide "The Mental Model"](workflow/aep-v4.1-guide.md#the-mental-model).
 
 ### 2.2 The Story Map (Jeff Patton)
 
@@ -69,7 +69,7 @@ Layer 1 │ [oauth]      [guards]   [alerts]  [audit]     ← Core features
 
 **Why it matters:** `/aep-envision` extracts activities, `/aep-map` fills in stories and waves, `/aep-dispatch` picks from the grid by score. The whole roadmap is visible, versioned, and machine-readable from day one.
 
-Full ASCII diagram: [README.md "The Story Map"](../../../README.md#the-story-map).
+Full ASCII diagram: [v4.1 guide "The Story Map"](workflow/aep-v4.1-guide.md#the-story-map).
 
 ### 2.3 Two-Session Model
 
@@ -90,7 +90,7 @@ MAIN SESSION                         WORKSPACE SESSION
 
 **Why two sessions:** design needs fresh human-judgment context; implementation needs fresh spec-execution context. Separating them lets the agent work autonomously for hours while you do other things.
 
-More: [README.md "The Feature Lifecycle"](../../../README.md) and [skills/agentic-development-workflow/README.md](../../../skills/agentic-development-workflow/README.md).
+More: [v4.1 guide "The Feature Lifecycle"](workflow/aep-v4.1-guide.md) and [skills/agentic-development-workflow/README.md](../../../skills/agentic-development-workflow/README.md).
 
 ---
 
@@ -217,7 +217,7 @@ One-line pointers so you know what to look up when you hit an unfamiliar term. F
 ## 7. Your First-Hour Checklist
 
 - [ ] Run `/aep-onboard` (if not already done) — installs tools, verifies env, configures plugins.
-- [ ] Read [README.md "Why This Exists"](../../../README.md#why-this-exists) and [README.md "The Mental Model"](../../../README.md#the-mental-model) (5–10 minutes).
+- [ ] Read [v4.1 guide "Why This Exists"](workflow/aep-v4.1-guide.md#why-this-exists) and [v4.1 guide "The Mental Model"](workflow/aep-v4.1-guide.md#the-mental-model) (5–10 minutes).
 - [ ] Skim [docs/archive/v4/glossary.md](glossary.md) — don't memorize, just notice the terms that exist so you know what to look up later.
 - [ ] Pick your path from Section 4 above (A/B/C/D).
 - [ ] Run the **first** command of your path — don't batch them, do one at a time and read the output.
