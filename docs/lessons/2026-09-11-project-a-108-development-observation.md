@@ -15,15 +15,15 @@ The downstream user request was “ok 把108 實作完收掉”, following a pro
 
 - New worktree: `Project A-adoption-finish`; attempt `attempt-18d40440b68c4167-1323d8-0`.
 - It replayed the two retained implementation commits onto current main, checked compatibility with A-109 and initially passed 23 focused adoption/project-status tests plus a disposable CLI probe.
-- Independent reviewer `/root/review_mits109` recorded three material findings in `review-18d4045922c88c89-134cf1-0`: paths inside link titles or malformed label syntax were accepted as routes; a valid title containing parentheses was rejected; HTML-comment-shaped text inside a literal code span was stripped and could fabricate a path.
+- Independent reviewer `/root/review_a109` recorded three material findings in `review-18d4045922c88c89-134cf1-0`: paths inside link titles or malformed label syntax were accepted as routes; a valid title containing parentheses was rejected; HTML-comment-shaped text inside a literal code span was stripped and could fabricate a path.
 - The agent paused merge, reproduced failures with tests, repaired Markdown construct handling, retained the failing reproduction and added positive/negative cases. The complete test suite later passed 529 tests with one existing ignored benchmark; 12 reviewer CLI probes passed before the final review was recorded.
 - A retained regression log was initially ignored by Git; the agent renamed it to `.txt` and retained it in change evidence rather than dropping the failure.
 
 ## Product delivery
 
-The agent used native PR/merge commands. [PR #102](https://github.com/memorysaver/Project A/pull/102) merged candidate `b691d97ddee8490467c939e9edde7a63656f9ef6` at `07654b70a9314b43c00342e61979ebb42daae4d6`. It reconciled shared records onto local main `3b339eded7c34b95e9e9ff04306971c828644418` and ran combined checks. It compared product trees and used range-diff to confirm the retained old changes were represented.
+The agent used native PR/merge commands. PR #102 merged candidate `b691d97ddee8490467c939e9edde7a63656f9ef6` at `07654b70a9314b43c00342e61979ebb42daae4d6`. It reconciled shared records onto local main `3b339eded7c34b95e9e9ff04306971c828644418` and ran combined checks. It compared product trees and used range-diff to confirm the retained old changes were represented.
 
-The installed Project A binary was updated with the existing experimental local-embedding feature retained. Its SHA-256 is `54b6c5b2f5255607c3554572ab7bfb60c078636187870e7b07661fc890274a81`. The agent retained the previous executable, rollback tooling and an old-candidate Git bundle under `~/.local/state/project-a/binary-backups/20260911-project-a-108-finish-_nxchd0w/`. It reported adoption audit success while preserving the actual deep-status failure `mits_codex_dogfood_evidence_missing`; product repair was not represented as satisfying absent runtime evidence.
+The installed Project A binary was updated with the existing experimental local-embedding feature retained. Its SHA-256 is `54b6c5b2f5255607c3554572ab7bfb60c078636187870e7b07661fc890274a81`. The agent retained the previous executable, rollback tooling and an old-candidate Git bundle under `~/.local/state/project-a/binary-backups/20260911-project-a-108-finish-_nxchd0w/`. It reported adoption audit success while preserving the actual deep-status failure `project_a_codex_dogfood_evidence_missing`; product repair was not represented as satisfying absent runtime evidence.
 
 ## New AEP recovery gap
 
@@ -43,7 +43,7 @@ Read-only comparison on the same post-integration Project A snapshot produced di
 
 After inspecting CLI help and AEP source, the agent used `story reopen` and created a separate `Project A-adoption-close` worktree/attempt. It explicitly retained PR #102's merge history and left product code unchanged. It reran native verification and requested independent review for the closure candidate. This is an observed recovery path, not evidence that direct integrated-receipt refresh exists. The extra claim/worktree/check/review cycle is a real cost of the current lifecycle.
 
-The closure attempt `attempt-18d40531fbbf6547-14cd8e-0` obtained fresh checks/review and opened [PR #103](https://github.com/memorysaver/Project A/pull/103), containing work records/evidence rather than product-code changes. It merged at `a1bb2f37e2361209a2a0152f1e80667a4eb07924`. With the new delivery binding, `spec publish` and `change close` succeeded. Reconciling the shared ledger with remote main again produced a conflict in the story snapshot; the agent retained its current integration record, completed the merge and pushed main to `837e1d4` at that observation point. No observer intervention was needed for the recovery.
+The closure attempt `attempt-18d40531fbbf6547-14cd8e-0` obtained fresh checks/review and opened PR #103, containing work records/evidence rather than product-code changes. It merged at `a1bb2f37e2361209a2a0152f1e80667a4eb07924`. With the new delivery binding, `spec publish` and `change close` succeeded. Reconciling the shared ledger with remote main again produced a conflict in the story snapshot; the agent retained its current integration record, completed the merge and pushed main to `837e1d4` at that observation point. No observer intervention was needed for the recovery.
 
 ## Final state and retained evidence
 

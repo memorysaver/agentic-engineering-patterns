@@ -30,7 +30,7 @@ operator decisions the re-pin must not smuggle in.
    actuals only (budget-box cold start).
 6. **Human stop-loss until the tier cap lands** — if an eval loop repeats same-class findings for two
    consecutive rounds, stop and surface evidence (rounds, tokens, USD) to the human. The measured
-   Project D/project-b failure mode is unbounded repeated verification; the cap is Phase-4 work, so until it
+   failure mode in Project D and Project B is unbounded repeated verification; the cap is Phase-4 work, so until it
    exists the human IS the cap.
 
 ## Phase 1 — Mechanical re-pin (PR 1, ~30 min)

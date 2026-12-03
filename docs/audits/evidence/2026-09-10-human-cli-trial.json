@@ -192,7 +192,7 @@
     "clippy": true,
     "skill_checks": 4,
     "native_skills_validated": 9,
-    "mits_bun_check": true,
+    "project_a_bun_check": true,
     "project_c_bun_check": true,
     "project_c_operational_truth": true,
     "review": "Two renderer findings fixed and independently rechecked; 28 downstream entrypoint changes independently reviewed with no material findings."

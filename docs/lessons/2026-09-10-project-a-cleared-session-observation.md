@@ -24,10 +24,10 @@
 
 ## 新發現：dogfood 證據被 checkpoint 視窗排除
 
-Agent 最終回報 `mits_codex_dogfood_evidence_missing`；觀察者另外執行相同專案的 `project-a project status --deep --format json`，於 `2026-09-10T14:50:06Z` 確認：
+Agent 最終回報 `project_a_codex_dogfood_evidence_missing`；觀察者另外執行相同專案的 `project-a project status --deep --format json`，於 `2026-09-10T14:50:06Z` 確認：
 
 - `adoption` 三項皆 true，`blocking_defects=[]`；先前 adoption 修正仍有效。
-- `hard_failures=["mits_codex_dogfood_evidence_missing"]`，`quality.overall_pass=false`。
+- `hard_failures=["project_a_codex_dogfood_evidence_missing"]`，`quality.overall_pass=false`。
 - `dogfood.checkpoint_count=3`，`codex_checkpoint_record_ids=[]`，`source_profiles=[]`；packet usefulness 仍 pass。
 - claims sidecar byte limit 與 `duplicate-collapse=limit_absent` 警告仍在。
 
