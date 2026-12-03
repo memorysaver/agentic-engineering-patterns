@@ -10,8 +10,8 @@ Close work cleanly, so the project shows only what is still open.
 
 - **Retire planned work** that will not be built, with the reason recorded.
 - **Mark one change as replaced by another**, so readers follow the change that is current.
-- **Close a layer** once all its stories are done or retired.
-- **Mark a roadmap item delivered.**
+- **Close a layer** once all its stories are integrated or retired.
+- **Mark a roadmap record delivered.**
 
 ## v5.2: Clearer feedback
 
