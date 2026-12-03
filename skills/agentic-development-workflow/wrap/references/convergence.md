@@ -1,7 +1,7 @@
 # Convergence: execution records + layer distillation
 
 The producer contract for the build-convergence pipeline (decision doc:
-`docs/decisions/build-convergence-pipeline.md` in the AEP repo — the canonical
+`docs/archive/v4/decisions/build-convergence-pipeline.md` in the AEP repo — the canonical
 schema definition; this file is the operative contract `/aep-wrap` executes).
 
 Three phases, one determinism boundary: **mechanism decides when and validates

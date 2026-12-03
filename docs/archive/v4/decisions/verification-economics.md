@@ -21,7 +21,7 @@ judging content stays judgment.
 > from a release gate into a **downstream activation gate**: the calibration loop stays
 > record-only/proposal-only in every consumer until that consumer has ≥2 layers of accounting
 > data. It changes how AEP works, so it lives in `decisions/` per the
-> [docs routing guide](../README.md). Revised after a
+> [docs routing guide](../../../README.md). Revised after a
 > three-lens design review (factual grounding, adversarial critique, downstream operability) and an
 > independent frontier-model best-practice evaluation; their blocking findings are folded in below
 > — classification authority, two-point tier derivation, cap-exhaustion semantics, autopilot
@@ -589,7 +589,7 @@ required schema fields:
     extend the stale-eval nudge with the sensitive-path-drift upgrade.
 11. **(3.2) `skills/agentic-development-workflow/design/references/workflow-modes.md`** — Light
     mode's eval-loop behavior subsumed into `verification_tier: light`.
-12. **(3.1) `docs/glossary.md`** — new entries: **Verification Tier**, **Verification Recipe** (tier +
+12. **(3.1) `docs/archive/v4/glossary.md`** — new entries: **Verification Tier**, **Verification Recipe** (tier +
     dimension preset + dimension hard floors, one derivation), **Failure Class (Failure
     Taxonomy)**, **Classification Authority**, **Environment Preflight Gate**, **Verification
     Accounting**, **Escape Rate**, **Tamper-Evident Evidence**, **Verification Ratchet**
@@ -598,7 +598,7 @@ required schema fields:
 13. `CHANGELOG.md` `[3.1.0]` and later `[3.2.0]`; `.claude-plugin/marketplace.json` bumps per
     release (the sole versioned field — root `package.json` carries none). If any skill description
     changes, re-record the front-tier description digest and update
-    `docs/skills-quick-reference.md`. Among the sites above, only `telemetry-ingestion.md` is
+    `docs/archive/v4/skills-quick-reference.md`. Among the sites above, only `telemetry-ingestion.md` is
     `_shared/`-managed; the SKILL.md and skill-owned reference edits are made in place.
 
 **Future — explicit non-goals, recorded as horizon:**

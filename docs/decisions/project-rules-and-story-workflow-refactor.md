@@ -6,7 +6,7 @@ AEP should make design, isolated implementation, verification, and learning reli
 
 **Status:** Proposed architecture; no runtime changes. **Date:** 2026-09-08. **Source baseline:** AEP v4.1.0, `acf03fc41fe25faf67905c9004451702b7986dd8`.
 
-This proposal extends the [Astra 6 review](astra6-v4.1-design-guidance.md) with four design decisions: a short generic AGENTS.md, project-owned rules, less orchestration in skills, and a complete path from lessons to tested rule changes. It replaces the earlier review's incremental-only delivery order for these areas. Its evidence and authorization fixes still apply. PR #33 remains secondary background.
+This proposal extends the [Astra 6 review](../archive/v4/decisions/astra6-v4.1-design-guidance.md) with four design decisions: a short generic AGENTS.md, project-owned rules, less orchestration in skills, and a complete path from lessons to tested rule changes. It replaces the earlier review's incremental-only delivery order for these areas. Its evidence and authorization fixes still apply. PR #33 remains secondary background.
 
 **Context-store follow-up:** [Project ledger, roadmap, specifications, and memory](project-ledger-roadmap-and-memory.md) defines the proposed replacement for product context, optional OpenSpec integration, and the singular lesson store. Its source ownership and migration order take precedence over the existing-store references below.
 

@@ -100,7 +100,7 @@ After classifying all feedback, review the current layer assignments. Release li
 
 For each layer not yet built: review story priorities against the classified feedback; promote stories from later layers when learning shows they're needed sooner and demote ones that turned out less critical; add new stories from classified Refinements to the appropriate layer; update the `layer` assignments in the `stories` section of `product-context.yaml`.
 
-**Key rule:** Re-slicing does not require going back to `/aep-envision` — you route there only when the backbone (user activities) or product framing changes, not when layer assignments shift. See `docs/decisions/release-line-adjustments.md` for the full framework.
+**Key rule:** Re-slicing does not require going back to `/aep-envision` — you route there only when the backbone (user activities) or product framing changes, not when layer assignments shift. See `docs/archive/v4/decisions/release-line-adjustments.md` for the full framework.
 
 **Postcondition:** `layer` assignments in `stories` reflect the classified feedback (or are unchanged because nothing moved).
 

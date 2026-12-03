@@ -159,7 +159,7 @@ See also: **Execution Plane**, **Two-Session Model**
 
 The three-phase pipeline that carries build-time runtime signal past worktree teardown and back into the feedback loop: **Convergence Gather** (deterministic, per story — `/aep-wrap` step 2.5 writes an **Execution Record** into the pre-archive change dir so the archive move carries it), **Layer Distillation** (judgment, per layer, isolated, proposal-only), and reflect ingestion (the `distillation` adapter). Determinism boundary: mechanism decides WHEN and validates SHAPE; an isolated agent owns the judgment; skill amendments are proposal-only.
 
-**Where it appears:** `/aep-wrap` step 2.5 + Reflect and Advance; `aep-wrap` `references/convergence.md` (producer contract); `docs/decisions/build-convergence-pipeline.md`.
+**Where it appears:** `/aep-wrap` step 2.5 + Reflect and Advance; `aep-wrap` `references/convergence.md` (producer contract); `docs/archive/v4/decisions/build-convergence-pipeline.md`.
 
 See also: **Execution Record**, **Layer Distillation**
 
@@ -433,7 +433,7 @@ See also: **Typed Gate**, **Mechanical/Judgment Split**
 
 The classification underlying deterministic orchestration: **mechanical** steps have a deterministic WHEN and SHAPE (preconditions, state flips, ordering invariants, prompt assembly) and belong behind mechanism — typed gates — because they drift under prose recall; **judgment** steps (implementation, scoring, grouping, prose, diagnosis) belong to agents and skills. The empirical law: every orchestration step living only as recallable prose eventually gets skipped; no step behind a typed gate ever was.
 
-**Where it appears:** `aep-autopilot` `references/deterministic-orchestration.md`; `docs/decisions/deterministic-orchestration.md`.
+**Where it appears:** `aep-autopilot` `references/deterministic-orchestration.md`; `docs/archive/v4/decisions/deterministic-orchestration.md`.
 
 See also: **Typed Gate**, **Named Refusal**, **World-Derived Resumability**
 
@@ -496,7 +496,7 @@ See also: **Context Assembly**, **Context Package**
 
 A mechanical lifecycle step moved out of prose and behind mechanism a project owns — a CLI verb, script, or hook — that checks preconditions and refuses with **Named Refusals** instead of trusting the orchestrating LLM to remember instructions. The proven cure for orchestration drift: schema-validated submits, validate-then-write transactions, and exit-code gates held under load where prose checklists did not. AEP ships the pattern, not a runtime — the verbs belong to the project.
 
-**Where it appears:** `aep-autopilot` `references/deterministic-orchestration.md`; `docs/decisions/deterministic-orchestration.md`.
+**Where it appears:** `aep-autopilot` `references/deterministic-orchestration.md`; `docs/archive/v4/decisions/deterministic-orchestration.md`.
 
 See also: **Named Refusal**, **World-Derived Resumability**, **Mechanical/Judgment Split**
 
@@ -516,7 +516,7 @@ See also: **Typed Gate**, **Layer Distillation**
 
 The tamper-resistance rule on the **Failure Class** taxonomy: a FAILing party cannot label its own failure into a spend-reducing class. Each cheaper class has an evidence requirement — `environment` needs a **Named Refusal** tag from a preflight probe; `harness-flake` needs world-derivable reproduction evidence ratified by wrap/reflect; `scope` needs a human acknowledgment — and anything without qualifying evidence defaults to `product-defect`, the class that spends verification.
 
-**Where it appears:** `aep-gen-eval` `references/verification-economics.md`; `docs/decisions/verification-economics.md`.
+**Where it appears:** `aep-gen-eval` `references/verification-economics.md`; `docs/archive/v4/decisions/verification-economics.md`.
 
 See also: **Failure Class**, **Named Refusal**, **Environment Preflight Gate**
 
@@ -548,7 +548,7 @@ See also: **Classification Authority**, **Environment Preflight Gate**, **Recove
 
 A merge gate requiring a perfect aggregate score ("exactly 5.00/5.00 with zero findings"). What Goodhart's law predicts: it trains the generator to satisfy the evaluator rather than the product, and turns ordinary convergence into round exhaustion. PASS is **zero blocking findings** against the hard-failure thresholds — never perfection.
 
-**Where it appears:** `scoring-framework.md` (Hard Failure Thresholds + Anti-Patterns); `docs/decisions/verification-economics.md` (the project-b `l31-014` counterexample).
+**Where it appears:** `scoring-framework.md` (Hard Failure Thresholds + Anti-Patterns); `docs/archive/v4/decisions/verification-economics.md` (the project-b `l31-014` counterexample).
 
 See also: **Quality Dimension**, **Verification Ratchet**
 
@@ -588,7 +588,7 @@ See also: **Execution Record**, **Escape Rate**, **Verification Ratchet**
 
 A lessons loop that only ever adds verification — thresholds, scripts, evidence docs — and never prunes it, converging on a process that verifies instead of shipping. Broken by dampened bidirectional calibration: loosening proposals need ≥2 layers of findings evidence and zero unresolved escapes, move one notch per layer, never touch the `sensitive_paths` hard floor, and must condition on model version; tightening has no damper. Proposals only; a human applies them.
 
-**Where it appears:** `aep-gen-eval` `references/verification-economics.md` (calibration rules); `docs/decisions/verification-economics.md`.
+**Where it appears:** `aep-gen-eval` `references/verification-economics.md` (calibration rules); `docs/archive/v4/decisions/verification-economics.md`.
 
 See also: **Verification Accounting**, **Perfect-Score Gate**, **Layer Distillation**
 
@@ -843,7 +843,7 @@ See also: **cmux**, **Orchestrator Boundaries**, **Workspace Session**
 
 ## Skill Authoring (v3)
 
-The vocabulary of the Lean Skills standard — [docs/decisions/skill-authoring-standard.md](decisions/skill-authoring-standard.md) (adopted from [mattpocock/skills](https://github.com/mattpocock/skills) `writing-great-skills`). Every skill that names one of these terms says it identically.
+The vocabulary of the Lean Skills standard — [docs/decisions/skill-authoring-standard.md](../../decisions/skill-authoring-standard.md) (adopted from [mattpocock/skills](https://github.com/mattpocock/skills) `writing-great-skills`). Every skill that names one of these terms says it identically.
 
 ### Context Load
 
@@ -887,7 +887,7 @@ See also: **Lean Skill**, **Single Source of Truth (skills)**
 
 The R2 rule: each meaning has exactly one canonical home (e.g. `$BASE` resolution lives in `/aep-git-ref`; tick nudge prompts in `autopilot/references/tick-protocol.md`); every other site is a one-line pointer. Duplication is the propagation surface behind half-applied taxonomy changes — AEP's #1 historical bug class.
 
-**Where it appears:** the canonical-home table in [skill-authoring-standard.md](decisions/skill-authoring-standard.md) R2.
+**Where it appears:** the canonical-home table in [skill-authoring-standard.md](../../decisions/skill-authoring-standard.md) R2.
 
 See also: **Lean Skill**, **Progressive Disclosure**
 
@@ -927,7 +927,7 @@ See also: **Object Model**, **ORCA**, **Capability Map**, **Calibration**
 
 ### ORCA (OOUX process)
 
-Sophia Prater's four-round OOUX process — **O**bjects → **R**elationships → **C**alls-to-action → **A**ttributes — answered before designing any screen. `/aep-model` runs an artifact-grounded version over AEP's existing inputs (`product.activities`, `stories[].description`, `architecture.domain_model`). See `skills/product-context/model/references/orca-process.md` and `docs/research/ooux-object-modeling.md`.
+Sophia Prater's four-round OOUX process — **O**bjects → **R**elationships → **C**alls-to-action → **A**ttributes — answered before designing any screen. `/aep-model` runs an artifact-grounded version over AEP's existing inputs (`product.activities`, `stories[].description`, `architecture.domain_model`). See `skills/product-context/model/references/orca-process.md` and `docs/archive/v4/research/ooux-object-modeling.md`.
 
 See also: **Object Map**, **Call-to-Action**, **Nested Object Matrix**
 
@@ -949,7 +949,7 @@ See also: **Object Map**, **ORCA**
 
 ### Object-First vs Task-Oriented
 
-The interaction-grammar choice: **object-first** (noun→verb — pick an object, then act; the AEP default) vs **task-oriented** (verb→noun — a guided wizard). Object Maps default every flow to object-first and record per-flow `task_oriented` deviations with a reason (e.g. onboarding, checkout). See the decision framework in `docs/research/ooux-object-modeling.md` §6.
+The interaction-grammar choice: **object-first** (noun→verb — pick an object, then act; the AEP default) vs **task-oriented** (verb→noun — a guided wizard). Object Maps default every flow to object-first and record per-flow `task_oriented` deviations with a reason (e.g. onboarding, checkout). See the decision framework in `docs/archive/v4/research/ooux-object-modeling.md` §6.
 
 See also: **Object Map**, **ORCA**
 
@@ -963,4 +963,4 @@ A testable hypothesis attached to each layer in `product-context.yaml`. Format: 
 
 ### VCS Abstraction (resolved — 2026-04)
 
-The original v2 proposal was a dual-backend abstraction (jj-backend.md + git-backend.md). It was superseded in 2026-04 by a single-shot migration to pure git + worktree — see [docs/decisions/migrate-from-jj-to-git.md](decisions/migrate-from-jj-to-git.md). The "VCS abstraction" entry in the v2 roadmap is closed.
+The original v2 proposal was a dual-backend abstraction (jj-backend.md + git-backend.md). It was superseded in 2026-04 by a single-shot migration to pure git + worktree — see [docs/archive/v4/decisions/migrate-from-jj-to-git.md](decisions/migrate-from-jj-to-git.md). The "VCS abstraction" entry in the v2 roadmap is closed.

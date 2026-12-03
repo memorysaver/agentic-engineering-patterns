@@ -1,6 +1,6 @@
 # AEP v4.1 design review and modification guide for Astra 6
 
-**AEP 5.0 entrypoint:** [Rust CLI, project context, and verification](aep-v5-rust-cli-architecture.md) defines the release target, native command/check system, and OpenSpec integration. It takes precedence where this supporting review describes an earlier implementation boundary.
+**AEP 5.0 entrypoint:** [Rust CLI, project context, and verification](../../../decisions/aep-v5-rust-cli-architecture.md) defines the release target, native command/check system, and OpenSpec integration. It takes precedence where this supporting review describes an earlier implementation boundary.
 
 AEP v4.1 already defines autonomous work and bounded verification. Its next revision should make those rules consistent across skills and observable in executor behavior.
 
@@ -8,9 +8,9 @@ AEP v4.1 already defines autonomous work and bounded verification. Its next revi
 
 This is a new review of the released source. OpenAI's Astra guidance is the primary model reference. [PR #33](https://github.com/memorysaver/agentic-engineering-patterns/pull/33), at `4914f68`, supplies secondary findings that were checked against the baseline. This proposal does not require its paired Fable review to proceed. No skill, model default, release version, or downstream installation changes in this PR.
 
-**Architecture follow-up:** [Project rules and a simpler story workflow](project-rules-and-story-workflow-refactor.md) develops the requested scaffold/migration, verification, orchestration, and learning redesign. Its staged delivery order takes precedence for those areas; this review supplies the source findings and measurement constraints.
+**Architecture follow-up:** [Project rules and a simpler story workflow](../../../decisions/project-rules-and-story-workflow-refactor.md) develops the requested scaffold/migration, verification, orchestration, and learning redesign. Its staged delivery order takes precedence for those areas; this review supplies the source findings and measurement constraints.
 
-**Project-context follow-up:** [Project ledger, roadmap, specifications, and memory](project-ledger-roadmap-and-memory.md) grounds the storage redesign in downstream run evidence and OpenSpec source semantics.
+**Project-context follow-up:** [Project ledger, roadmap, specifications, and memory](../../../decisions/project-ledger-roadmap-and-memory.md) grounds the storage redesign in downstream run evidence and OpenSpec source semantics.
 
 ## Evidence and design boundary
 
@@ -26,14 +26,14 @@ Keep the story map, interface contracts, isolated worktrees, generator/evaluator
 
 | ID | Priority | Verified baseline | Proposed result |
 | --- | --- | --- | --- |
-| A | P0 | The [AGENTS template](../../skills/project-setup/onboard/templates/AGENTS.md.tmpl) permits autonomous work within scope. [Scaffold](../../skills/project-setup/scaffold/SKILL.md) still requires category confirmation and makes version re-pin recommend-only. | A previously authorized update reaches its requested deliverable; an audit request remains read-only. |
-| B | P0 | [Executor policy](../../skills/patterns/executor/references/backends.md) calls for evaluator effort `high`, then allows fixed profiles to ignore it. The [Codex evaluator example](../../skills/patterns/executor/references/codex-native.md) supplies neither model nor effort. | Requested, configured, and observed evaluator settings are distinguishable. |
-| C | P1 | The template and [launch preamble](../../skills/agentic-development-workflow/launch/templates/bootstrap-preamble.md) already limit unnecessary tests. [Build](../../skills/agentic-development-workflow/build/SKILL.md) also carries per-task verification and later journey/preflight requirements. | Workers know which checks are required and when a completed check needs repeating. |
-| D | P1 | [State writes](../../skills/patterns/autopilot/references/state-schema.md) rename an unvalidated candidate; validation is explicitly on demand. [Material closure](../../skills/patterns/gen-eval/references/eval-protocol.md) uses an eval-request addendum, absent from the standard [convergence gather](../../skills/agentic-development-workflow/wrap/references/convergence.md). | Invalid candidates cannot replace valid state; archived evidence supports material closure. |
-| E | P1 | [Executor modes](../../skills/patterns/executor/references/backends.md) have different lifecycle and gate mechanisms. A model's API feature list does not verify those modes. | Delegation and recovery use tested host capabilities and preserve worktree ownership. |
-| F | P2 | [Build](../../skills/agentic-development-workflow/build/SKILL.md) combines a long procedure with linear tasks and one commit per task. [Easy-explain](../../skills/patterns/easy-explain/SKILL.md) already owns the human-facing register. | Load only relevant phase detail; measure behavior before changing task or commit policy. |
+| A | P0 | The [AGENTS template](../../../../skills/project-setup/onboard/templates/AGENTS.md.tmpl) permits autonomous work within scope. [Scaffold](../../../../skills/project-setup/scaffold/SKILL.md) still requires category confirmation and makes version re-pin recommend-only. | A previously authorized update reaches its requested deliverable; an audit request remains read-only. |
+| B | P0 | [Executor policy](../../../../skills/patterns/executor/references/backends.md) calls for evaluator effort `high`, then allows fixed profiles to ignore it. The [Codex evaluator example](../../../../skills/patterns/executor/references/codex-native.md) supplies neither model nor effort. | Requested, configured, and observed evaluator settings are distinguishable. |
+| C | P1 | The template and [launch preamble](../../../../skills/agentic-development-workflow/launch/templates/bootstrap-preamble.md) already limit unnecessary tests. [Build](../../../../skills/agentic-development-workflow/build/SKILL.md) also carries per-task verification and later journey/preflight requirements. | Workers know which checks are required and when a completed check needs repeating. |
+| D | P1 | [State writes](../../../../skills/patterns/autopilot/references/state-schema.md) rename an unvalidated candidate; validation is explicitly on demand. [Material closure](../../../../skills/patterns/gen-eval/references/eval-protocol.md) uses an eval-request addendum, absent from the standard [convergence gather](../../../../skills/agentic-development-workflow/wrap/references/convergence.md). | Invalid candidates cannot replace valid state; archived evidence supports material closure. |
+| E | P1 | [Executor modes](../../../../skills/patterns/executor/references/backends.md) have different lifecycle and gate mechanisms. A model's API feature list does not verify those modes. | Delegation and recovery use tested host capabilities and preserve worktree ownership. |
+| F | P2 | [Build](../../../../skills/agentic-development-workflow/build/SKILL.md) combines a long procedure with linear tasks and one commit per task. [Easy-explain](../../../../skills/patterns/easy-explain/SKILL.md) already owns the human-facing register. | Load only relevant phase detail; measure behavior before changing task or commit policy. |
 
-The existing [routing observations](../../evals/skill-routing-observations.json) describe a Sonnet alias, and [behavior parity](../../evals/skill-behavior-parity.json) describes reviewed dry-runs. They remain useful historical checks. Neither establishes live Astra story performance.
+The existing [routing observations](../../../../evals/skill-routing-observations.json) describe a Sonnet alias, and [behavior parity](../../../../evals/skill-behavior-parity.json) describes reviewed dry-runs. They remain useful historical checks. Neither establishes live Astra story performance.
 
 ## A. Resolve authorization at the task boundary
 
@@ -49,7 +49,7 @@ When a skill instruction causes a stop, report its exact file, the operative rul
 
 ## B. Make evaluator configuration reviewable
 
-**Owners:** executor backend recipes, Codex examples, verification accounting in convergence, and [verification economics](../../skills/patterns/gen-eval/references/verification-economics.md).
+**Owners:** executor backend recipes, Codex examples, verification accounting in convergence, and [verification economics](../../../../skills/patterns/gen-eval/references/verification-economics.md).
 
 Keep `high` as the existing evaluator policy while testing its implementation. For each mode, specify the supported configuration mechanism and its precedence over inherited defaults. Check the installed host's help/configuration before adding a CLI flag; API parameter names are not CLI syntax.
 
@@ -136,6 +136,6 @@ A candidate must preserve required gates and show no new authorization violation
 | Paired Astra/Fable benchmark | Astra is the first target; no dependency on resolving another model's identity. |
 | README count and moved links | Separate documentation maintenance; not evidence for an Astra design change. |
 
-Implementation PRs should name their finding ID, changed contract, compatibility effect, and checks. Follow the [release convention](../../project-rules/release.md) when shipping: classify fixes, additive capability, and breaking contracts correctly, then update version, changelog, tag, and migration ledger. Do not promise a minor release for a breaking change.
+Implementation PRs should name their finding ID, changed contract, compatibility effect, and checks. Follow the [release convention](../../../../project-rules/release.md) when shipping: classify fixes, additive capability, and breaking contracts correctly, then update version, changelog, tag, and migration ledger. Do not promise a minor release for a breaking change.
 
 Template changes require an explicit downstream migration. Verify each installed runtime's committed skill files and lockfile, then update instruction markers and any already-rendered recipes. Re-pin alone does not rewrite those project files. Preserve local conventions and the previous pin for rollback. This design PR leaves PR #33 open for a separate disposition decision.

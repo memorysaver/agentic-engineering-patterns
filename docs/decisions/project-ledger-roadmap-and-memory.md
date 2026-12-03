@@ -6,7 +6,7 @@ AEP should preserve a project's direction, work history, accepted behavior, deci
 
 **Status:** Proposed; research and migration design only. **Research dates:** 2026-09-08–09. **AEP source baseline:** v4.1.0, `acf03fc41fe25faf67905c9004451702b7986dd8`. **Audience:** AEP maintainers and downstream project owners.
 
-This extends [Project rules and a simpler story workflow](project-rules-and-story-workflow-refactor.md). It supersedes that proposal's use of OpenSpec as a required canonical store and `lessons-learned/` as the new-layout spelling. Existing stores and skills remain unchanged until implementation and consumer migration. The [Astra review](astra6-v4.1-design-guidance.md) still governs measurement and evidence limits.
+This extends [Project rules and a simpler story workflow](project-rules-and-story-workflow-refactor.md). It supersedes that proposal's use of OpenSpec as a required canonical store and `lessons-learned/` as the new-layout spelling. Existing stores and skills remain unchanged until implementation and consumer migration. The [Astra review](../archive/v4/decisions/astra6-v4.1-design-guidance.md) still governs measurement and evidence limits.
 
 ## 1. What the existing runs tell us
 

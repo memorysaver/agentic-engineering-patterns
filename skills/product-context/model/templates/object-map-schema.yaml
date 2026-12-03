@@ -86,7 +86,7 @@ navigation:
 # Every flow defaults to object_first (noun→verb: pick an object, then act).
 # List a flow here ONLY to deviate to task_oriented (a deliberate wizard), with a
 # reason grounded in the decision framework (single goal / novice / linear / low
-# off-path tolerance — see orca-process.md and docs/research/ooux-object-modeling.md §6).
+# off-path tolerance — see orca-process.md and docs/archive/v4/research/ooux-object-modeling.md §6).
 interaction_modes:
   - flow: <flow-name> # e.g., "onboarding", "checkout"
     mode: task_oriented # object_first (default, no need to list) | task_oriented

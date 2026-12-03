@@ -7,7 +7,7 @@ them, so every consumer that wants to escalate, alert, or report re-invents the
 predicate list — and drifts. This spec is the single definition. It is a
 **derived view**: computed on read, never stored.
 
-> Decision record: [`docs/decisions/human-alignment.md`](https://github.com/memorysaver/agentic-engineering-patterns/blob/main/docs/decisions/human-alignment.md) D7.
+> Decision record: [`docs/archive/v4/decisions/human-alignment.md`](https://github.com/memorysaver/agentic-engineering-patterns/blob/main/docs/archive/v4/decisions/human-alignment.md) D7.
 > Consumer: `/aep-human-alignment`.
 
 ## Why derived, not stored

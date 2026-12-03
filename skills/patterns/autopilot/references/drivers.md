@@ -6,7 +6,7 @@ file holds the full per-host recipe. Both drivers keep the orchestrator
 long-lived (so any steerable mode works) and run the **same** 7-step CHECK→ACT
 tick body (`references/tick-protocol.md`) — only how the next tick is triggered
 differs. The **goal driver** additionally self-terminates when the layer is done.
-Rationale: `docs/decisions/goal-driven-autopilot.md`.
+Rationale: `docs/archive/v4/decisions/goal-driven-autopilot.md`.
 
 Under either driver, **keep delegating each tick's CHECK** to a cheap
 context-isolated agent (Haiku subagent / `codex exec` one-shot) — the driver

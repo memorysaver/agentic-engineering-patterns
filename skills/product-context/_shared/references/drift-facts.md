@@ -6,7 +6,7 @@ Nothing in AEP computes intent-vs-reality divergence. This spec defines the
 five derivations that do, as a **derived view** over `product-context.yaml` plus
 (optionally) the code. Like the attention set, it is computed on read.
 
-> Decision record: [`docs/decisions/human-alignment.md`](https://github.com/memorysaver/agentic-engineering-patterns/blob/main/docs/decisions/human-alignment.md) D7.
+> Decision record: [`docs/archive/v4/decisions/human-alignment.md`](https://github.com/memorysaver/agentic-engineering-patterns/blob/main/docs/archive/v4/decisions/human-alignment.md) D7.
 > Companion spec: `attention-set.md` (same directory).
 
 ## Contents

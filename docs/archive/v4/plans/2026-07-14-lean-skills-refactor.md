@@ -1,6 +1,6 @@
 # Lean Skills Refactor — Per-Skill Plan
 
-Companion to [decisions/skill-authoring-standard.md](../decisions/skill-authoring-standard.md), expanding its per-skill target table into concrete moves. Line numbers reference commit `ededa12` (v2.7.0). Vocabulary (spine, disclose, dedup, R1–R9) is the decision doc's. Every P1–P3 PR attaches R9 behavior-parity evidence for each touched skill.
+Companion to [decisions/skill-authoring-standard.md](../../../decisions/skill-authoring-standard.md), expanding its per-skill target table into concrete moves. Line numbers reference commit `ededa12` (v2.7.0). Vocabulary (spine, disclose, dedup, R1–R9) is the decision doc's. Every P1–P3 PR attaches R9 behavior-parity evidence for each touched skill.
 
 Each skill entry uses four verbs:
 
@@ -93,7 +93,7 @@ Each skill entry uses four verbs:
 ### /aep-design-lens (243 → ~145) — P3
 
 - **Spine**: the method (classify → select lenses → suggest → guideline → health-check), theory-catalog one-line index, standalone steps.
-- **Disclose**: Design Decisions (`:190-229`) → new short `docs/decisions/design-lens-rationale.md` note (R5 — rationale lives in `docs/decisions/`, not a PR description); earns-its-place table + design-goals (`:29-61`) → `references/method-and-templates.md`; lens-selection rules (`:91-99`) → already owned by `method-and-templates.md`, keep pointer only.
+- **Disclose**: Design Decisions (`:190-229`) → new short `docs/archive/v4/decisions/design-lens-rationale.md` note (R5 — rationale lives in `docs/decisions/`, not a PR description); earns-its-place table + design-goals (`:29-61`) → `references/method-and-templates.md`; lens-selection rules (`:91-99`) → already owned by `method-and-templates.md`, keep pointer only.
 - **Dedup**: model/calibrate/validate boundary stated once (today ×4); quick-check-vs-deep-audit rule stated once (today ×4); "never writes schema files" once as hard guardrail.
 - **Description**: 138 → ~40 words (worst in corpus; the seven-family enumeration moves into the body).
 
@@ -155,7 +155,7 @@ Each skill entry uses four verbs:
 ### /aep-onboard (385 → ~300) — P3
 
 - **Disclose**: full `.claude/settings.json` block (`:148-193`) → `references/settings-template.json`; plugin reference table → reference.
-- **Dedup**: integration-branch single/two-branch explainer (`:258-275`) → `/aep-git-ref`; native-launch-mode prose (`:277-301`) → `/aep-executor`; Phase-0 mental-model section → [docs/orientation.md](../orientation.md) pointer (canonical human-facing doc).
+- **Dedup**: integration-branch single/two-branch explainer (`:258-275`) → `/aep-git-ref`; native-launch-mode prose (`:277-301`) → `/aep-executor`; Phase-0 mental-model section → [docs/archive/v4/orientation.md](../orientation.md) pointer (canonical human-facing doc).
 
 ### /aep-e2e-skill-scaffolding (265 → ~210) — P3
 

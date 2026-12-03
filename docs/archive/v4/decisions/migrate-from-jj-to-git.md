@@ -2,7 +2,7 @@
 
 **Date:** 2026-04-29
 **Status:** Accepted (single-shot migration on branch `migration/git-only`)
-**Supersedes:** Section 6 of `docs/aep-v2-improvement-guideline.md` (the "VCS Abstraction" dual-backend proposal)
+**Supersedes:** Section 6 of `docs/archive/v4/aep-v2-improvement-guideline.md` (the "VCS Abstraction" dual-backend proposal)
 
 ## Context
 
@@ -89,8 +89,8 @@ This list exists so we don't have to reconstruct the change set from scratch if 
 
 ## References
 
-- [skills/agentic-development-workflow/git-ref/SKILL.md](../../skills/agentic-development-workflow/git-ref/SKILL.md) — the new AEP git + worktree reference
-- [docs/aep-v2-improvement-guideline.md § 6](../aep-v2-improvement-guideline.md) — the closed-out proposal
+- [skills/agentic-development-workflow/git-ref/SKILL.md](../../../../skills/agentic-development-workflow/git-ref/SKILL.md) — the new AEP git + worktree reference
+- [docs/archive/v4/aep-v2-improvement-guideline.md § 6](../aep-v2-improvement-guideline.md) — the closed-out proposal
 - [Avoid Losing Work with Jujutsu (jj) for AI Coding Agents — Anthony Panozzo, 2025-11](https://www.panozzaj.com/blog/2025/11/22/avoid-losing-work-with-jujutsu-jj-for-ai-coding-agents/) — exemplifies the async-snapshot footgun
 - [Parallel Agentic Development With Git Worktrees — MindStudio](https://www.mindstudio.ai/blog/parallel-agentic-development-git-worktrees) — established patterns for the model we're adopting
 

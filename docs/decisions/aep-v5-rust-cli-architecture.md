@@ -10,7 +10,7 @@ This is the entrypoint for the 5.0 design. It governs the implementation boundar
 
 - [Context stores and migration](project-ledger-roadmap-and-memory.md): project-ledger, project-roadmap, change/BDD, decisions, and memory, grounded in downstream evidence and OpenSpec source.
 - [Project rules and workflow](project-rules-and-story-workflow-refactor.md): short AGENTS.md, rule routing, isolated stories, verification, and learning.
-- [Astra 6 review](astra6-v4.1-design-guidance.md): model guidance, observed contract gaps, and controlled evaluation requirements.
+- [Astra 6 review](../archive/v4/decisions/astra6-v4.1-design-guidance.md): model guidance, observed contract gaps, and controlled evaluation requirements.
 
 Earlier statements that AEP ships no runtime or that a release number is undecided describe v4.1 or the earlier proposal. The 5.0 target deliberately changes that boundary. OpenSpec integration remains part of the product; independence from its CLI is not removal of its specification concepts.
 

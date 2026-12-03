@@ -2,7 +2,7 @@
 
 **Capability Maps, Technical Specifications, and Dispatch Enhancements**
 
-> This document is the forward-looking improvement roadmap for AEP. It captures proposals not yet implemented. For current documentation, see the [README](../README.md), [Glossary](glossary.md), and [Skills Quick Reference](skills-quick-reference.md).
+> This document is the forward-looking improvement roadmap for AEP. It captures proposals not yet implemented. For current documentation, see the [README](../../../README.md), [Glossary](glossary.md), and [Skills Quick Reference](skills-quick-reference.md).
 
 > **What's already landed:** `.5` alignment layers via `/calibrate` (7 quality dimensions, heavy/light classes), process learning capture via `/workflow-feedback`, "wave" terminology for parallel story batches, technical spec template (Symphony SPEC.md pattern), and documentation reorganization. This roadmap covers what remains.
 
@@ -299,7 +299,7 @@ EXECUTION PLANE: /launch → /build → /wrap
 
 The original v2 proposal here was to introduce a backend-agnostic VCS abstraction (jj-backend.md + git-backend.md), keeping jj as the recommended path while making git a compatible fallback.
 
-**Decision:** Superseded by a single-shot migration to pure git + git worktree. AEP no longer uses or supports jj. The migration was driven by repeated agent friction in Claude Code and Codex sessions — see [docs/decisions/migrate-from-jj-to-git.md](decisions/migrate-from-jj-to-git.md) for the full rationale, what we lost, and the workaround for each lost feature.
+**Decision:** Superseded by a single-shot migration to pure git + git worktree. AEP no longer uses or supports jj. The migration was driven by repeated agent friction in Claude Code and Codex sessions — see [docs/archive/v4/decisions/migrate-from-jj-to-git.md](decisions/migrate-from-jj-to-git.md) for the full rationale, what we lost, and the workaround for each lost feature.
 
 | Former jj Operation       | Replacement                                                                            |
 | ------------------------- | -------------------------------------------------------------------------------------- |

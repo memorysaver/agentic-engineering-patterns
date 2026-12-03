@@ -27,7 +27,7 @@ This document captures:
 4. An explicit list of what **not** to adopt, with reasons
 
 Sources: GSD README v1.36.0 (retrieved 2026-04-17 via `defuddle`), this repo's
-`README.md` and `docs/aep-v2-improvement-guideline.md`, and a repo-wide Explore
+`README.md` and `docs/archive/v4/aep-v2-improvement-guideline.md`, and a repo-wide Explore
 pass over the 16 AEP skills.
 
 ---
@@ -350,9 +350,9 @@ structures should retain attribution.
   of 2026-04-17)
 - **GSD user guide:** https://github.com/gsd-build/get-shit-done/blob/main/docs/USER-GUIDE.md
 - **GSD distribution:** `npx get-shit-done-cc@latest`
-- **AEP philosophy:** [`README.md`](../../README.md)
+- **AEP philosophy:** [`README.md`](../../../../README.md)
 - **AEP v2 roadmap:** [`aep-v2-improvement-guideline.md`](../aep-v2-improvement-guideline.md)
-- **AEP docs routing:** [`docs/README.md`](../README.md)
+- **AEP docs routing:** [`docs/README.md`](../../../README.md)
 - **Source material — Anthropic Engineering:**
   - Harness Design for Long-Running Application Development
   - Effective Harnesses for Long-Running Agents

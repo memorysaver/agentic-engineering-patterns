@@ -1312,7 +1312,7 @@ than of the data:
   repair receipts, layout gates, delivery receipts, framework-free interactivity.
 - [design-lens-rationale.md](design-lens-rationale.md) — the theory catalog this
   skill cross-references instead of duplicating.
-- [skill-authoring-standard.md](skill-authoring-standard.md) — R1–R9; this skill is
+- [skill-authoring-standard.md](../../../decisions/skill-authoring-standard.md) — R1–R9; this skill is
   authored lean from birth.
 - [deterministic-orchestration.md](deterministic-orchestration.md) — the
   postcondition style D4's pipeline follows.

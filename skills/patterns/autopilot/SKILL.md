@@ -15,7 +15,7 @@ autopilot **stops on its own** when every story in the **current layer** is
 merged + wrapped, or a human-judgment gate is hit, then hands back for the layer
 gate / `/aep-reflect` before you re-invoke it for the next layer. `--loop` selects
 a fixed-interval fallback driver. Rationale:
-`docs/decisions/goal-driven-autopilot.md`.
+`docs/archive/v4/decisions/goal-driven-autopilot.md`.
 
 **Where this fits:** `/aep-envision → /aep-map → /aep-validate → /aep-autopilot
 (goal: "layer N complete") → /aep-reflect`.
@@ -272,7 +272,7 @@ threshold — are **canonical in `references/tick-protocol.md`**:
 The `[bracketed]` tags are **mechanical ordering invariants** — deterministic
 WHEN+SHAPE rules that drift under prose recall and hold behind typed gates. A
 project scaling this loop should migrate them behind its own typed verbs:
-`docs/decisions/deterministic-orchestration.md` (catalog in
+`docs/archive/v4/decisions/deterministic-orchestration.md` (catalog in
 `references/deterministic-orchestration.md`).
 
 ---

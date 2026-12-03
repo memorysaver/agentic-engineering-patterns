@@ -4,7 +4,7 @@ One section per release, newest first, tracked from v4.1.0. On upgrade: read the
 
 ## v4.1.0 — Fable 5.1 re-baseline, project-convention, two-round evaluator
 
-**What changed in AEP** ([fable-5-1-behavioral-rebaseline](https://github.com/memorysaver/agentic-engineering-patterns/blob/main/docs/decisions/fable-5-1-behavioral-rebaseline.md), [project-convention-and-upgrade-path](https://github.com/memorysaver/agentic-engineering-patterns/blob/main/docs/decisions/project-convention-and-upgrade-path.md)):
+**What changed in AEP** ([fable-5-1-behavioral-rebaseline](https://github.com/memorysaver/agentic-engineering-patterns/blob/main/docs/decisions/fable-5-1-behavioral-rebaseline.md), [project-convention-and-upgrade-path](https://github.com/memorysaver/agentic-engineering-patterns/blob/main/docs/archive/v4/decisions/project-convention-and-upgrade-path.md)):
 
 - The evaluator loop caps at **two rounds for every tier**; round 2 is bought only by a `blocking` finding; `material` findings are fixed and attested without a round; the `standard → deep` auto-escalation is gone (`tier_escalated` is deprecated, always `false`).
 - Every evaluator spawn pins **`high`** effort; `evaluator_effort` gains `high`, and `default`/`highest` are deprecated aliases.

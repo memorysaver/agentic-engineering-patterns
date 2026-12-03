@@ -6,13 +6,14 @@ Rules for organizing documentation in this directory.
 
 | Category       | Directory     | What goes here                                                                                        | Naming convention                                               |
 | -------------- | ------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| **Decisions**  | `decisions/`  | ADRs, post-mortems, improvement proposals that change AEP itself                                      | Descriptive slug (`aep-v2-lesson-learning.md`)                  |
-| **Workflow**   | `workflow/`   | How AEP patterns work — process docs, not decisions about them                                        | Descriptive slug (`autonomous-loop.md`)                         |
+| **Decisions**  | `decisions/`  | ADRs, post-mortems, improvement proposals that change AEP itself                                      | Descriptive slug (`aep-v5-human-cli.md`)                        |
+| **Workflow**   | `workflow/`   | How AEP patterns work — process docs, not decisions about them                                        | Descriptive slug (`aep-v5-cli.md`)                              |
 | **Tech-stack** | `tech-stack/` | Technology-specific gotchas, deployment patterns, library quirks                                      | `<technology>-<topic>.md` (`rust-keyring-platform-features.md`) |
 | **Lessons**    | `lessons/`    | Date-prefixed observations from downstream project runs                                               | `YYYY-MM-DD-<project>-<context>.md`                             |
-| **Plans**      | `plans/`      | Design plans from `/design` skill                                                                     | `YYYY-MM-DD-<topic>.md`                                         |
-| **Research**   | `research/`   | Exploratory studies, source reviews, and gap analyses before a decision or implementation plan exists | Descriptive slug (`ooux-object-modeling.md`)                    |
+| **Plans**      | `plans/`      | Implementation plans                                                                                  | `YYYY-MM-DD-<topic>.md`                                         |
+| **Research**   | `research/`   | Exploratory studies, source reviews, and gap analyses before a decision or implementation plan exists | Descriptive slug (`<topic>.md`)                                  |
 | **Audits**     | `audits/`     | Point-in-time compatibility and implementation evidence for a specific downstream or release          | `YYYY-MM-DD-<scope>.md`                                         |
+| **Archive**    | `archive/`    | Documents from retired release lines, kept for history (`archive/v4/`)                               | Same layout as `docs/`                                          |
 | **Articles**   | `article/`    | Self-contained write-ups distilled from decisions/research, written to be shareable outside the repo  | Descriptive slug (`three-mechanisms-….md`)                      |
 
 ## Key Distinctions
@@ -23,14 +24,9 @@ Rules for organizing documentation in this directory.
 - **Workflow** = how AEP patterns work day-to-day. Reference material for understanding the system.
 - **Research** = evidence gathering and synthesis. It can recommend follow-up work, but it is not itself an accepted design decision.
 
-## Top-level Files
+## Archive
 
-These stay at the docs root because they're cross-cutting references:
-
-- `glossary.md` — Ubiquitous language across all skills
-- `skills-quick-reference.md` — Quick lookup for all AEP skills
-- `aep-v3.0.0-migration-guide.md` — Safe downstream re-pin, cutover, canary, and rollback runbook
-- `aep-v3.2.0-downstream-migration-playbook.md` — Four-phase v2.5.0→v3.2.0 consumer migration (re-pin → audit → artifact plane → loop plane), proven on Project D
+Documents from the skill-bundle releases (v1 to v4.1) live in [`archive/v4/`](archive/v4/README.md), in the same folder layout as here. They are kept for history and are not updated. New documents never go there; when a whole release line is retired, its documents move there in one change.
 
 ## Routing Guide
 

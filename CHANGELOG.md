@@ -79,7 +79,7 @@ files a downstream receives become a versioned template with an upgrade path. Tw
 decision documents are the contract:
 [`docs/decisions/fable-5-1-behavioral-rebaseline.md`](docs/decisions/fable-5-1-behavioral-rebaseline.md)
 (F1–F6) and
-[`docs/decisions/project-convention-and-upgrade-path.md`](docs/decisions/project-convention-and-upgrade-path.md)
+[`docs/decisions/project-convention-and-upgrade-path.md`](docs/archive/v4/decisions/project-convention-and-upgrade-path.md)
 (P1–P5). Downstream steps are in the shipped
 `skills/project-setup/onboard/references/migrations.md`, tracked per release from here on.
 
@@ -455,7 +455,7 @@ before the remaining consumer migrations so they inherit the durable form.
 ## [3.2.0] - 2026-07-16
 
 The economics half of
-[`docs/decisions/verification-economics.md`](docs/decisions/verification-economics.md)
+[`docs/decisions/verification-economics.md`](docs/archive/v4/decisions/verification-economics.md)
 (P3 + P4): risk-tiered verification depth, the verification recipe, and the
 dampened calibration loop. Authored back-to-back with v3.1.0 by owner decision;
 the ≥2-layers field-data gate becomes a **downstream activation gate** — the
@@ -540,7 +540,7 @@ consumer has ≥2 layers of accounting data.
 ## [3.1.0] - 2026-07-16
 
 The incident-proven half of
-[`docs/decisions/verification-economics.md`](docs/decisions/verification-economics.md)
+[`docs/decisions/verification-economics.md`](docs/archive/v4/decisions/verification-economics.md)
 (P1 + P2 + P2.5): failure taxonomy, environment preflight, deterministic
 security gates, regression-replay placement, evaluator-independence fixes, and
 verification-accounting instrumentation. The economics half (tiers, recipes,
@@ -663,7 +663,7 @@ calibration) ships as v3.2.0.
 **Lean Skills** — the full corpus restructured to the authoring standard in
 [`docs/decisions/skill-authoring-standard.md`](docs/decisions/skill-authoring-standard.md)
 (per-skill moves in
-[`docs/plans/2026-07-14-lean-skills-refactor.md`](docs/plans/2026-07-14-lean-skills-refactor.md)).
+[`docs/plans/2026-07-14-lean-skills-refactor.md`](docs/archive/v4/plans/2026-07-14-lean-skills-refactor.md)).
 Major bump: every SKILL.md changed shape and several reference files moved or
 became canonical. Signal files and schema fields are unchanged. One structural
 exception is recorded: `/aep-reflect` Step 5.5 was folded into Step 2's Process
@@ -781,9 +781,9 @@ confirmed and fixed):
 
 **Build-convergence pipeline + deterministic orchestration** — one release
 implementing both decision docs upstreamed from Project D's 21-layer run:
-[`docs/decisions/build-convergence-pipeline.md`](docs/decisions/build-convergence-pipeline.md)
+[`docs/decisions/build-convergence-pipeline.md`](docs/archive/v4/decisions/build-convergence-pipeline.md)
 and
-[`docs/decisions/deterministic-orchestration.md`](docs/decisions/deterministic-orchestration.md).
+[`docs/decisions/deterministic-orchestration.md`](docs/archive/v4/decisions/deterministic-orchestration.md).
 Build-time runtime signal (lessons, gen-eval rounds, review findings, cost/PR
 identity) no longer dies at `git worktree remove`, and the mechanical/judgment
 boundary of the orchestration loop is now named, with its invariants annotated
@@ -1111,7 +1111,7 @@ long single-context work — agentic laziness, self-preferential bias, and goal 
 and cross-links the narrow `aep-executor` `workflow` backend, `/aep-gen-eval`
 (adversarial verification), and `/aep-autopilot` (the long-lived loop) rather than
 duplicating them. Source and rationale:
-[`docs/research/dynamic-workflows.md`](docs/research/dynamic-workflows.md).
+[`docs/research/dynamic-workflows.md`](docs/archive/v4/research/dynamic-workflows.md).
 
 ### Added
 
@@ -1143,7 +1143,7 @@ agents stop inventing one-step-one-screen task-wizard UIs. The structural UI pla
 (objects, attributes, relationships, CTAs, screens) is auto-drafted from artifacts
 AEP already produces, human-approved at a short gate, then governs build — leaving
 only taste (look/voice/journey) to `/aep-calibrate`. Background and the verb-first
-vs noun-first analysis: [`docs/research/ooux-object-modeling.md`](docs/research/ooux-object-modeling.md).
+vs noun-first analysis: [`docs/research/ooux-object-modeling.md`](docs/archive/v4/research/ooux-object-modeling.md).
 
 ### Added
 
@@ -1284,7 +1284,7 @@ is opt-in via `topology.routing` flags.
   yet the team roster still reports the member "active". `native-bg-subagent`
   replaces it as the Claude Code default. The agent-teams env flag is no longer
   consulted and there is no "…with agent team" opt-in. See
-  [`docs/decisions/remove-claude-team.md`](docs/decisions/remove-claude-team.md).
+  [`docs/decisions/remove-claude-team.md`](docs/archive/v4/decisions/remove-claude-team.md).
 - Orphan/stuck detection now decides liveness by the **real-liveness probe**
   (process/agent exists AND worktree shows activity), never by roster/state
   membership.
@@ -1318,7 +1318,7 @@ human-judgment gate is hit. The fixed-interval `/loop` driver is retained as a
 fallback (`--loop`). Only the _driver_ changes; the 7-step CHECK→ACT tick, the
 delegated cheap CHECK, the signals protocol, and the orchestrator boundary are
 unchanged. Decision record:
-[`docs/decisions/goal-driven-autopilot.md`](docs/decisions/goal-driven-autopilot.md).
+[`docs/decisions/goal-driven-autopilot.md`](docs/archive/v4/decisions/goal-driven-autopilot.md).
 
 ### Added
 
@@ -1359,7 +1359,7 @@ target each host's native parallel-agent machinery instead of tmux+cmux. The
 B1–B4 ladder is replaced by named launch modes; every mode still runs its
 worker in the AEP-created worktree at `.feature-workspaces/<ws>` with the
 file-based signals protocol as the source of truth. Decision record:
-[`docs/decisions/native-first-executor.md`](docs/decisions/native-first-executor.md).
+[`docs/decisions/native-first-executor.md`](docs/archive/v4/decisions/native-first-executor.md).
 
 ### Added
 
@@ -1550,7 +1550,7 @@ Host-agnostic executor: the feature lifecycle now runs under Claude Code **or**
 Codex, with or without tmux/cmux, and (on explicit opt-in) as a Claude Code
 dynamic workflow. `B1` (tmux + cmux) reproduces the prior behavior byte-for-byte,
 so existing installs are unaffected. Decision record:
-[`docs/decisions/host-agnostic-executor.md`](docs/decisions/host-agnostic-executor.md).
+[`docs/decisions/host-agnostic-executor.md`](docs/archive/v4/decisions/host-agnostic-executor.md).
 
 ### Added
 
@@ -1620,7 +1620,7 @@ so existing installs are unaffected. Decision record:
 ## [1.0.0] - 2026-04-29
 
 First stable baseline after the Jujutsu → git migration. Decision record:
-[`docs/decisions/migrate-from-jj-to-git.md`](docs/decisions/migrate-from-jj-to-git.md).
+[`docs/decisions/migrate-from-jj-to-git.md`](docs/archive/v4/decisions/migrate-from-jj-to-git.md).
 
 ### Added
 

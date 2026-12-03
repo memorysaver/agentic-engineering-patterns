@@ -1,6 +1,6 @@
 # G4 — Host-aware Dogfood Validation 預設設計
 
-> **狀態：** 設計 spec（待展開為 skill 變更）。屬 [loop-engineering-autonomy-gap](./loop-engineering-autonomy-gap.md) §3 的 **G4** 子設計：部署後在 staging/production 上的驗證，依 host 採原生方法。
+> **狀態：** 設計 spec（待展開為 skill 變更）。屬 [loop-engineering-autonomy-gap](loop-engineering-autonomy-gap.md) §3 的 **G4** 子設計：部署後在 staging/production 上的驗證，依 host 採原生方法。
 > **日期：** 2026-06-15　**分支：** `research/loop-engineering-autonomy-gap`
 
 ---

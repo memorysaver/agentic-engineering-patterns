@@ -1,6 +1,6 @@
 # Three Mechanisms Against Verifier Gaming in Autonomous Development Loops
 
-_Distilled from the [verification-economics decision](../decisions/verification-economics.md)
+_Distilled from the [verification-economics decision](../archive/v4/decisions/verification-economics.md)
 (AEP v3.1.0/v3.2.0). Written as self-contained material for sharing outside this repo; the
 evidence, review trail, and implementation contract live in the decision doc and PR #24._
 
@@ -245,9 +245,9 @@ literature review.
 
 ## Sources
 
-- [Verification-economics decision doc](../decisions/verification-economics.md) — the full design,
+- [Verification-economics decision doc](../archive/v4/decisions/verification-economics.md) — the full design,
   evidence citations, and the v3.1.0/v3.2.0 implementation contract.
-- [Deterministic orchestration](../decisions/deterministic-orchestration.md) — the companion
+- [Deterministic orchestration](../archive/v4/decisions/deterministic-orchestration.md) — the companion
   empirical law (prose invariants drift; typed gates never did) these mechanisms extend from
   orchestration to verification.
 - Anthropic, ["Harness Design for Long-Running Application Development"](https://www.anthropic.com/engineering/harness-design-long-running-apps)

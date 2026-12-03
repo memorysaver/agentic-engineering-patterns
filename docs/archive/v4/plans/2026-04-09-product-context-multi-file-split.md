@@ -8,7 +8,7 @@
 
 **Tech Stack:** YAML, Markdown (skill definitions)
 
-**Spec:** `docs/specs/2026-04-09-product-context-multi-file-split.md`
+**Spec:** `docs/archive/v4/specs/2026-04-09-product-context-multi-file-split.md`
 
 ---
 

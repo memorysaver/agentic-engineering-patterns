@@ -18,7 +18,7 @@ Vague specs don't slow down a human — they ask a colleague and adjust. Vague s
 
 AEP inverts the design logic: **invest heavily in spec precision up front, then let agents execute in parallel.** A 10-minute conversation in `/aep-envision` saves hours of agent confusion downstream.
 
-Read the full argument in [README.md "Why This Exists"](../README.md#why-this-exists).
+Read the full argument in [README.md "Why This Exists"](../../../README.md#why-this-exists).
 
 ---
 
@@ -44,7 +44,7 @@ These three concepts are the backbone of every AEP skill. If you internalize the
 
 **Why it matters:** When you're deciding _what_ to build, you should be on the integration branch (`main`, or `develop` in two-branch mode) with fresh context. When an agent is _building_, it should be in an isolated workspace with fresh implementation context. Mixing the two wastes tokens and corrupts reasoning.
 
-More: [README.md "The Mental Model"](../README.md#the-mental-model).
+More: [README.md "The Mental Model"](../../../README.md#the-mental-model).
 
 ### 2.2 The Story Map (Jeff Patton)
 
@@ -69,7 +69,7 @@ Layer 1 │ [oauth]      [guards]   [alerts]  [audit]     ← Core features
 
 **Why it matters:** `/aep-envision` extracts activities, `/aep-map` fills in stories and waves, `/aep-dispatch` picks from the grid by score. The whole roadmap is visible, versioned, and machine-readable from day one.
 
-Full ASCII diagram: [README.md "The Story Map"](../README.md#the-story-map).
+Full ASCII diagram: [README.md "The Story Map"](../../../README.md#the-story-map).
 
 ### 2.3 Two-Session Model
 
@@ -90,7 +90,7 @@ MAIN SESSION                         WORKSPACE SESSION
 
 **Why two sessions:** design needs fresh human-judgment context; implementation needs fresh spec-execution context. Separating them lets the agent work autonomously for hours while you do other things.
 
-More: [README.md "The Feature Lifecycle"](../README.md) and [skills/agentic-development-workflow/README.md](../skills/agentic-development-workflow/README.md).
+More: [README.md "The Feature Lifecycle"](../../../README.md) and [skills/agentic-development-workflow/README.md](../../../skills/agentic-development-workflow/README.md).
 
 ---
 
@@ -121,7 +121,7 @@ More: [README.md "The Feature Lifecycle"](../README.md) and [skills/agentic-deve
 | `/aep-executor`              | patterns                     | Both      | Host-agnostic backend for spawning/steering workspace agents      |
 | `/aep-design-lens`           | patterns                     | Both      | Theory-grounded design guideline + heuristic health-check         |
 
-For when-to-use decisions, see [docs/skills-quick-reference.md](skills-quick-reference.md).
+For when-to-use decisions, see [docs/archive/v4/skills-quick-reference.md](skills-quick-reference.md).
 
 ---
 
@@ -176,7 +176,7 @@ You have a validated product context and want to go grab coffee.
 
 One command. Autopilot ticks every 5 minutes: sync signals → wrap completed → guide stuck workspaces → dispatch new stories → write state. It pauses only for design escalations, layer gate failures, or when it runs out of ready stories.
 
-Deep dive: [docs/workflow/autonomous-loop.md](workflow/autonomous-loop.md).
+Deep dive: [docs/archive/v4/workflow/autonomous-loop.md](workflow/autonomous-loop.md).
 
 ---
 
@@ -193,13 +193,13 @@ Recent AEP projects can store product context in **split mode** — two files in
 
 **How skills detect it:** every product-context skill runs a startup check along the lines of `[ -f product/index.yaml ] && echo "split-mode"`. Everything else is automatic.
 
-Deep dive: [docs/aep-v2-improvement-guideline.md](aep-v2-improvement-guideline.md). This doc covers capability maps, enhanced dispatch scoring, readiness score routing, outcome contracts, technical specs, and grouped changes.
+Deep dive: [docs/archive/v4/aep-v2-improvement-guideline.md](aep-v2-improvement-guideline.md). This doc covers capability maps, enhanced dispatch scoring, readiness score routing, outcome contracts, technical specs, and grouped changes.
 
 ---
 
 ## 6. Critical Concepts to Know (Glossary Shortlist)
 
-One-line pointers so you know what to look up when you hit an unfamiliar term. Full definitions are in [docs/glossary.md](glossary.md).
+One-line pointers so you know what to look up when you hit an unfamiliar term. Full definitions are in [docs/archive/v4/glossary.md](glossary.md).
 
 - **Walking skeleton (Layer 0)** — the thinnest end-to-end path through all activities. Build thin everywhere before going deep anywhere.
 - **Layer gate** — an integration test that verifies a completed layer works as a whole. Automated, not a human approval.
@@ -217,11 +217,11 @@ One-line pointers so you know what to look up when you hit an unfamiliar term. F
 ## 7. Your First-Hour Checklist
 
 - [ ] Run `/aep-onboard` (if not already done) — installs tools, verifies env, configures plugins.
-- [ ] Read [README.md "Why This Exists"](../README.md#why-this-exists) and [README.md "The Mental Model"](../README.md#the-mental-model) (5–10 minutes).
-- [ ] Skim [docs/glossary.md](glossary.md) — don't memorize, just notice the terms that exist so you know what to look up later.
+- [ ] Read [README.md "Why This Exists"](../../../README.md#why-this-exists) and [README.md "The Mental Model"](../../../README.md#the-mental-model) (5–10 minutes).
+- [ ] Skim [docs/archive/v4/glossary.md](glossary.md) — don't memorize, just notice the terms that exist so you know what to look up later.
 - [ ] Pick your path from Section 4 above (A/B/C/D).
 - [ ] Run the **first** command of your path — don't batch them, do one at a time and read the output.
-- [ ] When stuck, check [docs/skills-quick-reference.md](skills-quick-reference.md) for the decision tree.
+- [ ] When stuck, check [docs/archive/v4/skills-quick-reference.md](skills-quick-reference.md) for the decision tree.
 - [ ] If you need a refresher on AEP's git + worktree conventions, run `/aep-git-ref`. For any other unfamiliar command, read the skill's own `SKILL.md` directly.
 
 ---
@@ -230,15 +230,15 @@ One-line pointers so you know what to look up when you hit an unfamiliar term. F
 
 | I want to…                                       | Read                                                                                                            |
 | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| Understand the full workflow philosophy          | [README.md](../README.md) (10 min)                                                                              |
-| Look up a specific term                          | [docs/glossary.md](glossary.md)                                                                                 |
-| Decide which skill to use                        | [docs/skills-quick-reference.md](skills-quick-reference.md)                                                     |
-| Understand v2 upgrades                           | [docs/aep-v2-improvement-guideline.md](aep-v2-improvement-guideline.md)                                         |
-| Run hands-free autonomous mode                   | [docs/workflow/autonomous-loop.md](workflow/autonomous-loop.md)                                                 |
-| Understand the generator/evaluator pattern       | [docs/workflow/gen-eval-data-flow.md](workflow/gen-eval-data-flow.md)                                           |
-| Learn AEP's git + worktree conventions           | [skills/agentic-development-workflow/git-ref/SKILL.md](../skills/agentic-development-workflow/git-ref/SKILL.md) |
-| Understand how the product-context plugin thinks | [skills/product-context/README.md](../skills/product-context/README.md)                                         |
-| Understand how the dev-workflow plugin thinks    | [skills/agentic-development-workflow/README.md](../skills/agentic-development-workflow/README.md)               |
+| Understand the full workflow philosophy          | [README.md](../../../README.md) (10 min)                                                                              |
+| Look up a specific term                          | [docs/archive/v4/glossary.md](glossary.md)                                                                                 |
+| Decide which skill to use                        | [docs/archive/v4/skills-quick-reference.md](skills-quick-reference.md)                                                     |
+| Understand v2 upgrades                           | [docs/archive/v4/aep-v2-improvement-guideline.md](aep-v2-improvement-guideline.md)                                         |
+| Run hands-free autonomous mode                   | [docs/archive/v4/workflow/autonomous-loop.md](workflow/autonomous-loop.md)                                                 |
+| Understand the generator/evaluator pattern       | [docs/archive/v4/workflow/gen-eval-data-flow.md](workflow/gen-eval-data-flow.md)                                           |
+| Learn AEP's git + worktree conventions           | [skills/agentic-development-workflow/git-ref/SKILL.md](../../../skills/agentic-development-workflow/git-ref/SKILL.md) |
+| Understand how the product-context plugin thinks | [skills/product-context/README.md](../../../skills/product-context/README.md)                                         |
+| Understand how the dev-workflow plugin thinks    | [skills/agentic-development-workflow/README.md](../../../skills/agentic-development-workflow/README.md)               |
 
 ---
 

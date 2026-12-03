@@ -1,7 +1,7 @@
 # Dynamic Workflow as a First-Class Pattern — Rationale
 
 > Decision record. Migrated out of `skills/patterns/workflow/SKILL.md` under the
-> [skill-authoring standard](./skill-authoring-standard.md) (R5: rationale lives in
+> [skill-authoring standard](../../../decisions/skill-authoring-standard.md) (R5: rationale lives in
 > `docs/decisions/`, not the agent hot path). Records why the dynamic-workflow
 > pattern is its own invocable skill rather than a mode of another skill.
 
