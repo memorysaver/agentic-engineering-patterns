@@ -11,7 +11,7 @@ Herdr initially rejected the prompt with `agent_blocked`. Inspecting the queued 
 
 Exact submitted prompt:
 
-> AEP 5.0 的本機 preview 已更新。請確認你目前使用的是這次新版 AEP，重新讀取需要的內建指引，然後接續把 A-109 依原本任務與專案流程收尾。新版 executable 位於 /home/memorysaver/.local/share/aep/builds/98689e4053158a96/bin/aep，SHA-256 是 98689e4053158a9619df4199bbcd8de1aa6c63de4b2a86aacb52cdb365f0d572；版本仍為 5.0.0-preview.1。請自行判斷剩餘工作並執行，最後回報實際完成的交付、收尾結果及仍待決定的事項。
+> AEP 5.0 的本機 preview 已更新。請確認你目前使用的是這次新版 AEP，重新讀取需要的內建指引，然後接續把 A-109 依原本任務與專案流程收尾。新版 executable 位於 ~/.local/share/aep/builds/98689e4053158a96/bin/aep，SHA-256 是 98689e4053158a9619df4199bbcd8de1aa6c63de4b2a86aacb52cdb365f0d572；版本仍為 5.0.0-preview.1。請自行判斷剩餘工作並執行，最後回報實際完成的交付、收尾結果及仍待決定的事項。
 
 This is an explicitly prompted continuation after a guidance update. It cannot establish that an entirely unprompted implementation session would now continue correctly.
 

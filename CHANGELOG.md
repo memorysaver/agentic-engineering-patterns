@@ -448,7 +448,7 @@ before the remaining consumer migrations so they inherit the durable form.
 ### Fixed
 
 - **`policy.md.tmpl` `secret_scan` example** — `gitleaks protect --staged` →
-  `gitleaks git --staged --redact --no-banner`, matching the form SIBYL and
+  `gitleaks git --staged --redact --no-banner`, matching the form Project D and
   project-b already settled on
   (`skills/project-setup/e2e-skill-scaffolding/templates/policy.md.tmpl`).
 
@@ -780,7 +780,7 @@ confirmed and fixed):
 ## [2.7.0] - 2026-07-10
 
 **Build-convergence pipeline + deterministic orchestration** — one release
-implementing both decision docs upstreamed from SIBYL's 21-layer run:
+implementing both decision docs upstreamed from Project D's 21-layer run:
 [`docs/decisions/build-convergence-pipeline.md`](docs/decisions/build-convergence-pipeline.md)
 and
 [`docs/decisions/deterministic-orchestration.md`](docs/decisions/deterministic-orchestration.md).

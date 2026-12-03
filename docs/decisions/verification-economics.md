@@ -28,14 +28,14 @@ judging content stays judgment.
 > integration, the `live_policy`-aware preflight, the referee-asset rule, and the typed recipe
 > artifact.
 
-> **Sourcing note:** Sourced from the 2026-07-16 cross-repo research session over SIBYL (story
-> SIBYL-189, `openspec/changes/archive/2026-07-15-SIBYL-189/`, and
-> `skills/e2e-test/results/2026-07-16-s189-current-position.md`) and project-b (Layer 31,
+> **Sourcing note:** Sourced from the 2026-07-16 cross-repo research session over Project D (story
+> D-189, `openspec/changes/archive/2026-07-15-D-189/`, and
+> `skills/e2e-test/results/2026-07-16-d-189-current-position.md`) and project-b (Layer 31,
 > `.dev-workflow/autopilot-status.md`, `.dev-workflow/dogfood-l31-006.md`, lessons
 > `l31-006`/`l31-014`), plus the framing that in the RLVR era stronger generator models make
 > LLM-judged verification simultaneously more expensive and more gameable — so verification must
 > scale through deterministic gates and real-environment evidence, not through more judge rounds.
-> SIBYL's concrete machinery (its Terra evaluator profile, shell-use PTY driver, ledger-equality
+> Project D's concrete machinery (its Terra evaluator profile, shell-use PTY driver, ledger-equality
 > oracle) stays downstream; what upstreams here is the taxonomy, the tier model, the accounting
 > schema, and the placement rules.
 
@@ -63,7 +63,7 @@ Both v2.5.0 consumers now spend the majority of their loop on verification and p
   Upstream AEP requires only "no blocking findings remaining"
   (`gen-eval/SKILL.md` → Step 5). The perfect-score variant is what Goodhart's law predicts: it
   forces either endless repair rounds (observed) or evaluator gaming (the RLVR failure mode).
-- **SIBYL:** story SIBYL-189 — a cockpit _display-positioning_ story — consumed **two formal
+- **Project D:** story D-189 — a cockpit _display-positioning_ story — consumed **two formal
   evaluator rounds at the most expensive profile available (`gpt-5.6-terra @ xhigh`), two full-suite
   runs (~13 minutes each), six PTY journey scenarios, an actual-checkout dogfood, and a verification
   ledger**. Of its 28 commits, 8 are feature commits; test code (+2,461 lines) is **1.56×** its
@@ -71,7 +71,7 @@ Both v2.5.0 consumers now spend the majority of their loop on verification and p
   verification corpus (29 layer-gate evidence docs, 21 e2e result docs, 37 retrospectives, 114
   execution records) grows monotonically — nothing ever retires a verification asset.
 - **Both repos sit on v2.5.0**, so neither consumes the v2.7.0 typed-gate/convergence improvements —
-  SIBYL authored them — nor v3.0.0's −37.7% front-tier token footprint.
+  Project D authored them — nor v3.0.0's −37.7% front-tier token footprint.
 
 Four structural defects explain the numbers:
 
@@ -314,7 +314,7 @@ thresholds, never drop a derived preset's hard-floor dimensions — the same
 tamper-resistance rule as the tier binding. Per tier: `light` scores no dimensions (self-review);
 `standard` runs the derived preset; `deep` runs it with no de-weighted dimensions — and, where more
 than one model family is available, **`deep`-tier evaluation prefers a different model family from
-the generator**: cross-family judging reduces correlated generator/judge blind spots (SIBYL's
+the generator**: cross-family judging reduces correlated generator/judge blind spots (Project D's
 `gpt-5.6-terra`-judging-Claude-output split is the downstream prior art). The framework's
 existing advice — _"weight dimensions toward areas where the model falls short"_ — becomes
 data-driven through the accounting below: findings and escapes are attributable per dimension, so
@@ -462,7 +462,7 @@ generator cannot modify**:
    after first authoring, and `policy.md` edits outside a scaffold run);
 2. journey execution performed by `/aep-wrap` (executes-never-authors — existing canon);
 3. **read-only golden fixtures with a ledger-equality oracle** — fixture trees the generator's
-   workspace cannot write, verified by before/after equality of durable state (SIBYL's
+   workspace cannot write, verified by before/after equality of durable state (Project D's
    fixture-repo + SHA-256 ledger comparison is the proven downstream shape; screenshots stay
    diagnostic, never a pass condition);
 4. production telemetry ingested by `/aep-watch`.
@@ -482,7 +482,7 @@ Additionally:
   mandates for subagent results.
 - **`policy.md` gains a `live_policy` decision** for cost-bearing dogfoods (live model calls, quota-
   or fee-metered targets): `every_gate | milestone_gates_only | none`, with the milestone list named
-  in the policy — the value set matches the proven downstream shape (SIBYL's
+  in the policy — the value set matches the proven downstream shape (Project D's
   `live_policy: milestone_gates_only`, which moves from `topology.routing.dogfood` to `policy.md` on
   re-pin; `policy.md` already canonically owns tiers/target/timing). Non-milestone gates use
   zero-cost render smokes / scripted tiers, and — per § Design 1 — their preflight does not probe
@@ -494,7 +494,7 @@ Additionally:
 
 **The two halves of this design carry unequal evidence and get unequal commitment.** The
 taxonomy + preflight + replay half is proven by incident — it neutralizes project-b's L31 failure end
-to end. The tiers + recipes + calibration half is extrapolated from one story (SIBYL-189) and
+to end. The tiers + recipes + calibration half is extrapolated from one story (D-189) and
 carries most of the prose surface. They therefore ship in two releases: **v3.1.0** = items marked
 (3.1) below — taxonomy carriers, preflight, deterministic security gates, replay move,
 evaluator-independence fixes, and the accounting **instrumentation** (record-only, so the field
@@ -682,7 +682,7 @@ tier-economics changes are canaried separately, one release apart.
 ## Worked examples
 
 **project-b L31, replayed under this design.** The deploy-independent preflight runs pre-merge on the
-first L31 story: `REFUSING [dogfood-secret-absent:LOOPLIA_E2E_FIXTURE_SECRET]` (the GitHub secret
+first L31 story: `REFUSING [dogfood-secret-absent:PROJECT_B_E2E_FIXTURE_SECRET]` (the GitHub secret
 name was checkable without any deploy) — the ops checklist surfaces days before the gate. Whatever
 slips through, the gate-time target-bound preflight refuses with
 `REFUSING [auth-identity-mismatch:account …d422b ≠ …88e6]` before any scenario spend. Classification
@@ -696,7 +696,7 @@ the gate re-probing on each tick so repair auto-resumes; the actual history (two
 ten exhausted rounds, a layer stuck at 68/75 on criteria the recovery itself authored) is the cost
 of routing an environment failure through product-defect machinery.
 
-**SIBYL-189, replayed under the derivation.** Provisional: multi-module `files_affected`, contract
+**D-189, replayed under the derivation.** Provisional: multi-module `files_affected`, contract
 obligations, not a walking-skeleton layer, no `sensitive_paths` match → `standard`. Binding: the
 merged diff stays inside declared scope → `standard` holds. Round 1 caught two real findings; the
 fixes landed; round 2 passed with zero blocking findings — exactly `standard`'s one
@@ -707,7 +707,7 @@ dogfood stay: they are the tamper-evident half of the gate. (An integration-gate
 project-b's L31-006 also derives `standard` — and that is safe **because the layer gate's depth is
 wrap-owned**, not a property of the story's tier.)
 
-**SIBYL's `live_policy: milestone_gates_only`** (live-model dogfoods only at the L2/L4/L6 milestone
+**Project D's `live_policy: milestone_gates_only`** (live-model dogfoods only at the L2/L4/L6 milestone
 gates; zero-quota render smokes elsewhere) is the proven downstream shape of the `live_policy`
 decision this proposal adds to `policy.md` — evidence that pricing the expensive half of dogfood
 per-gate, instead of running it uniformly, holds up across 20+ layers of real use. Its SKIP-not-FAIL
@@ -781,14 +781,14 @@ but its score must control the loop _economically_, not just mechanically.
 
 ## References
 
-- `SIBYL/openspec/changes/archive/2026-07-15-SIBYL-189/` (`tasks.md`, `execution/eval.yaml`) and
-  `SIBYL/skills/e2e-test/results/2026-07-16-s189-current-position.md` — the S189 verification
+- `project-d/openspec/changes/archive/2026-07-15-D-189/` (`tasks.md`, `execution/eval.yaml`) and
+  `project-d/skills/e2e-test/results/2026-07-16-d-189-current-position.md` — the D-189 verification
   lifecycle and the ledger-equality oracle.
 - `project-b/.dev-workflow/autopilot-status.md`, `project-b/.dev-workflow/dogfood-l31-006.md` and
   `…/dogfood-l31-006/02-auth-recovery-audit.md`, `project-b/lessons-learned/l31-014-…md` — the L31
   halt, the environment misrouting, the dual-class product findings, and the perfect-score ratchet.
-- `SIBYL/product-context.yaml` → `topology.routing.dogfood.live_policy: milestone_gates_only` and
-  `SIBYL/skills/e2e-test/tool-selection.md` (SKIP-not-FAIL degrade) — the downstream prior art for
+- `project-d/product-context.yaml` → `topology.routing.dogfood.live_policy: milestone_gates_only` and
+  `project-d/skills/e2e-test/tool-selection.md` (SKIP-not-FAIL degrade) — the downstream prior art for
   `live_policy` and the REFUSED/SKIP distinction.
 - [deterministic-orchestration.md](deterministic-orchestration.md) — the mechanical/judgment split
   and typed-gate pattern this document extends to verification routing, depth, and accounting.

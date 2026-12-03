@@ -38,7 +38,7 @@ The reviewer also identified that the dispatch fixture initially lacked both its
 ## Local preview artifact
 
 - Version: `5.0.0-preview.1`.
-- Installed executable: `/home/memorysaver/.local/share/aep/builds/b75080a5edabd5b0/bin/aep`, via `~/.local/bin/aep`.
+- Installed executable: `~/.local/share/aep/builds/b75080a5edabd5b0/bin/aep`, via `~/.local/bin/aep`.
 - Binary SHA-256: `b75080a5edabd5b0c3cba8e9308ab80312fb3cad0a21a9b24ab7ca205ef36106`.
 - Archive SHA-256: `3c6e0db27c98ac89eba57fc2a1b9bbe121b3e02c22407ab2d8f0d07352c32386`.
 - Provenance, source commit and previous binary: `~/.local/share/aep/builds/b75080a5edabd5b0/manifest.json`.

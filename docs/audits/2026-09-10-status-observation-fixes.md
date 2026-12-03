@@ -34,7 +34,7 @@ Review 結案時另觀察到 agent 將敘述文字放進 `finding.evidence`，CL
 
 ### 本機安裝與實際專案結果
 
-保留既有 `experimental-local-embeddings` 功能，以 Rust 1.95.0 建置 release，更新 `/home/memorysaver/.cargo/bin/project-a`。未 merge 或公開發布。
+保留既有 `experimental-local-embeddings` 功能，以 Rust 1.95.0 建置 release，更新 `~/.cargo/bin/project-a`。未 merge 或公開發布。
 
 - 新 binary SHA-256：`80cbf44ed2bd4adc60f511604eba1f7ec85ee0539c038ec44ab3329fbc64b87d`。
 - 舊 binary SHA-256：`f253df1b5b137a664dc41558e38fca952f9ee32cf46a67fcf25c4e5ffeaa9f7c`。

@@ -444,7 +444,7 @@ operational_path = "product-context.yaml"
 
 ## Migration Path
 
-### For existing projects (project-b, 91app-agent-platform)
+### For existing projects (project-b, Project E)
 
 1. Expand `product/index.yaml` to be the full stable definition, not the current roadmap-era mirror. Copy in `opportunity.counter_arguments`, `opportunity.scale_of_impact`, `opportunity.decided_at`, and all stable product-definition fields currently still living under `product` in `product-context.yaml`.
 2. Normalize persona data. For v1 projects, migrate `product.persona` into top-level `personas`. If an index already exists, merge with any existing personas instead of overwriting them blindly.

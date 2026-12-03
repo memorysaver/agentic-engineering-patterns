@@ -5,7 +5,7 @@
 > marketplace edits); the implementation was reviewed against this document.
 >
 > **Revision 2 (2026-07-24):** revised after a three-lens adversarial review
-> (SIBYL-contract fidelity · guizang/archify integration · goal-achievement
+> (Project D contract fidelity · guizang/archify integration · goal-achievement
 > skepticism) and owner rulings on its findings. The review's load-bearing
 > corrections: the attention-set and drift derivations are now framework-level
 > specs (D7), fact derivation is a real script in v1 (D4), the plainness law's
@@ -125,10 +125,10 @@ canonical definition of "needs a human" (the signals exist but are scattered acr
 six fields), and nothing in AEP computes intent-vs-reality divergence at all. D7
 closes both as derived-view specs; this skill is their first consumer.
 
-SIBYL (a downstream consumer) built this surface project-locally as its L33 layer:
+Project D (a downstream consumer) built this surface project-locally as its L33 layer:
 `docs/human-alignment/` holds a media-neutral design guideline, an HTML Brief, and a
 register of measured problems. This decision upstreams and generalizes that work into
-an AEP skill, following the established SIBYL→AEP convergence pattern (v2.7.0
+an AEP skill, following the established Project D→AEP convergence pattern (v2.7.0
 precedent): the owner runs **`/aep-human-alignment`** in any AEP repo and gets a
 one-pager HTML brief of the project's current state.
 
@@ -136,7 +136,7 @@ one-pager HTML brief of the project's current state.
 
 Three references shaped the design, each contributing one layer:
 
-1. **SIBYL `docs/human-alignment/`** — the _contract_. `guideline.md` fixes five
+1. **Project D `docs/human-alignment/`** — the _contract_. `guideline.md` fixes five
    principles (overview first; three tenses; one artifact per language; architecture
    as vocabulary; delta-gate) and a six-section Brief. `observations.md` records the
    measured failures this design must not repeat: **OBS-1** — a 220-node DAG rendered
@@ -231,16 +231,16 @@ actually needs to answer "which brief described commit X" — the 3 MB body is n
 This resolves D3's open caveat: the prune policy is real and mechanical, so
 briefs stay in git rather than moving behind `.gitignore`.
 
-**Scope of the plainness law (owner ruling).** SIBYL's law — every element must
+**Scope of the plainness law (owner ruling).** Project D's law — every element must
 carry a meaning a human needs — governs the **content layer**: words, diagrams,
 chips, cells, numbers, legends. The **canvas layer** (the WebGL wash, D3) is an
 explicitly scoped aesthetic surface: data-free, subtle, degradable, and allowed to
-be beautiful. This is a conscious adaptation of the SIBYL contract, not an
+be beautiful. This is a conscious adaptation of the Project D contract, not an
 oversight; the one binding the wash does keep is tonal — it darkens over the record
 section, so the canvas follows the live/record split rather than decorating at
 random.
 
-**The cold-reader contract (owner ruling, revision 3).** SIBYL's guideline wrote
+**The cold-reader contract (owner ruling, revision 3).** Project D's guideline wrote
 for a warm reader — the owner who reads the surface a hundred times and owns its
 vocabulary. The simulation proved that reader does not exist: the real owner runs
 many repos, returns from days away, and meets every brief cold. So the reader
@@ -249,7 +249,7 @@ model is: **every read is a first read.** Two consequences:
 - **Two channels, inverted hierarchy.** Every surfaced item is a plain-language
   sentence first — _what happened, to what, and why the reader cares_ — with the
   system identifier (story id, YAML path, SHA, PR number) demoted to a small mono
-  **provenance anchor** under it. System names are citations, not prose. SIBYL's
+  **provenance anchor** under it. System names are citations, not prose. Project D's
   "use the system's own name" survives in the anchor channel; the prose channel
   translates.
 - **A vocabulary budget.** The prose channel may use at most **seven** system
@@ -275,7 +275,7 @@ only classify depth): **Overview · Product · Project · Engineering**.
 | **3 · Project**     | plan and progress        | the full layer strip + current-layer story rows (FRONTIER) · queued layers, one sentence each + disclosure · what moved, where reality drifted, cost (LEDGER's plain layer)                                                                                                                                                                               | `stories`, `layer_gates`, `changelog`, the drift facts                                                                                                                                               | never (the LEDGER block stays the dark record)       |
 | **4 · Engineering** | the system itself        | **Now** the real code structure · **Concepts** the module vocabulary measured onto it · **Next** the queued design projected onto both, and what it needs that does not exist · **Options** only when a D8 trigger fires · the loop + story state machine, vocabulary's sole definition (LIFECYCLE) · gate table, raw story lists, all provenance anchors | code scan → `stories[].module` × `files_affected` binding → typed IR → archify (`compare` for Next), the canonical vocabulary                                                                        | structure change                                     |
 
-The six SIBYL jobs all survive — NOW and PRIMER's essence fuse into band 1,
+The six Project D jobs all survive — NOW and PRIMER's essence fuse into band 1,
 FRONTIER and LEDGER's plain layer form band 3, SHAPE and LIFECYCLE anchor band 4 —
 but the page's spine is reading depth, not section type. The navigation rail
 labels the four bands by their **scope names** — Overview · Product · Project ·
@@ -296,7 +296,7 @@ acceptance run**. Gates below `scripted_passed` do not reach band 2 at all. This
 is the D4 evidence-language rule applied to the one place a reader most wants to
 over-read.
 
-**The canonical vocabulary (P4 as a mechanism, not a citation).** SIBYL's
+**The canonical vocabulary (P4 as a mechanism, not a citation).** Project D's
 architecture-as-vocabulary principle requires a _closed_ word set whose only
 definitions are the two LIFECYCLE diagrams. AEP's set is:
 
@@ -315,7 +315,7 @@ cold-reader vocabulary budget. `layer / gate / story / needs-you` are the expect
 budget residents (translated into the brief's output language, defined at first
 use); `epoch / wave / SHA / PR` may appear only in provenance anchors.
 
-Carried over from the SIBYL contract, unchanged in meaning:
+Carried over from the Project D contract, unchanged in meaning:
 
 - **Three tenses, encoded in ink solidity** — IS is unmarked (fact is the default);
   `GOAL` is a solid-outline chip that must carry its binding (a story or layer id);
@@ -337,7 +337,7 @@ Carried over from the SIBYL contract, unchanged in meaning:
   parameter, defaulting to the repo's working language); system identifiers stay
   untranslated in the anchor channel. Native-language prose is the single largest
   cognitive-load lever for a cold reader. One-file-per-language localization
-  (SIBYL P3) stays deferred.
+  (Project D P3) stays deferred.
 
 ### D3 — Presentation stack (owner-directed)
 
@@ -422,7 +422,7 @@ Carried over from the SIBYL contract, unchanged in meaning:
   briefs stay in git rather than behind `.gitignore`.
 - **Typography** — three roles, stated: serif for section heads and counts; sans
   for body; mono for kickers, chips, ids, and feet; identifiers are mono, never
-  italic. This adopts SIBYL's editorial/instrument split and consciously deviates
+  italic. This adopts Project D's editorial/instrument split and consciously deviates
   from archify's mono-only One Voice rule (the brief is half narrative, half
   instrument).
 - **Palette** — the template's `:root` block is the single palette source: paper +
@@ -619,7 +619,7 @@ skills/human-alignment/
       the unchipped capability list contains only `passed` gates (two-phase gate
       honesty, D2).
 - **Propagation**: visible downstream after the tag is cut and each of the 6
-  consumer repos re-pins via the skills CLI. SIBYL adoption is a follow-up in that
+  consumer repos re-pins via the skills CLI. Project D adoption is a follow-up in that
   repo: replace its hand-authored Brief generation with the skill and flip its local
   docs to the upstreamed state per the existing convergence convention; its
   guideline's TUI-specific material stays project-local.
@@ -720,10 +720,10 @@ pending`: stories were mapped against a structure that has since been amended.
    `deferred` counts as done; 9 under the predicate the script actually ran).
    One reading, written down: 9 in project-b at `d5212571`. Follow-up (separate PR):
    the same check joins `/aep-validate` so incoherence cannot silently pass again
-   — SIBYL's own OBS-4 disposition, applied to AEP.
+   — Project D's own OBS-4 disposition, applied to AEP.
 5. **Declared vs. actual architecture** (Phase 1.5): the strongest drift form
    ("the YAML says A does not depend on B; the code says it does"), and the exact
-   move that earned OBS-5's trust in SIBYL (its architecture graph was the one
+   move that earned OBS-5's trust in Project D (its architecture graph was the one
    artifact derived from real imports). The project-b scan made the gap concrete:
    the code is 20 workspace packages while the YAML declares 32 conceptual
    modules — zero name overlap, and no schema field binds a declared module to
@@ -1172,7 +1172,7 @@ than of the data:
 
 ## Alternatives considered
 
-- **Horizontal deck** (SIBYL Brief / guizang form) — rejected: a status surface is
+- **Horizontal deck** (Project D Brief / guizang form) — rejected: a status surface is
   read at a glance and scanned by scroll; paging hides the whole. Deck-style
   presentation remains available by printing or presenting section-by-section.
 - **CSS scroll-snap on the scroll page** — rejected for the same reason paging was:
@@ -1196,7 +1196,7 @@ than of the data:
   a miss; silence over fabrication.
 - **System-vocabulary prose** (revision 1–2's implicit register) — rejected in
   revision 3 by the owner after reading the simulated brief: story titles and
-  gate/layer jargon are illegible even to a returning owner. SIBYL's
+  gate/layer jargon are illegible even to a returning owner. Project D's
   "use the system's own name" survives in the anchor channel only; prose
   translates (D2 cold-reader contract).
 - **URL-parameter reads** (`?read=owner|newcomer|stakeholder`, revisions 1–3) —
@@ -1303,7 +1303,7 @@ than of the data:
 
 ## References
 
-- SIBYL `docs/human-alignment/{guideline.md, observations.md, examples/sibyl-brief.html}`
+- Project D `docs/human-alignment/{guideline.md, observations.md, examples/project-d-brief.html}`
   (2026-07-23 state) — the contract, the failure register, the working example.
 - `guizang-ppt-skill` (dotfiles) — template-as-single-class-source, checklist
   discipline, single-file HTML deck substrate.

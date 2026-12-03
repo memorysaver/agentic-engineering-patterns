@@ -16,7 +16,7 @@ Agent 說明 reflection 當時只有 lesson、沒有 story，並自行收斂成�
 4. **保留產品契約。** Agent 查到既有意圖針對近期 checkpoints，因此選擇新增 `dogfood.evidence_scope`／`evidence_note`、改善先查證再 capture 的提示，不修改選取演算法、gate 判定、failure ID 或 exit 行為。規格涵蓋 selected／excluded／缺少 checkpoint、未評估、non-Project A 與多格式。
 5. **工作容量處理。** 因專案 WIP 1，透過 `aep attempt recover --cancel` 取消 A-108 claim，story 回到 pending；原分支、worktree、程式與歷史驗證保留。Agent 將它描述為暫停執行，並記錄恢復需要 current claim／evidence。這不是已整合或已清理。
 6. **設計基準。** 主 worktree `Project A/` 切到 `design/status-evidence-scope`，提交 `b26ccabae0ebb02fe1d16482a639ac398641c438`。Spec check、change accept、dispatch plan 與結構檢查均有可見輸出。
-7. **隔離實作。** 自行呼叫 `aep dispatch start --story A-109 --base b26ccab --owner codex --worktree /home/memorysaver/Work/github/Project A-status-evidence --json`，建立 attempt `attempt-18d400787c18fe82-10c819-0`、分支 `aep/A-109-attempt-18d400787c18fe82-10c819-0`，再將 attempt 設為 running。共享 store 仍是 `Project A/`。
+7. **隔離實作。** 自行呼叫 `aep dispatch start --story A-109 --base b26ccab --owner codex --worktree ~/Work/github/Project A-status-evidence --json`，建立 attempt `attempt-18d400787c18fe82-10c819-0`、分支 `aep/A-109-attempt-18d400787c18fe82-10c819-0`，再將 attempt 設為 running。共享 store 仍是 `Project A/`。
 
 ## 觀察界線與待核對事項
 

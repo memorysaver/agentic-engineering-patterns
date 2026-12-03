@@ -59,7 +59,7 @@
 | L04 [dispatch](../../skills/product-context/dispatch/SKILL.md) | `dispatch plan/start` 已判定 readiness、容量、scope overlap 與 claim；沒有業務排序 | 保留價值、解鎖效果、風險與 ambiguity 的比較方法，以及設計/實作 handoff 和 context 選材；由 agent 選工，Rust 保有 readiness/claim，補 `implement` reference | 補寫 · P0 |
 | L05 [validate](../../skills/product-context/validate/SKILL.md) | native `validate` 與 verify/review/gate 已承接 implementation 證據主線 | 補產品/文件/spec 評估、vision alignment、walking-skeleton/INVEST 檢查、context 組裝與 findings 去重；保留 review-only 只回報的 v5 範圍，不照搬舊版自動改 artifact 流程 | 補寫 · P0 |
 | L06 [calibrate](../../skills/product-context/calibrate/SKILL.md) | 無七維度判準、brief/capture 或 extension 流程；通用 decision 不等於校準已生效 | 移植 visual-design、ux-flow、api-surface、data-model、scope-direction、copy-tone、performance-quality；先定義依據、人的決定、適用範圍與失效條件，用 v5 設計/決策/契約承接，不恢復 `.5` 隱含關卡 | 重設 · P1 |
-| L07 [reflect](../../skills/product-context/reflect/SKILL.md) | native 已有經驗與規則改善循環，但尚未完整承接產品學習循環 | 補 bug/refinement/discovery/opportunity shift/process 分類、outcome 評估、cost/retry 觀察與 re-slicing；分流到 story、roadmap/decision、rule。移植時清除現有 native prose 的 `monet-*` 專案名稱殘留 | 補寫 · P0 |
+| L07 [reflect](../../skills/product-context/reflect/SKILL.md) | native 已有經驗與規則改善循環，但尚未完整承接產品學習循環 | 補 bug/refinement/discovery/opportunity shift/process 分類、outcome 評估、cost/retry 觀察與 re-slicing；分流到 story、roadmap/decision、rule。移植時清除現有 native prose 的下游專案名稱殘留 | 補寫 · P0 |
 | L08 [watch](../../skills/product-context/watch/SKILL.md) | 沒有來源抓取、cursor、stable external identity、去重或監控 driver；`story new` 只承接最終寫入 | 先定義 observation、source identity、重試/去重與 cursor 提交契約，串接 `reflect`；保留 regression 與意圖變更的分類。driver 留在 host，新增入口或 reference 待情境驗證 | 重設 · P1 |
 
 ### Project setup：3 項
