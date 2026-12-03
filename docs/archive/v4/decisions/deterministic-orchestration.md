@@ -2,7 +2,7 @@
 
 An empirical law from running AEP's orchestration loop at scale: **every orchestration step that lives only as prose an LLM must recall eventually gets skipped; no step behind a typed gate ever was.** This document upstreams what to do about it in a methodology repo that ships prose skills and no runtime: name the mechanical/judgment boundary in AEP's own lifecycle skills, teach downstream projects to move their mechanical steps behind typed gates, and fix the specific prose invariants (stale worktree base, hand-recalled dispatch briefs) that the evidence showed failing. Companion to [build-convergence-pipeline.md](build-convergence-pipeline.md), whose gather-before-archive ordering invariant is one instance of the class this document generalizes.
 
-> **Status:** Accepted — implemented in **v2.7.0** (PR #22, shared with build-convergence-pipeline.md). This document records the design precisely; the implementation was reviewed against it. It changes how AEP works, so it lives in `decisions/` per the [docs routing guide](../README.md).
+> **Status:** Accepted — implemented in **v2.7.0** (PR #22, shared with build-convergence-pipeline.md). This document records the design precisely; the implementation was reviewed against it. It changes how AEP works, so it lives in `decisions/` per the [docs routing guide](../../../README.md).
 
 > **Sourcing note:** Sourced from Project D layers 15–21 (`project-d/docs/AEP-improvement-suggestion/2026-07-10-deterministic-orchestration-upstream-notes.md` and the full reflection in `project-d/docs/design/2026-07-10-deterministic-orchestration.md`: phenomena inventory, three-way design comparison, the L21 verb slice). Project D's concrete machinery — its `story dispatch` / `story land` TypeScript CLI verbs and control-plane splice transactions — stays downstream; what upstreams here is the boundary, the gate pattern, and the prose-invariant fixes.
 
@@ -87,7 +87,7 @@ Anything an LLM re-types drifts. The deterministic layer — not the orchestrato
 4. **`skills/patterns/executor/references/backends.md`** (`:462-467`) and **`skills/patterns/workflow/references/pattern-catalog.md`** (`:222-226`) — extend the existing AEP-worktrees-vs-host-isolation notes with the named stale-base hazard + mandatory STEP-0 for any host-managed-worktree path.
 5. **`skills/agentic-development-workflow/wrap/SKILL.md`** — Guardrails: annotate the step chain as an ordering invariant with its world-derived postcondition per step (one line each, per the probe catalog).
 6. **`skills/patterns/autopilot/SKILL.md`** (Guardrails `:679-694`) + **`references/tick-protocol.md`** — annotate wrap-before-dispatch and one-launch-per-tick (`tick-protocol.md:456`) as named ordering invariants; recommend downstream typed gates for tick CHECK preconditions.
-7. **`docs/glossary.md`** — new entries: **Typed Gate (Typed Verb)**, **Named Refusal**, **World-Derived Resumability**, **Machine-Assembled Dispatch Brief**, **Mechanical/Judgment Split**.
+7. **`docs/archive/v4/glossary.md`** — new entries: **Typed Gate (Typed Verb)**, **Named Refusal**, **World-Derived Resumability**, **Machine-Assembled Dispatch Brief**, **Mechanical/Judgment Split**.
 8. `CHANGELOG.md` `[2.7.0]` (one release shared with the convergence pipeline); `.claude-plugin/marketplace.json` + `package.json` → `2.7.0`. No `_shared/` files change.
 
 **Future — explicit non-goals of this proposal, recorded as horizon:**

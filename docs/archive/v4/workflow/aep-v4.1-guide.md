@@ -166,7 +166,7 @@ npx -y skills@1.5.17 add memorysaver/agentic-engineering-patterns@v4.1.0 -a clau
 npx -y skills@1.5.17 add memorysaver/agentic-engineering-patterns@v4 -a claude-code --skill '*' -y
 ```
 
-v4 receives no new features. Fixes land only on the `v4` branch as `v4.x` tags when a user asks for them, and v4 is retired once downstream projects deliver on v5 and a v5 stable release exists. Tags, the branch and this guide are kept after that; only the maintenance status changes. Moving a project to v5 is a separate, explicit step described in [the v5 migration guide](aep-v5-migration.md).
+v4 receives no new features. Fixes land only on the `v4` branch as `v4.x` tags when a user asks for them, and v4 is retired once downstream projects deliver on v5 and a v5 stable release exists. Tags, the branch and this guide are kept after that; only the maintenance status changes. Moving a project to v5 is a separate, explicit step described in [the v5 migration guide](../../../workflow/aep-v5-migration.md).
 
 ### Upgrading to a new release
 
@@ -245,7 +245,7 @@ The `skills` CLI selects by skill name (there's no "group" flag). The groups map
 | **Patterns** (patterns)                     | `aep-gen-eval`, `aep-executor`, `aep-autopilot`, `aep-workflow`, `aep-workflow-feedback`, `aep-design-lens`         |
 | **Alignment** (human-alignment)             | `aep-human-alignment`                                                                                               |
 
-> **Releasing:** bumping `metadata.version` in `.claude-plugin/marketplace.json` must come with a matching [CHANGELOG.md](../../CHANGELOG.md) entry in the same PR (move the `[Unreleased]` notes under the new `[X.Y.Z] - DATE` heading), and a `vX.Y.Z` git tag on merge to `main`.
+> **Releasing:** bumping `metadata.version` in `.claude-plugin/marketplace.json` must come with a matching [CHANGELOG.md](../../../../CHANGELOG.md) entry in the same PR (move the `[Unreleased]` notes under the new `[X.Y.Z] - DATE` heading), and a `vX.Y.Z` git tag on merge to `main`.
 
 ### Contributing skills (shared resources)
 
@@ -269,7 +269,7 @@ bun run skills:check    # verify the copies are in sync (also runs in CI + pre-c
 
 The workflow separates **thinking** from **doing**:
 
-![AEP mental model: control plane and execution plane](../../assets/aep-mental-model.png)
+![AEP mental model: control plane and execution plane](../../../../assets/aep-mental-model.png)
 
 > This is the conceptual split. The control plane also has **specialized steps** this view omits — `/aep-model` (noun-first Object Map, UI-facing only), `/aep-calibrate` (human alignment on `.5` layers), `/aep-validate`, and `/aep-watch`. They appear in the detailed [Product Context](#1-product-context--the-persistent-map) flow below.
 
@@ -385,11 +385,11 @@ Each plugin implements one layer of the mental model.
 
 Captures the "what and why" of the entire product in a single `product-context.yaml` — committed to git, versioned, and machine-parseable.
 
-![AEP product context flow](../../assets/aep-product-context-flow.png)
+![AEP product context flow](../../../../assets/aep-product-context-flow.png)
 
 All sections live in one `product-context.yaml` file — opportunity, product, architecture, stories (with state machine), topology, layer gates, cost tracking, and a semantic changelog.
 
-> **`/aep-model` is UI-facing only** (the noun-first **Object Map** step shown above). It auto-drafts from the story map, takes a short human approval, then governs object structure — so build agents stop inventing one-step-one-screen task-wizard UIs. Stored under `product/` (`object-model.yaml` + `maps/<capability>/object-map.yaml`), gated by dispatch/launch. Background: [docs/research/ooux-object-modeling.md](../../docs/research/ooux-object-modeling.md).
+> **`/aep-model` is UI-facing only** (the noun-first **Object Map** step shown above). It auto-drafts from the story map, takes a short human approval, then governs object structure — so build agents stop inventing one-step-one-screen task-wizard UIs. Stored under `product/` (`object-model.yaml` + `maps/<capability>/object-map.yaml`), gated by dispatch/launch. Background: [docs/archive/v4/research/ooux-object-modeling.md](../research/ooux-object-modeling.md).
 
 **Why this exists:** Without a product-level map, each feature is designed in isolation. Agents build incompatible pieces. Module boundaries are implicit. The YAML makes the whole system visible, machine-readable, and git-versioned before any code is written.
 
@@ -425,7 +425,7 @@ MAIN SESSION (you + AI)                WORKSPACE SESSION (agent alone)
 
 **Why two sessions:** Design needs human judgment — you decide direction, scope, tradeoffs. Implementation is mechanical — the agent follows the spec, implements, tests, publishes. Separating them lets the agent work autonomously for hours while you do other things.
 
-**Why git + worktree:** `git worktree add -b feat/<name>` gives each agent an isolated working tree on its own branch, sharing `.git/objects` so history isn't duplicated. Linear commits (one per `tasks.md` row) make the PR's commit list a readable table of contents. Squash-merge keeps `main`'s history clean. AEP previously used Jujutsu (jj); see [docs/decisions/migrate-from-jj-to-git.md](../../docs/decisions/migrate-from-jj-to-git.md) for why we switched.
+**Why git + worktree:** `git worktree add -b feat/<name>` gives each agent an isolated working tree on its own branch, sharing `.git/objects` so history isn't duplicated. Linear commits (one per `tasks.md` row) make the PR's commit list a readable table of contents. Squash-merge keeps `main`'s history clean. AEP previously used Jujutsu (jj); see [docs/archive/v4/decisions/migrate-from-jj-to-git.md](../decisions/migrate-from-jj-to-git.md) for why we switched.
 
 #### Launch modes — native-first executor backends
 
@@ -454,7 +454,7 @@ The two manual levers: `git config aep.executor-backend tmux` pins legacy, and
 orchestration:** session-bound workers die with the orchestrator session, so
 `/aep-autopilot` under a long-lived `/loop` can use any mode, while cron-driven
 ticks need the OS-bound ones. Full detection/selection/recipes:
-[`skills/patterns/executor/references/backends.md`](../../skills/patterns/executor/references/backends.md).
+[`skills/patterns/executor/references/backends.md`](../../../../skills/patterns/executor/references/backends.md).
 
 #### Human gates — hub-and-spoke, two styles
 
@@ -576,7 +576,7 @@ These aren't rules we invented — they're patterns extracted from Anthropic's e
 
 ## Getting Started
 
-**Brand new to AEP?** Start with the [Orientation Guide](../../docs/orientation.md) for a 10-minute tour of the mental models, the 22 skills, and the four paths — then run `/aep-onboard`.
+**Brand new to AEP?** Start with the [Orientation Guide](../orientation.md) for a 10-minute tour of the mental models, the 22 skills, and the four paths — then run `/aep-onboard`.
 
 **New to this plugin?**
 
@@ -665,20 +665,20 @@ block-in-place / gate-and-park strategy.
 
 ## Documentation
 
-- [Orientation Guide](../../docs/orientation.md) — 10-minute first-hour tour of mental models, skills, and the four paths (start here if you're new)
-- [Glossary — Ubiquitous Language](../../docs/glossary.md) — precise definitions for every AEP term
-- [Skills Quick Reference](../../docs/skills-quick-reference.md) — when to use which skill, decision trees, common sequences
+- [Orientation Guide](../orientation.md) — 10-minute first-hour tour of mental models, skills, and the four paths (start here if you're new)
+- [Glossary — Ubiquitous Language](../glossary.md) — precise definitions for every AEP term
+- [Skills Quick Reference](../skills-quick-reference.md) — when to use which skill, decision trees, common sequences
 - [Autonomous Loop](autonomous-loop.md) — how `/aep-autopilot` orchestrates the full cycle
 - [Generator/Evaluator Data Flow](gen-eval-data-flow.md) — the three tracking systems and signal protocol
-- [Dynamic Workflows](../../docs/research/dynamic-workflows.md) — the "harness for every task" idea, the failure modes it counters, and why `/aep-workflow` exists
+- [Dynamic Workflows](../research/dynamic-workflows.md) — the "harness for every task" idea, the failure modes it counters, and why `/aep-workflow` exists
 - [Release Line Adjustments](../decisions/release-line-adjustments.md) — when and how to re-slice layers
-- [Design Calibration Workflow](../../docs/decisions/design-calibration-workflow.md) — the original visual-design `/aep-calibrate` skill
-- [Generalized Calibration Workflow](../../docs/decisions/generalized-calibration-workflow.md) — multi-dimension `/aep-calibrate` and `.5` alignment layers
-- [v2 Improvement Roadmap](../../docs/aep-v2-improvement-guideline.md) — capability maps, technical specs, dispatch enhancements
+- [Design Calibration Workflow](../decisions/design-calibration-workflow.md) — the original visual-design `/aep-calibrate` skill
+- [Generalized Calibration Workflow](../decisions/generalized-calibration-workflow.md) — multi-dimension `/aep-calibrate` and `.5` alignment layers
+- [v2 Improvement Roadmap](../aep-v2-improvement-guideline.md) — capability maps, technical specs, dispatch enhancements
 
 ## Version History
 
-Human-readable release notes for each version are in [CHANGELOG.md](../../CHANGELOG.md). The plugin version is the `metadata.version` field in `.claude-plugin/marketplace.json` and follows [Semantic Versioning](https://semver.org/).
+Human-readable release notes for each version are in [CHANGELOG.md](../../../../CHANGELOG.md). The plugin version is the `metadata.version` field in `.claude-plugin/marketplace.json` and follows [Semantic Versioning](https://semver.org/).
 
 ## Inspired By
 

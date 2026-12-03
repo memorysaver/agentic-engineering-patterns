@@ -1,7 +1,7 @@
 # Remove `claude-team`; default to `native-bg-subagent` + mandatory liveness probe
 
 **Status:** Accepted (2026-06-15)
-**Supersedes:** the `claude-team` parts of [`native-first-executor.md`](./native-first-executor.md)
+**Supersedes:** the `claude-team` parts of [`native-first-executor.md`](native-first-executor.md)
 
 ## Context
 

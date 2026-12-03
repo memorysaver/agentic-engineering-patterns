@@ -66,7 +66,7 @@ because of a specific failure mode._ The article names three:
 ## 3. The sub-pattern catalog
 
 Codified in
-[`skills/patterns/workflow/references/pattern-catalog.md`](../../skills/patterns/workflow/references/pattern-catalog.md):
+[`skills/patterns/workflow/references/pattern-catalog.md`](../../../../skills/patterns/workflow/references/pattern-catalog.md):
 
 1. **Classify-and-route** — classifier picks task type / model tier, then routes.
 2. **Fan-out-and-synthesize** — split → agent per step → barrier merges results.
@@ -95,7 +95,7 @@ loop-until-dry.
 
 `aep-executor` already had a `workflow` backend, but it is scoped to one thing: run
 a dispatched _build_ wave as a fan-out (see
-[`skills/patterns/executor/references/backends.md`](../../skills/patterns/executor/references/backends.md)
+[`skills/patterns/executor/references/backends.md`](../../../../skills/patterns/executor/references/backends.md)
 → _Mode: workflow_). The article's idea is much broader — verification, tournaments,
 research, triage, evals, sorting at scale — and the most valuable thing to capture
 is the **judgment of when a task warrants a workflow at all**. That belongs in a

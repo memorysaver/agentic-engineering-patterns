@@ -161,7 +161,7 @@ When revisiting an existing product (from `/aep-reflect` or the user's own initi
 5. Append to `changelog`
 6. Commit the updated version (version history is itself valuable)
 
-**Boundary — `/aep-envision` vs `/aep-reflect`:** `/aep-envision` frames a NEW or shifted opportunity — trigger it for backbone changes (added/removed/reordered activities) or product-framing changes (persona, JTBD, MVP boundary, invalidated opportunity hypothesis). `/aep-reflect` classifies feedback on SHIPPED work — it handles re-slicing (moving stories between layers, adding stories, re-prioritizing) without touching envision. Details: `docs/decisions/release-line-adjustments.md`.
+**Boundary — `/aep-envision` vs `/aep-reflect`:** `/aep-envision` frames a NEW or shifted opportunity — trigger it for backbone changes (added/removed/reordered activities) or product-framing changes (persona, JTBD, MVP boundary, invalidated opportunity hypothesis). `/aep-reflect` classifies feedback on SHIPPED work — it handles re-slicing (moving stories between layers, adding stories, re-prioritizing) without touching envision. Details: `docs/archive/v4/decisions/release-line-adjustments.md`.
 
 ---
 

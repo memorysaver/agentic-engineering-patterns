@@ -16,7 +16,7 @@ Numbers are derived by code. Prose is written by you. Both are labeled, and an
 independent audit refuses to ship a page that blurs the line.
 
 Rationale and the decisions behind every rule:
-[`docs/decisions/human-alignment.md`](https://github.com/memorysaver/agentic-engineering-patterns/blob/main/docs/decisions/human-alignment.md).
+[`docs/archive/v4/decisions/human-alignment.md`](https://github.com/memorysaver/agentic-engineering-patterns/blob/main/docs/archive/v4/decisions/human-alignment.md).
 
 ## The contract in one paragraph
 

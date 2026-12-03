@@ -122,9 +122,9 @@ This does not spawn anything — it is a dry-run of `detect()`.
 Why native modes come first and tmux is a pinned `legacy` mode, why AEP owns the
 worktree, why session-bound vs OS-bound is a first-class axis, why human gates are
 hub-and-spoke, and why autopilot drives only steerable modes are recorded in
-`docs/decisions/native-first-executor.md`,
-`docs/decisions/host-agnostic-executor.md`, and
-`docs/decisions/remove-claude-team.md`.
+`docs/archive/v4/decisions/native-first-executor.md`,
+`docs/archive/v4/decisions/host-agnostic-executor.md`, and
+`docs/archive/v4/decisions/remove-claude-team.md`.
 
 ---
 

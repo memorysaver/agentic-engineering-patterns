@@ -1,6 +1,6 @@
 # Project Convention and the Upgrade Path: One Template, One Marker, One Directory
 
-> **Status:** Accepted — implemented on branch `release/v4.1.0` as **v4.1.0**, alongside [fable-5-1-behavioral-rebaseline.md](fable-5-1-behavioral-rebaseline.md). It changes what `/aep-onboard` and `/aep-scaffold` write into a downstream repository and how a downstream repository upgrades, so it lives in `decisions/` per the [docs routing guide](../README.md).
+> **Status:** Accepted — implemented on branch `release/v4.1.0` as **v4.1.0**, alongside [fable-5-1-behavioral-rebaseline.md](../../../decisions/fable-5-1-behavioral-rebaseline.md). It changes what `/aep-onboard` and `/aep-scaffold` write into a downstream repository and how a downstream repository upgrades, so it lives in `decisions/` per the [docs routing guide](../../../README.md).
 >
 > **Sourcing note:** the owner's direction (2026-09-03) after reviewing this repository's own `AGENTS.md` (commit `9b281fd`), the `AGENTS.md` files of Project B and Project E, and their `docs/` trees.
 
@@ -39,7 +39,7 @@
 
 ## References
 
-- [fable-5-1-behavioral-rebaseline.md](fable-5-1-behavioral-rebaseline.md) — the execution-plane half of the same release; F5 is why the bootstrap does not repeat the generic agreement.
-- [claude-5-context-engineering.md](claude-5-context-engineering.md) — C5 (`/aep-onboard` stops authoring memory-loop prose) is completed by step 2 above.
+- [fable-5-1-behavioral-rebaseline.md](../../../decisions/fable-5-1-behavioral-rebaseline.md) — the execution-plane half of the same release; F5 is why the bootstrap does not repeat the generic agreement.
+- [claude-5-context-engineering.md](../../../decisions/claude-5-context-engineering.md) — C5 (`/aep-onboard` stops authoring memory-loop prose) is completed by step 2 above.
 - `docs/README.md` — the routing table the `project-convention` README adapts.
 - Project B and Project E `AGENTS.md` and `docs/` trees (2026-09-03) — the diagnosis.

@@ -1,6 +1,6 @@
 # Verification Economics
 
-The canonical reference for **pricing and placing verification**: where each validator class runs, how failures are classified before any repair spend, how verification depth is derived per story, and how verification spend is recorded and calibrated. Decision rationale and the motivating evidence live in `docs/decisions/verification-economics.md` (AEP repo); this file is the operative contract consumers execute.
+The canonical reference for **pricing and placing verification**: where each validator class runs, how failures are classified before any repair spend, how verification depth is derived per story, and how verification spend is recorded and calibrated. Decision rationale and the motivating evidence live in `docs/archive/v4/decisions/verification-economics.md` (AEP repo); this file is the operative contract consumers execute.
 
 Core law: **cheap and tamper-evident validators run in the inner loop, always; expensive or gameable validators run at the outermost boundary that still catches their failure class, gated by risk.** An LLM-judge round is the only validator class that gets _simultaneously_ more expensive and more gameable as models improve — so scaling verification means adding typed gates and real-environment evidence, never more judge rounds.
 
@@ -58,7 +58,7 @@ The taxonomy check runs at every FAIL, before a recovery rung is chosen: only `p
 
 ### Typed carriers, per surface
 
-A taxonomy that lives only in prose is the drift class `docs/decisions/deterministic-orchestration.md` documents. Each surface carries the class in a typed field:
+A taxonomy that lives only in prose is the drift class `docs/archive/v4/decisions/deterministic-orchestration.md` documents. Each surface carries the class in a typed field:
 
 - **Tier-2/3 dogfood and post-merge guard reports** — the unified report (`/aep-executor` → dogfood-validation.md) carries a required `**Failure-Class:**` line per finding; the `dogfood_report` adapter (telemetry-ingestion.md in `/aep-reflect` / `/aep-watch`) parses it and **never auto-files** `environment` / `harness-flake` / `scope` findings.
 - **Phase 5 evaluation FAILs** — the **evaluator** (not the generator) writes `failure_class` into `eval-response-<N>.md` / `feature-verification.json`, consistent with the field-ownership rule (the generator cannot mark its own work as passing; eval-protocol.md → Field ownership).

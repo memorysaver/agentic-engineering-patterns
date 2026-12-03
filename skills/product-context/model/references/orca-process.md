@@ -2,7 +2,7 @@
 
 How `/aep-model` runs OOUX's ORCA process over what AEP already produced. This is
 the noun-first bridge between the verb-first story map and the UI. Full background
-and citations: `docs/research/ooux-object-modeling.md`.
+and citations: `docs/archive/v4/research/ooux-object-modeling.md`.
 
 > **The one rule that matters most:** never translate the story-map backbone
 > one-step-one-screen into a wizard. A slice cuts _scope_ ("what to learn / ship

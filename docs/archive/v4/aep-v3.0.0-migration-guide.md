@@ -585,8 +585,8 @@ migration PR.
 
 ## Related Documentation
 
-- [README: upgrading to a new release](../README.md#upgrading-to-a-new-release)
-- [Skill authoring standard](decisions/skill-authoring-standard.md)
+- [v4.1 guide: upgrading to a new release](workflow/aep-v4.1-guide.md#upgrading-to-a-new-release)
+- [Skill authoring standard](../../decisions/skill-authoring-standard.md)
 - [Build convergence pipeline](decisions/build-convergence-pipeline.md)
 - [Deterministic orchestration](decisions/deterministic-orchestration.md)
 - [Lean skills refactor plan](plans/2026-07-14-lean-skills-refactor.md)

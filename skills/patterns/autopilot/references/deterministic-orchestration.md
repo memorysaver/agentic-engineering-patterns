@@ -3,7 +3,7 @@
 How a project running AEP's orchestration loop at scale keeps the loop from
 drifting: split every lifecycle into **mechanical** vs **judgment** steps, and
 move the mechanical ones behind **typed gates** the orchestrating LLM cannot
-skip. (Decision doc: `docs/decisions/deterministic-orchestration.md` in the AEP
+skip. (Decision doc: `docs/archive/v4/decisions/deterministic-orchestration.md` in the AEP
 repo.)
 
 ## The empirical law

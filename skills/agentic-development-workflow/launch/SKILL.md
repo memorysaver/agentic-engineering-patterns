@@ -14,7 +14,7 @@ feature branch, bootstrap an implementation agent through the **executor abstrac
 separate evaluator agent.
 
 Spawning and presentation are delegated to /aep-executor, which selects a **native-first** mode
-(rationale: `docs/decisions/native-first-executor.md`).
+(rationale: `docs/archive/v4/decisions/native-first-executor.md`).
 
 **Where this fits:**
 
@@ -52,7 +52,7 @@ git log --oneline origin/"$BASE".."$BASE"
 **If any unpushed commits appear — ABORT.** The dispatch commit (YAML updates + OpenSpec changes)
 must be on the remote before launching, or workspace branches base off a `$BASE` that omits it and
 the OpenSpec files won't be visible inside the worktree. Push if needed: `git push origin "$BASE"`.
-This is a **base-freshness invariant** (see `docs/decisions/deterministic-orchestration.md`).
+This is a **base-freshness invariant** (see `docs/archive/v4/decisions/deterministic-orchestration.md`).
 
 ### 3. `.5`-layer / calibrated stories — require calibration context
 
@@ -140,7 +140,7 @@ build run — what only the build run knows. The project's `AGENTS.md` carries t
 agreement and is inherited by the worktree, so the preamble does not repeat it.
 
 **The bootstrap is machine-assembled — never recalled** (anything an LLM re-types drifts; per
-`docs/decisions/deterministic-orchestration.md` → machine-assembled dispatch briefs). Assemble it from
+`docs/archive/v4/decisions/deterministic-orchestration.md` → machine-assembled dispatch briefs). Assemble it from
 the commands and files you just ran, not memory:
 
 - The worktree path and branch come from Step 2 (created from local `"$BASE"`, which Guardrail 2's

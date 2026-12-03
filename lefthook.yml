@@ -18,7 +18,7 @@ pre-commit:
     - name: oxfmt
       glob: "*.{js,mjs,cjs,jsx,ts,mts,cts,tsx,json,jsonc}"
       run: |
-        files=$(printf '%s\n' {staged_files} | grep -v '^docs/human-alignment/example-' || true)
+        files=$(printf '%s\n' {staged_files} | grep -v '^docs/archive/v4/human-alignment/example-' || true)
         [ -z "$files" ] || bun oxfmt --write $files
       stage_fixed: true
     # Keep each skill self-contained: materialize skills/product-context/_shared

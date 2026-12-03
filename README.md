@@ -89,8 +89,9 @@ The machine-level AEP home is `~/.aep` (`AEP_HOME` overrides it): `config.toml` 
 
 v4 was a bundle of Agent Skills installed with `npx skills`. It is kept on the [`v4` branch](https://github.com/memorysaver/agentic-engineering-patterns/tree/v4) and its tags for existing installs, receives no new features, and is retired once downstream projects deliver on v5 and a v5 stable release exists. Details:
 
-- [v4 legacy README and installation](docs/workflow/aep-v4.1-guide.md), including the `@v4.1.0` and `@v4` install refs
+- [v4 legacy README and installation](docs/archive/v4/workflow/aep-v4.1-guide.md), including the `@v4.1.0` and `@v4` install refs
 - [v4 sunset decision](docs/decisions/aep-v4-sunset.md)
+- [Archived v4-era documents](docs/archive/v4/README.md): plans, decisions, research and guides from the skill-bundle releases, kept for history
 - [Migrating a v4 project to v5](docs/workflow/aep-v5-migration.md): `aep migrate` converts useful legacy context into native records, preserves provenance and switches the workflow owner explicitly
 
 A v4 project does not change behavior by installing the binary; the switch is an explicit migration.

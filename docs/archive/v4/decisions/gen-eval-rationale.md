@@ -1,7 +1,7 @@
 # Gen/Eval as a Utility Skill — Rationale
 
 > Decision record. Migrated out of `skills/patterns/gen-eval/SKILL.md` under the
-> [skill-authoring standard](./skill-authoring-standard.md) (R5: rationale lives in
+> [skill-authoring standard](../../../decisions/skill-authoring-standard.md) (R5: rationale lives in
 > `docs/decisions/`, not the agent hot path). Records why the generator/evaluator
 > pattern is its own invocable skill that also serves as a reference library.
 
