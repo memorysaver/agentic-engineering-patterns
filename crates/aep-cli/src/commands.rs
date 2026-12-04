@@ -652,10 +652,18 @@ fn records(
                 ));
             }
             if r.status == "cancelled" {
-                for container in [&r.layer, &r.wave].into_iter().flatten() {
-                    if snap.get(container).is_ok_and(|c| c.status == "cancelled") {
+                // A cancelled change or container is final, and a cancelled
+                // story cannot be edited to leave it; the work returns as a
+                // new story instead.
+                for other in [&r.layer, &r.wave, &r.release]
+                    .into_iter()
+                    .flatten()
+                    .map(String::as_str)
+                    .chain(r.change_ids())
+                {
+                    if snap.get(other).is_ok_and(|c| c.status == "cancelled") {
                         return Err(Error::blocked(format!(
-                            "{id} belongs to cancelled {container}; point it at a current container with update first"
+                            "{id} belongs to cancelled {other}, which is final; create a new story for this work"
                         )));
                     }
                 }
@@ -967,16 +975,15 @@ fn cancel(
     }
     // The record and the containers it belongs to: live work depending on any
     // of them would never become ready once this is cancelled.
+    // Containers are matched the way readiness expands them (scope_stories),
+    // so a story reached through a release's or wave's refs counts too.
     let mut targets: BTreeSet<&str> = BTreeSet::from([id]);
     for c in snap.records.iter().filter(|c| {
         matches!(c.kind, Kind::Layer | Kind::Wave | Kind::Release)
-            && (aep_core::container_members(c, &snap.records)
-                .iter()
-                .any(|m| m.id == id)
-                || [&r.layer, &r.wave, &r.release]
-                    .into_iter()
-                    .flatten()
-                    .any(|x| x == &c.id))
+            && (aep_core::scope_stories(std::slice::from_ref(&c.id), &snap.records).contains(id)
+                || aep_core::container_members(c, &snap.records)
+                    .iter()
+                    .any(|m| m.id == id))
     }) {
         targets.insert(&c.id);
     }
@@ -998,7 +1005,7 @@ fn cancel(
             )
         };
         return Err(Error::blocked(format!(
-            "{} depend on {id}{via} and would never become ready once it is cancelled; update their depends_on first",
+            "{} depend on {id}{via} and would never become ready once it is cancelled; repoint their depends_on (update) or cancel them first",
             dependents.join(", ")
         )));
     }
@@ -1038,7 +1045,7 @@ fn roadmap_check(snap: &Snapshot, roadmap: &Record) -> Result<Outcome> {
         out.diagnostics = progress
             .not_broken_into_work
             .iter()
-            .map(|part| json!({"code":"no_work_linked","severity":"error","record":part,"message":format!("{part} has no stories linked yet; add stories (directly, or through a layer or change) before calling this direction delivered")}))
+            .map(|part| json!({"code":"no_work_linked","severity":"error","record":part,"message":format!("{part} has no open stories linked yet (none, or only cancelled ones); add stories (directly, or through a layer or change) before calling this direction delivered")}))
             .collect();
     }
     Ok(out)

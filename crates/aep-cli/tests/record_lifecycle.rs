@@ -352,8 +352,13 @@ fn cancel_withdraws_undelivered_work_without_stranding_what_depends_on_it() {
         refused(root, &["change", "cancel", "C-old", "--by", "owner"], 3).contains("is cancelled")
     );
 
-    // Reopen is the undo for a story, but not into a cancelled layer.
-    assert!(refused(root, &["story", "reopen", "S-1"], 3).contains("cancelled L-old"));
+    // Reopen is the undo for a story, but a cancelled change or layer is final.
+    let message = refused(root, &["story", "reopen", "S-1"], 3);
+    assert!(
+        message.contains("cancelled C-old") || message.contains("cancelled L-old"),
+        "{message}"
+    );
+    assert!(message.contains("create a new story"), "{message}");
 
     // Cancelled is the only new value, and every stored record still parses
     // with the shared record schema (unknown fields are refused there).
@@ -490,7 +495,11 @@ fn each_kind_lists_only_the_operations_it_supports() {
             .any(|l| l.trim_start().starts_with("accept ")),
         "{lesson}"
     );
-    assert!(human(root, &["story", "--help"]).contains("cancel"));
+    let story = human(root, &["story", "--help"]);
+    assert!(
+        story.lines().any(|l| l.trim_start().starts_with("cancel ")),
+        "{story}"
+    );
     assert!(human(root, &["decision", "supersede", "--help"]).contains("successor decision"));
     assert!(human(root, &["decision", "accept", "--help"]).contains("Person accepting"));
     assert!(human(root, &["--help"]).contains("runbook"));
@@ -513,5 +522,127 @@ fn each_kind_lists_only_the_operations_it_supports() {
     assert!(message.contains("aep roadmap check RM-1"), "{message}");
     assert!(
         refused(root, &["decision", "show", "RM-1"], 2).contains("is a roadmap, not a decision")
+    );
+}
+
+#[test]
+fn cancel_sees_containers_that_reach_a_story_through_refs() {
+    let d = setup();
+    let root = d.path();
+    record(
+        root,
+        "story",
+        json!({"kind":"story","id":"S1","title":"In a release","paths":["a"]}),
+    );
+    record(
+        root,
+        "layer",
+        json!({"kind":"layer","id":"L","title":"Layer"}),
+    );
+    record(
+        root,
+        "story",
+        json!({"kind":"story","id":"S3","title":"In a layer","paths":["c"],"layer":"L"}),
+    );
+    record(
+        root,
+        "wave",
+        json!({"kind":"wave","id":"W","title":"Wave","refs":["L"]}),
+    );
+    record(
+        root,
+        "release",
+        json!({"kind":"release","id":"R","title":"Release","refs":["S1"]}),
+    );
+    record(
+        root,
+        "story",
+        json!({"kind":"story","id":"S2","title":"After the release","paths":["b"],"depends_on":["R"]}),
+    );
+    record(
+        root,
+        "story",
+        json!({"kind":"story","id":"S4","title":"After the wave","paths":["d"],"depends_on":["W"]}),
+    );
+    let message = refused(root, &["story", "cancel", "S1", "--by", "owner"], 3);
+    assert!(
+        message.starts_with("S2 depend on S1 (directly or through R)"),
+        "{message}"
+    );
+    let message = refused(root, &["story", "cancel", "S3", "--by", "owner"], 3);
+    assert!(message.contains("S4") && message.contains("W"), "{message}");
+}
+
+#[test]
+fn promotion_and_gates_skip_cancelled_stories() {
+    let d = setup();
+    let root = d.path();
+    let mut config: aep_core::Config =
+        toml::from_str(&fs::read_to_string(root.join(".aep/config.toml")).unwrap()).unwrap();
+    let mut stage = config.checks[0].clone();
+    stage.id = "stage".into();
+    stage.environment = "staging-fixture".into();
+    stage.required = false;
+    config.checks.push(stage);
+    fs::write(
+        root.join(".aep/config.toml"),
+        toml::to_string_pretty(&config).unwrap(),
+    )
+    .unwrap();
+    prepared(root);
+    integrate(root);
+    record(
+        root,
+        "story",
+        json!({"kind":"story","id":"S-dropped","title":"Dropped","change":"C","paths":["x"]}),
+    );
+    call(root, &["story", "cancel", "S-dropped", "--by", "owner"], 0);
+    record(
+        root,
+        "gate",
+        json!({"kind":"gate","id":"G-only-dropped","title":"Only dropped","refs":["S-dropped"]}),
+    );
+    let gate = call(root, &["gate", "evaluate", "G-only-dropped"], 3);
+    assert!(
+        gate.to_string()
+            .contains("Every story in the gate's scope is cancelled"),
+        "{gate}"
+    );
+    record(
+        root,
+        "gate",
+        json!({"kind":"gate","id":"GR","title":"Staging gate","refs":["S","S-dropped"],"required_checks":["stage"],"data":{"environment":"staging-fixture"}}),
+    );
+    record(
+        root,
+        "release",
+        json!({"kind":"release","id":"R","title":"Release","refs":["S","S-dropped"],"required_gates":["GR"]}),
+    );
+    call(
+        root,
+        &["verify", "run", "--story", "S", "--check", "stage"],
+        0,
+    );
+    call(root, &["gate", "evaluate", "GR"], 0);
+    call(
+        root,
+        &[
+            "release",
+            "promote",
+            "R",
+            "--environment",
+            "staging-fixture",
+            "--by",
+            "maintainer",
+        ],
+        0,
+    );
+    assert_eq!(
+        call(root, &["story", "show", "S"], 0)["record"]["status"],
+        "released"
+    );
+    assert_eq!(
+        call(root, &["story", "show", "S-dropped"], 0)["record"]["status"],
+        "cancelled"
     );
 }

@@ -27,7 +27,7 @@ product work, integration evidence, and release history.
   - Cancel stories first, then their change and layer.
   - A cancelled change is no longer checked against published specifications, so a replaced contract stops failing `aep check`.
   - `spec publish`, `change close`, `release promote` and `gate evaluate` skip cancelled stories, but still need at least one integrated story.
-  - `aep story reopen` undoes a story cancellation and clears its cancellation fields. A cancelled change or layer is final.
+  - `aep story reopen` undoes a story cancellation and clears its cancellation fields, unless the story's change or container was cancelled too; a cancelled change or layer is final.
 - **Attempts:** ending an attempt (`attempt recover --cancel`, `attempt record --status cancelled|failed`) returns its story to pending only when the story is in progress; an integrated story is no longer reopened. An attempt whose story is integrated, released or cancelled no longer holds a `max_parallel` slot, and the capacity reason names the attempts holding the slots. (#45)
 - **Help per record kind:** each kind's `--help` lists only the operations it supports, with descriptions for that kind, and `--by` is described on accept and supersede. Calling an unsupported operation names the ones the kind supports. `aep --help` lists `runbook`. (#52, #64, #94)
 - **Clearer kind errors:** `RM-1 is a roadmap, not a story`. Passing a roadmap record where a story is expected also points to `aep roadmap check`. (#89)

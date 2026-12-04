@@ -297,12 +297,20 @@ pub fn render(operation: &str, result: &Outcome) -> String {
             if let Some(parts) = p["parts"].as_array().filter(|v| !v.is_empty()) {
                 out.push_str("\nLinked parts:\n");
                 for part in parts {
+                    let count = part["stories"].as_array().map_or(0, Vec::len);
+                    let unlinked = p["not_broken_into_work"]
+                        .as_array()
+                        .is_some_and(|v| v.contains(&part["id"]));
                     let note = if part["work"] != true {
                         "context, not work".to_string()
-                    } else if part["stories"].as_array().is_none_or(|s| s.is_empty()) {
+                    } else if count == 0 {
                         "no work linked yet".to_string()
+                    } else if unlinked {
+                        "only cancelled stories".to_string()
+                    } else if count == 1 {
+                        "1 story".to_string()
                     } else {
-                        format!("{} stories", part["stories"].as_array().map_or(0, Vec::len))
+                        format!("{count} stories")
                     };
                     let _ = writeln!(
                         out,

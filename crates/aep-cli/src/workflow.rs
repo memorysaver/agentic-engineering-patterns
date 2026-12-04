@@ -1187,12 +1187,16 @@ pub fn evaluate_gate(args: &Cli, s: &Store, snap: &Snapshot, id: &str) -> Result
     let mut evidence = vec![];
     // Cancelled stories stay in the gate's scope digest (so every release
     // computes the same scope) but need no evidence of their own.
-    let stories: Vec<String> = aep_core::scope_stories(&gate.refs, &snap.records)
-        .into_iter()
+    let scope = aep_core::scope_stories(&gate.refs, &snap.records);
+    let stories: Vec<String> = scope
+        .iter()
         .filter(|id| snap.get(id).is_ok_and(|r| r.status != "cancelled"))
+        .cloned()
         .collect();
-    if stories.is_empty() {
+    if scope.is_empty() {
         missing.push("Gate has no explicit story/container scope".into());
+    } else if stories.is_empty() {
+        missing.push("Every story in the gate's scope is cancelled".into());
     }
     for id in stories {
         let story = snap.get(&id)?;
