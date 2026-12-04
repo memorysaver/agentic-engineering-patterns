@@ -646,3 +646,63 @@ fn promotion_and_gates_skip_cancelled_stories() {
         "cancelled"
     );
 }
+
+#[test]
+fn changelog_drafts_notes_from_integrated_stories_since_the_last_release_tag() {
+    let d = setup();
+    let root = d.path();
+    git(root, &["tag", "-a", "v0.1.0", "-m", "first"]);
+    prepared(root);
+    integrate(root);
+    record(
+        root,
+        "story",
+        json!({"kind":"story","id":"S-later","title":"Not done yet","change":"C","paths":["later"]}),
+    );
+    git(root, &["add", "."]);
+    git(root, &["commit", "-qm", "records"]);
+    git(root, &["tag", "archive/snapshot"]);
+
+    let index = || fs::read(root.join(".git/index")).unwrap();
+    let before = (index(), git(root, &["status", "--porcelain"]));
+    let notes = call(root, &["changelog"], 0);
+    assert_eq!(
+        before,
+        (index(), git(root, &["status", "--porcelain"])),
+        "changelog writes nothing"
+    );
+    assert_eq!(
+        notes["range"]["since"], "v0.1.0",
+        "other tags are skipped: {notes}"
+    );
+    assert_eq!(notes["groups"].as_array().unwrap().len(), 1, "{notes}");
+    assert_eq!(notes["groups"][0]["change"], "C");
+    assert_eq!(notes["groups"][0]["title"], "Result contract");
+    let stories = notes["groups"][0]["stories"].as_array().unwrap();
+    assert_eq!(stories.len(), 1, "pending stories are not entries: {notes}");
+    assert_eq!(stories[0]["id"], "S");
+    let view = human(root, &["changelog"]);
+    assert!(view.contains("### Result contract"), "{view}");
+    assert!(view.contains("- Implement result (S, "), "{view}");
+
+    // A release tag at HEAD leaves nothing new, and says so.
+    git(root, &["tag", "-a", "v0.2.0", "-m", "second"]);
+    let notes = call(root, &["changelog"], 0);
+    assert_eq!(notes["range"]["tag_is_head"], true);
+    assert!(notes["groups"].as_array().unwrap().is_empty());
+    assert!(human(root, &["changelog"]).contains("(HEAD)"));
+
+    // An explicit start, a change filter, and reopened work.
+    let notes = call(
+        root,
+        &["changelog", "--since", "v0.1.0", "--change", "C"],
+        0,
+    );
+    assert_eq!(notes["groups"][0]["stories"][0]["id"], "S");
+    call(root, &["story", "reopen", "S"], 0);
+    let notes = call(root, &["changelog", "--since", "v0.1.0"], 0);
+    assert!(notes["groups"].as_array().unwrap().is_empty(), "{notes}");
+    assert_eq!(notes["excluded"][0]["id"], "S");
+    assert_eq!(notes["excluded"][0]["reason"], "reopened after integration");
+    assert!(refused(root, &["changelog", "--since", "no-such-ref"], 2).contains("not a commit"));
+}

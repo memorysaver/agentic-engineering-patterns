@@ -69,6 +69,21 @@ pub enum Command {
     },
     /// Show recorded events, optionally for one subject.
     Timeline { id: Option<String> },
+    /// Draft release notes from integrated stories, grouped by change; writes nothing.
+    Changelog {
+        /// Git ref to start after; default: the latest tag matching --match reachable from HEAD.
+        #[arg(long)]
+        since: Option<String>,
+        /// Only the stories of this release.
+        #[arg(long)]
+        release: Option<String>,
+        /// Only the stories of this change.
+        #[arg(long)]
+        change: Option<String>,
+        /// Tag pattern for the default start.
+        #[arg(long = "match", default_value = "v*")]
+        tag_match: String,
+    },
     /// Manage work items and their dependencies.
     Story(Records),
     /// Group work into product layers.
@@ -646,7 +661,15 @@ pub fn command() -> clap::Command {
         ),
         (
             "Deliver and learn",
-            &["deliver", "release", "spec", "lesson", "reflect", "rule"],
+            &[
+                "deliver",
+                "release",
+                "changelog",
+                "spec",
+                "lesson",
+                "reflect",
+                "rule",
+            ],
         ),
         ("Project maintenance", &["config", "migrate", "recover"]),
         ("Observe", &["eval"]),

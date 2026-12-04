@@ -16,6 +16,8 @@ product work, integration evidence, and release history.
 
 ## [Unreleased]
 
+- **`aep changelog`:** drafts release notes from integrated stories, grouped by change in Git history order, as Markdown to paste under a release heading (`--json` for the structured form). By default it covers the work since the latest `v*` tag reachable from `HEAD`; `--since`, `--release`, `--change` and `--match` narrow it. Unverified or imported integrations carry a note, and stories on another branch, with a commit missing locally, or reopened after integration are listed as left out instead of vanishing. It reads records and local Git only; `CHANGELOG.md` stays the project's own file.
+
 ## [5.0.3] — 2026-12-04
 
 5.0.3 lets you finish what you started: progress on roadmap records, cancelling planned work that will not be built, and help that fits each record kind. Nothing new is stored: a 5.0.2 CLI still reads every project 5.0.3 writes.

@@ -201,6 +201,21 @@ pub fn run(args: &Cli) -> Result<Outcome> {
         Command::Check => check(&s, &snap),
         Command::New(i) => create(args, &s, &snap, None, &i.file),
         Command::Brief => crate::brief::run(&s, &snap),
+        Command::Changelog {
+            since,
+            release,
+            change,
+            tag_match,
+        } => crate::changelog::run(
+            &s,
+            &snap,
+            &crate::changelog::Options {
+                since: since.as_deref(),
+                release: release.as_deref(),
+                change: change.as_deref(),
+                tag_match,
+            },
+        ),
         Command::Story(a) => records(args, &s, &snap, Kind::Story, &a.action),
         Command::Layer(a) => records(args, &s, &snap, Kind::Layer, &a.action),
         Command::Wave(a) => records(args, &s, &snap, Kind::Wave, &a.action),
