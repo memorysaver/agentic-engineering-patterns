@@ -284,6 +284,66 @@ pub fn render(operation: &str, result: &Outcome) -> String {
             diagnostics(&mut out, &d["diagnostics"]);
             out.push_str("\nInspect: aep context STORY-ID\nBrowse:  aep query --kind story --status pending\nFull readiness details: aep status --json\n");
         }
+        "changelog" => {
+            let r = &d["range"];
+            match r["since"].as_str() {
+                Some(since) if r["tag_is_head"] == true => {
+                    let _ = writeln!(
+                        out,
+                        "<!-- Since {since} (HEAD): the tag is the current commit -->"
+                    );
+                }
+                Some(since) => {
+                    let _ = writeln!(out, "<!-- Since {since} ({}) -->", text(&r["source"]));
+                }
+                None => {
+                    let _ = writeln!(out, "<!-- All integrated work ({}) -->", text(&r["source"]));
+                }
+            }
+            let groups = d["groups"].as_array().cloned().unwrap_or_default();
+            if groups.is_empty() {
+                out.push_str("\nNo integrated stories in this range.\n");
+            }
+            for g in &groups {
+                let _ = writeln!(out, "\n### {}\n", g["title"].as_str().unwrap_or(""));
+                for st in g["stories"].as_array().into_iter().flatten() {
+                    let mut line = format!(
+                        "- {} ({}, {})",
+                        st["title"].as_str().unwrap_or(""),
+                        text(&st["id"]),
+                        text(&st["commit"])
+                    );
+                    let mut notes: Vec<String> = st["notes"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .map(text)
+                        .collect();
+                    if let Some(also) = st["also_changes"].as_array().filter(|a| !a.is_empty()) {
+                        let names: Vec<String> = also.iter().map(text).collect();
+                        notes.push(format!("also {}", names.join(", ")));
+                    }
+                    if !notes.is_empty() {
+                        line.push_str(&format!(" — {}", notes.join("; ")));
+                    }
+                    let _ = writeln!(out, "{line}");
+                }
+            }
+            if let Some(ex) = d["excluded"].as_array().filter(|v| !v.is_empty()) {
+                out.push_str("\n<!-- Left out:\n");
+                for e in ex {
+                    let line = format!(
+                        "  {} {}: {}",
+                        text(&e["id"]),
+                        e["title"].as_str().unwrap_or(""),
+                        text(&e["reason"])
+                    );
+                    // `--` inside the comment would close it early.
+                    let _ = writeln!(out, "{}", line.replace("--", "- -"));
+                }
+                out.push_str("-->\n");
+            }
+        }
         "brief" => {
             let w = &d["where"];
             out.push_str("Project brief\n\nWhere it stands:\n");

@@ -1,4 +1,5 @@
 mod brief;
+mod changelog;
 mod cli;
 mod commands;
 mod create;
