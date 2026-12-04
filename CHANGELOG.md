@@ -32,6 +32,13 @@ product work, integration evidence, and release history.
 - **Help per record kind:** each kind's `--help` lists only the operations it supports, with descriptions for that kind, and `--by` is described on accept and supersede. Calling an unsupported operation names the ones the kind supports. `aep --help` lists `runbook`. (#52, #64, #94)
 - **Clearer kind errors:** `RM-1 is a roadmap, not a story`. Passing a roadmap record where a story is expected also points to `aep roadmap check`. (#89)
 - **Guidance:** the roadmap skill, records reference and entry skill cover roadmap-versus-story, progress, cancellation, and documentation-only work that needs no story. (#88, #97)
+- **`aep brief`:** a read-only view for an agent returning to a project, built from AEP records, readiness and local Git state. It shows:
+  - where the project stands: branch and uncommitted files, stories, roadmap progress, the `aep check` result;
+  - drafts awaiting acceptance;
+  - the next step: resume an attempt, start a ready story, publish or close a change, or the first blocker;
+  - the latest decisions with the note recorded when they were accepted.
+- **Batch input:** `--file` accepts several records, as `---`-separated YAML documents or a JSON array. They are validated as one set, so they may refer to each other, and are written in one transaction with one event, or not at all; `--dry-run` previews them the same way. `aep new --file` takes any mix of kinds. (#54, #87, #90)
+- **ID allocation:** a record input without `id` gets the next free number for its kind, keeping its prefix and zero-padding, and the allocated IDs are printed. A missing `kind` defaults to the command's kind. (#91)
 
 ## [5.0.2] — 2026-12-04
 
