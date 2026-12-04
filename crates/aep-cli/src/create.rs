@@ -12,8 +12,9 @@ use std::{
 
 const LIMIT: usize = 16 * 1024 * 1024;
 
-/// Read one or more record inputs: a JSON array, or YAML/JSON documents
-/// separated by `---`. Empty documents are ignored.
+/// Read one or more record inputs: YAML/JSON documents separated by `---`,
+/// or one document holding a sequence (such as a JSON array). A leading empty
+/// document is ignored; an empty one after a record is refused.
 pub fn read_inputs(path: &Path) -> Result<Vec<Value>> {
     let text = if path == Path::new("-") {
         let mut text = String::new();
@@ -27,17 +28,26 @@ pub fn read_inputs(path: &Path) -> Result<Vec<Value>> {
     if text.len() > LIMIT {
         return Err(Error::input("Input exceeds 16 MiB"));
     }
-    if text.trim_start().starts_with('[') {
-        let values: Vec<Value> =
-            serde_json::from_str(&text).map_err(|e| Error::input(e.to_string()))?;
-        return Ok(values);
-    }
-    let mut values = vec![];
+    // JSON is YAML, so one parser covers both and refuses duplicate keys in
+    // either; a single document holding a sequence is a batch.
+    let mut documents = vec![];
     for document in serde_yaml_ng::Deserializer::from_str(&text) {
-        // Through the YAML value first: its mapping visitor refuses duplicate keys.
         let yaml = <serde_yaml_ng::Value as serde::Deserialize>::deserialize(document)
             .map_err(|e| Error::input(e.to_string()))?;
+        documents.push(yaml);
+    }
+    if let [serde_yaml_ng::Value::Sequence(items)] = documents.as_slice() {
+        documents = items.clone();
+    }
+    let mut values = vec![];
+    for (index, yaml) in documents.into_iter().enumerate() {
         if yaml.is_null() {
+            if !values.is_empty() {
+                return Err(Error::input(format!(
+                    "Document {} is empty or not a record; a Markdown record file is not an input: put its body in the description field",
+                    index + 1
+                )));
+            }
             continue;
         }
         values.push(serde_yaml_ng::from_value(yaml).map_err(|e| Error::input(e.to_string()))?);
@@ -69,9 +79,13 @@ fn numbered(id: &str) -> Option<(&str, &str)> {
 /// The next free ID for `kind`: the most common `<prefix><number>` among its
 /// records (or the default prefix), one past the largest number, keeping
 /// zero-padding, and skipping IDs taken anywhere in the store or the batch.
-pub fn next_id(kind: Kind, records: &[Record], taken: &BTreeSet<String>) -> String {
+pub fn next_id<'a>(
+    kind: Kind,
+    records: impl IntoIterator<Item = &'a Record>,
+    taken: &BTreeSet<String>,
+) -> Result<String> {
     let mut prefixes: BTreeMap<&str, (usize, u64, usize)> = BTreeMap::new();
-    for r in records.iter().filter(|r| r.kind == kind) {
+    for r in records.into_iter().filter(|r| r.kind == kind) {
         if let Some((prefix, digits)) = numbered(&r.id)
             && let Ok(n) = digits.parse::<u64>()
         {
@@ -97,13 +111,18 @@ pub fn next_id(kind: Kind, records: &[Record], taken: &BTreeSet<String>) -> Stri
         })
         .map(|(p, v)| (p.to_string(), *v))
         .unwrap_or_else(|| (default_prefix(kind).to_string(), (0, 0, 0)));
-    let mut n = max + 1;
+    let overflow = || {
+        Error::input(format!(
+            "No free number after {prefix}{max}; give an explicit id"
+        ))
+    };
+    let mut n = max.checked_add(1).ok_or_else(overflow)?;
     loop {
         let id = format!("{prefix}{n:0width$}");
         if !taken.contains(&id) {
-            return id;
+            return Ok(id);
         }
-        n += 1;
+        n = n.checked_add(1).ok_or_else(overflow)?;
     }
 }
 
@@ -146,28 +165,25 @@ pub fn new_records(snap: &Snapshot, kind: Option<Kind>, inputs: Vec<Value>) -> R
                 ));
             }
         };
-        if let Some(expected) = kind
-            && record_kind != expected
-        {
-            return Err(at(format!(
-                "a {} record cannot be created with aep {} new; use aep new --file for several kinds",
-                record_kind.name(),
-                expected.name()
-            )));
-        }
         if record_kind.protected() {
             return Err(at(format!(
                 "{} records are written by their own commands",
                 record_kind.name()
             )));
         }
+        if let Some(expected) = kind
+            && record_kind != expected
+        {
+            return Err(at(format!(
+                "this {} record does not match the command's kind ({}); use aep new --file for several kinds",
+                record_kind.name(),
+                expected.name()
+            )));
+        }
         insert(&mut map, "kind", Value::String(record_kind.name().into()));
         if !map.contains_key("id") {
-            let id = next_id(
-                record_kind,
-                &snap.records.iter().chain(&out).cloned().collect::<Vec<_>>(),
-                &taken,
-            );
+            let id = next_id(record_kind, snap.records.iter().chain(&out), &taken)
+                .map_err(|e| at(e.message))?;
             taken.insert(id.clone());
             map.insert("id".into(), Value::String(id));
         }
@@ -202,10 +218,15 @@ mod tests {
             records.push(Record::new(Kind::Roadmap, id, "r"));
         }
         let taken: BTreeSet<String> = ["RM-013".to_string()].into();
-        assert_eq!(next_id(Kind::Roadmap, &records, &taken), "RM-014");
-        assert_eq!(next_id(Kind::Story, &records, &taken), "S-1");
+        assert_eq!(next_id(Kind::Roadmap, &records, &taken).unwrap(), "RM-014");
+        assert_eq!(next_id(Kind::Story, &records, &taken).unwrap(), "S-1");
         records.push(Record::new(Kind::Story, "S-9", "s"));
-        assert_eq!(next_id(Kind::Story, &records, &BTreeSet::new()), "S-10");
+        assert_eq!(
+            next_id(Kind::Story, &records, &BTreeSet::new()).unwrap(),
+            "S-10"
+        );
+        records.push(Record::new(Kind::Lesson, &format!("LL-{}", u64::MAX), "l"));
+        assert!(next_id(Kind::Lesson, &records, &BTreeSet::new()).is_err());
         assert_eq!(numbered("D-skill"), None);
     }
 }

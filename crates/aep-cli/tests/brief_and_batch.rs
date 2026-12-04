@@ -130,6 +130,41 @@ fn a_batch_is_validated_together_and_written_all_or_nothing() {
         0,
     );
     assert_eq!(ids(root, "decision"), vec!["D-1", "D-6", "D-7"]);
+
+    // Duplicate keys are refused in JSON arrays as in YAML.
+    let message = feed(
+        root,
+        &["decision", "new"],
+        r#"[{"id":"D-8","title":"a","title":"b"}]"#,
+        2,
+    );
+    assert!(message.as_str().unwrap().contains("duplicate"), "{message}");
+    // A Markdown record file is front matter plus a body, not an input.
+    let message = feed(
+        root,
+        &["decision", "new"],
+        "---\nid: D-9\ntitle: md\n---\n# Heading only\n",
+        2,
+    );
+    assert!(
+        message.as_str().unwrap().contains("description field"),
+        "{message}"
+    );
+    // A protected kind is refused as such, whichever command receives it.
+    let message = feed(
+        root,
+        &["story", "new"],
+        "kind: event\nid: E-1\ntitle: x\n",
+        2,
+    );
+    assert!(
+        message
+            .as_str()
+            .unwrap()
+            .contains("written by their own commands"),
+        "{message}"
+    );
+    assert_eq!(ids(root, "decision"), vec!["D-1", "D-6", "D-7"]);
 }
 
 #[test]
@@ -192,18 +227,17 @@ fn brief_reorients_without_writing_anything() {
     git(root, &["add", "."]);
     git(root, &["commit", "-qm", "planned"]);
 
-    let before = (
-        git(root, &["status", "--porcelain"]),
-        git(root, &["rev-parse", "HEAD"]),
-    );
+    // Touching a tracked file leaves the index stale; brief must not refresh it.
+    std::thread::sleep(std::time::Duration::from_millis(1100));
+    fs::write(root.join("README.md"), "Fixture\n").unwrap();
+    let index = || fs::read(root.join(".git/index")).unwrap();
+    let before = (index(), git(root, &["rev-parse", "HEAD"]));
     let brief = call(root, &["brief"], 0);
-    assert_eq!(
-        before,
-        (
-            git(root, &["status", "--porcelain"]),
-            git(root, &["rev-parse", "HEAD"])
-        )
+    assert!(
+        before == (index(), git(root, &["rev-parse", "HEAD"])),
+        "brief changed .git"
     );
+    assert_eq!(brief["where"]["uncommitted_files"], 0);
     assert_eq!(brief["next"]["step"], "dispatch");
     assert_eq!(brief["next"]["story"], "S-1");
     let awaiting: Vec<_> = brief["awaiting_acceptance"]
@@ -234,6 +268,11 @@ fn brief_reorients_without_writing_anything() {
     let brief = call(root, &["brief"], 0);
     assert_eq!(brief["next"]["step"], "resume");
     assert_eq!(brief["next"]["story"], "S-1");
+
+    // Brief reports what aep check reports, including specification problems.
+    fs::write(root.join(delta), "corrupt\n").unwrap();
+    call(root, &["check"], 1);
+    assert_eq!(call(root, &["brief"], 0)["where"]["check"]["pass"], false);
 
     let out = Command::new(env!("CARGO_BIN_EXE_aep"))
         .arg("--root")

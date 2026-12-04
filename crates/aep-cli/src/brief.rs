@@ -1,8 +1,8 @@
 //! `aep brief`: one read-only view for an agent returning to a project. It is
 //! assembled from AEP records, readiness and the local Git state; it writes
 //! nothing and decides nothing.
-use crate::commands::{Outcome, roadmap_progress};
-use aep_core::{Kind, Record, Result, readiness, validate};
+use crate::commands::{Outcome, check, roadmap_progress};
+use aep_core::{Kind, Record, Result, readiness};
 use aep_store::{Snapshot, Store, git};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -17,10 +17,20 @@ pub fn run(s: &Store, snap: &Snapshot) -> Result<Outcome> {
     for r in &stories {
         *by_status.entry(r.status.as_str()).or_default() += 1;
     }
-    let errors = validate(&snap.records, &s.config).len();
-    let dirty = git(&s.root, &["status", "--porcelain"])
-        .ok()
-        .map(|out| out.lines().filter(|l| !l.trim().is_empty()).count());
+    // The same result `aep check` gives, counted rather than repeated.
+    let errors = check(s, snap)?.diagnostics.len();
+    // --no-optional-locks: reading the status must not refresh .git/index.
+    let dirty = git(
+        &s.root,
+        &[
+            "--no-optional-locks",
+            "status",
+            "--porcelain",
+            "--untracked-files=all",
+        ],
+    )
+    .ok()
+    .map(|out| out.lines().filter(|l| !l.trim().is_empty()).count());
     let where_ = json!({
         "branch": git(&s.root, &["rev-parse", "--abbrev-ref", "HEAD"]).ok(),
         "head": git(&s.root, &["rev-parse", "--short", "HEAD"]).ok(),
@@ -28,7 +38,6 @@ pub fn run(s: &Store, snap: &Snapshot) -> Result<Outcome> {
         "stories": by_status,
         "roadmap": roadmap_progress(snap),
         "check": {"pass": errors == 0, "errors": errors},
-        "interrupted_transaction": s.recovery()?.is_some(),
     });
 
     // Drafts with content are waiting for someone to accept them.
@@ -40,12 +49,12 @@ pub fn run(s: &Store, snap: &Snapshot) -> Result<Outcome> {
                 && ["draft", "pending"].contains(&r.status.as_str())
                 && !r.description.trim().is_empty()
         })
-        .map(|r| json!({"id":r.id,"kind":r.kind,"title":r.title,"status":r.status,"accept":format!("aep {} accept {} --by <person>", r.kind.name(), r.id)}))
+        .map(|r| json!({"id":r.id,"kind":r.kind,"title":r.title,"status":r.status,"command":format!("aep {} accept {} --by <person>", r.kind.name(), r.id)}))
         .chain(
             snap.records
                 .iter()
                 .filter(|r| r.kind == Kind::Gate && r.status == "fail")
-                .map(|r| json!({"id":r.id,"kind":r.kind,"title":r.title,"status":r.status,"accept":format!("aep gate evaluate {}", r.id)})),
+                .map(|r| json!({"id":r.id,"kind":r.kind,"title":r.title,"status":r.status,"command":format!("aep gate evaluate {}", r.id)})),
         )
         .collect();
 

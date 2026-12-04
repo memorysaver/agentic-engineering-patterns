@@ -312,9 +312,6 @@ pub fn render(operation: &str, result: &Outcome) -> String {
                     format!("{} error(s); run aep check", text(&w["check"]["errors"]))
                 }
             );
-            if w["interrupted_transaction"] == true {
-                out.push_str("  An interrupted transaction needs attention: aep recover\n");
-            }
             if let Some(items) = w["roadmap"].as_array().filter(|v| !v.is_empty()) {
                 out.push_str("  Roadmap:\n");
                 for item in items.iter().take(8) {
