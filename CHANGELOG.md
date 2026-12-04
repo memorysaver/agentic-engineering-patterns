@@ -16,7 +16,7 @@ product work, integration evidence, and release history.
 
 ## [Unreleased]
 
-## [5.0.2] — Unreleased
+## [5.0.2] — 2026-12-04
 
 5.0.2 changes how AEP is installed and lets a patch release open projects pinned to another patch of the same minor release. Commands and records are unchanged.
 
