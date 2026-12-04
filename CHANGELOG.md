@@ -17,6 +17,7 @@ product work, integration evidence, and release history.
 ## [Unreleased]
 
 - **`aep changelog`:** drafts release notes from integrated stories, grouped by change in Git history order, as Markdown to paste under a release heading (`--json` for the structured form). By default it covers the work since the latest `v*` tag reachable from `HEAD`; `--since`, `--release`, `--change` and `--match` narrow it. Unverified or imported integrations carry a note, and stories on another branch, with a commit missing locally, or reopened after integration are listed as left out instead of vanishing. It reads records and local Git only; `CHANGELOG.md` stays the project's own file.
+- **Design skill, reframe reference:** `aep --skill design --ref reframe` turns every new feature request into the field's terms before the contract is written. Bug fixes, refactoring, documentation, platform work and research skip it by default, and the person can ask to skip it; a skip is stated in one line. It first restates the request in one or two sentences and waits for the person to confirm or correct it, then names the candidate problems, 8 to 12 terms ranked by how much each changes what gets built, neighbouring fields and missing concerns, and rewrites the request as the change's description. Adapted from the MIT-licensed `reframe` skill of pstack (github.com/cursor/plugins); the reference carries its notice.
 
 ## [5.0.3] — 2026-12-04
 

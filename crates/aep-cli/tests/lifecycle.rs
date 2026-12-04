@@ -171,6 +171,30 @@ fn standalone_binary_reads_native_state_with_only_git_on_path() {
             .unwrap()
             .contains("# BDD contracts")
     );
+    // The reframe reference ships with the notice of the source it adapts.
+    let reframe = run(&["--skill", "design", "--ref", "reframe"]);
+    let text = reframe["data"]["content"].as_str().unwrap();
+    assert!(text.contains("# Reframe a feature request"), "{text}");
+    assert!(text.contains("## 1. Confirm the intent"), "{text}");
+    assert!(text.contains("## When to reframe"), "{text}");
+    assert!(
+        text.contains("wait for the answer before reframing"),
+        "{text}"
+    );
+    assert!(text.contains("Give 8 to 12 terms"), "{text}");
+    assert!(
+        text.contains("Reframe every new feature request by default"),
+        "{text}"
+    );
+    assert!(!text.contains("explicit unknown"), "{text}");
+    assert!(
+        text.contains("MIT License")
+            && text.contains("Copyright (c) 2026 Lauren Tan")
+            && text.contains(
+                "The above copyright notice and this permission notice shall be included"
+            ),
+        "{text}"
+    );
     run(&["init"]);
     let story = write(
         d.path(),
