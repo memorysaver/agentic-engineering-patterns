@@ -14,6 +14,8 @@ bun run skills:check-steering   # guidance stays within its steering ceilings
 bun run skills:check            # generated resources are in sync
 ```
 
-Releases are tagged `v5.*` on `main`; CI builds both platforms, publishes the archives with checksums and the installer picks them up. Read [project-rules/README.md](project-rules/README.md) before changing source. AEP's own design decisions live in `docs/decisions/`; a downstream project's ADRs live in its `project-roadmap/decisions/`.
+Install-path changes: `python3 scripts/check-version.py` (Cargo.toml, package.json and the changelog agree) and `bash scripts/test-npm-launcher.sh` (packs, installs and runs the npm launcher). The deferred dashboard is a separate Bun workspace in `dashboard/`; run its commands from that folder.
+
+Releases are tagged `v5.*` on `main`; CI builds both platforms and publishes the archives with checksums; the npm launcher and the install script pick them up. Before tagging, give the version's changelog entry its release date. Read [project-rules/README.md](project-rules/README.md) before changing source. AEP's own design decisions live in `docs/decisions/`; a downstream project's ADRs live in its `project-roadmap/decisions/`.
 
 To list a project in [Built with AEP](README.md#built-with-aep), open a pull request that adds a row to that table.

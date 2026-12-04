@@ -1,6 +1,19 @@
 {
   "name": "agentic-engineering-patterns",
+  "version": "5.0.2",
   "private": true,
+  "description": "AEP command-line tool: npm launcher for the native aep binary",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/memorysaver/agentic-engineering-patterns.git"
+  },
+  "bin": {
+    "aep": "bin/aep.mjs"
+  },
+  "files": [
+    "bin/aep.mjs"
+  ],
   "type": "module",
   "scripts": {
     "check": "oxlint && oxfmt --write",
@@ -19,6 +32,9 @@
     "lefthook": "2.1.4",
     "oxfmt": "0.26.0",
     "oxlint": "1.57.0"
+  },
+  "engines": {
+    "node": ">=20"
   },
   "packageManager": "bun@1.2.18"
 }
