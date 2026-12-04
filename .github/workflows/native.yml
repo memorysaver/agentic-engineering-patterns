@@ -73,7 +73,7 @@ jobs:
       # The tree's own release assets exist only after its tag is published, so the
       # launcher is proven against the newest published release. The SHA-256 check
       # still applies to the downloaded archive. Move it to the newest release after each release.
-      AEP_LAUNCHER_VERSION: v5.0.2
+      AEP_LAUNCHER_VERSION: v5.0.3
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
