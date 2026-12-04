@@ -706,3 +706,115 @@ fn changelog_drafts_notes_from_integrated_stories_since_the_last_release_tag() {
     assert_eq!(notes["excluded"][0]["reason"], "reopened after integration");
     assert!(refused(root, &["changelog", "--since", "no-such-ref"], 2).contains("not a commit"));
 }
+
+/// Rewrite one `data` field of S's delivery receipt, as an older or damaged
+/// project would hold it.
+fn set_receipt(root: &Path, field: &str, value: &str) {
+    let id = call(root, &["story", "show", "S"], 0)["record"]["data"]["delivery"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let path = root.join(format!("project-ledger/deliveries/{id}.yaml"));
+    let text = fs::read_to_string(&path).unwrap();
+    let mut out = vec![];
+    let mut done = false;
+    for line in text.lines() {
+        if line.starts_with(&format!("  {field}:")) {
+            out.push(format!("  {field}: {value}"));
+            done = true;
+        } else {
+            out.push(line.to_string());
+        }
+    }
+    assert!(done, "{field} missing from {text}");
+    fs::write(&path, out.join("\n") + "\n").unwrap();
+}
+
+#[test]
+fn changelog_accounts_for_every_integrated_story() {
+    let d = setup();
+    let root = d.path();
+    git(root, &["tag", "-a", "v0.1.0", "-m", "first"]);
+    prepared(root);
+    integrate(root);
+    record(
+        root,
+        "story",
+        json!({"kind":"story","id":"S-dropped","title":"Dropped","change":"C","paths":["x"]}),
+    );
+    call(root, &["story", "cancel", "S-dropped", "--by", "owner"], 0);
+    let entry = |notes: &Value| notes["groups"][0]["stories"][0].clone();
+
+    set_receipt(root, "tree_verified", "false");
+    let notes = call(root, &["changelog"], 0);
+    assert_eq!(
+        notes["groups"][0]["stories"].as_array().unwrap().len(),
+        1,
+        "cancelled work is not an entry: {notes}"
+    );
+    assert_eq!(
+        entry(&notes)["notes"],
+        json!(["integrated tree not verified"])
+    );
+    assert!(entry(&notes)["integrated_at"].is_string(), "{notes}");
+
+    let head = git(root, &["rev-parse", "HEAD"]);
+    git(root, &["switch", "-qc", "side"]);
+    write(root, "side.txt", "side\n");
+    git(root, &["add", "side.txt"]);
+    git(root, &["commit", "-qm", "side"]);
+    let side = git(root, &["rev-parse", "HEAD"]);
+    git(root, &["switch", "-q", "main"]);
+    set_receipt(root, "integration_head", &side);
+    let notes = call(root, &["changelog"], 0);
+    assert!(notes["groups"].as_array().unwrap().is_empty(), "{notes}");
+    assert_eq!(notes["excluded"][0]["reason"], "on another branch");
+    set_receipt(
+        root,
+        "integration_head",
+        "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
+    );
+    assert_eq!(
+        call(root, &["changelog"], 0)["excluded"][0]["reason"],
+        "commit unknown locally; fetch it"
+    );
+    set_receipt(root, "integration_head", &head);
+
+    assert!(refused(root, &["changelog", "--release", "NOPE"], 2).contains("NOPE"));
+    assert!(refused(root, &["changelog", "--release", "C"], 2).contains("not a release"));
+}
+
+#[test]
+fn changelog_follows_the_latest_integration_of_a_story_reopened_twice() {
+    let d = setup();
+    let root = d.path();
+    prepared(root);
+    integrate(root);
+    git(
+        root,
+        &["tag", "-a", "v0.2.0", "-m", "after the first integration"],
+    );
+    call(root, &["story", "reopen", "S"], 0);
+    git(root, &["add", "."]);
+    git(root, &["commit", "-qm", "reopened"]);
+    let data = call(
+        root,
+        &[
+            "dispatch", "start", "--story", "S", "--base", "HEAD", "--owner", "builder",
+        ],
+        0,
+    );
+    let path = PathBuf::from(data["worktree"].as_str().unwrap());
+    write(&path, "src/result.txt", "result, again\n");
+    git(&path, &["add", "."]);
+    git(&path, &["commit", "-qm", "implement result again"]);
+    integrate(root);
+    assert_eq!(
+        call(root, &["changelog"], 0)["groups"][0]["stories"][0]["id"],
+        "S"
+    );
+    call(root, &["story", "reopen", "S"], 0);
+    let notes = call(root, &["changelog"], 0);
+    assert_eq!(notes["excluded"][0]["id"], "S", "{notes}");
+    assert_eq!(notes["excluded"][0]["reason"], "reopened after integration");
+}

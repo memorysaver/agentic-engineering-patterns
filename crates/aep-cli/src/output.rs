@@ -313,12 +313,16 @@ pub fn render(operation: &str, result: &Outcome) -> String {
                         text(&st["id"]),
                         text(&st["commit"])
                     );
-                    let notes: Vec<String> = st["notes"]
+                    let mut notes: Vec<String> = st["notes"]
                         .as_array()
                         .into_iter()
                         .flatten()
                         .map(text)
                         .collect();
+                    if let Some(also) = st["also_changes"].as_array().filter(|a| !a.is_empty()) {
+                        let names: Vec<String> = also.iter().map(text).collect();
+                        notes.push(format!("also {}", names.join(", ")));
+                    }
                     if !notes.is_empty() {
                         line.push_str(&format!(" — {}", notes.join("; ")));
                     }
@@ -328,13 +332,14 @@ pub fn render(operation: &str, result: &Outcome) -> String {
             if let Some(ex) = d["excluded"].as_array().filter(|v| !v.is_empty()) {
                 out.push_str("\n<!-- Left out:\n");
                 for e in ex {
-                    let _ = writeln!(
-                        out,
+                    let line = format!(
                         "  {} {}: {}",
                         text(&e["id"]),
                         e["title"].as_str().unwrap_or(""),
                         text(&e["reason"])
                     );
+                    // `--` inside the comment would close it early.
+                    let _ = writeln!(out, "{}", line.replace("--", "- -"));
                 }
                 out.push_str("-->\n");
             }

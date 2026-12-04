@@ -92,7 +92,8 @@ pub fn run(s: &Store, snap: &Snapshot, o: &Options) -> Result<Outcome> {
                 .refs
                 .iter()
                 .filter_map(|id| receipt(id))
-                .find(|d| d.status == "integrated")
+                // `reopen` appends, so the last one is the latest integration.
+                .rfind(|d| d.status == "integrated")
             {
                 Some(d) => (d, true),
                 None => continue,
@@ -167,7 +168,8 @@ pub fn run(s: &Store, snap: &Snapshot, o: &Options) -> Result<Outcome> {
             .filter(|c| Some(*c) != change.as_deref())
             .collect();
         let entry = json!({"id":story.id,"title":story.title,"status":story.status,
-            "commit":commit.get(..12).unwrap_or(&commit),"notes":notes,"also_changes":also});
+            "commit":commit.get(..12).unwrap_or(&commit),"integrated_at":d.created_at,
+            "notes":notes,"also_changes":also});
         match groups.iter_mut().find(|(c, _)| *c == change) {
             Some((_, list)) => list.push(entry),
             None => groups.push((change, vec![entry])),
