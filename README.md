@@ -10,18 +10,18 @@
 
 AEP is a command-line tool, `aep`, for people who build software with coding agents. It keeps a project's plans, work and verification results in the repository, next to the code, so any agent can pick up the work, see what is ready, and prove what it delivered. The agent decides what to do; `aep` serves the procedures, keeps the records, gives each piece of work its own Git worktree, runs your project's checks and records what actually happened.
 
-Current release: **5.0.2**. [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
+Current release: **5.0.3**. [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
 ## Install
 
 **Linux (x86_64) and macOS (Apple Silicon), with npm** (Node.js 20 or newer; no npm registry involved, npm installs straight from the GitHub tag):
 
 ```bash
-npm i -g github:memorysaver/agentic-engineering-patterns#v5.0.2
+npm i -g github:memorysaver/agentic-engineering-patterns#v5.0.3
 aep --version
 ```
 
-To try it without installing: `npx github:memorysaver/agentic-engineering-patterns#v5.0.2 --help` (needs npm 11 or newer, bundled with Node.js 24; with npm 10 use `npm i -g`).
+To try it without installing: `npx github:memorysaver/agentic-engineering-patterns#v5.0.3 --help` (needs npm 11 or newer, bundled with Node.js 24; with npm 10 use `npm i -g`).
 
 The npm package is a small launcher with no dependencies and no install scripts. On its first run it downloads the release archive for its own version and your platform from the GitHub release, checks the published SHA-256, caches the binary under `~/.cache/aep/npm` (or `$XDG_CACHE_HOME/aep/npm`) and runs it; later runs use the cache. The first run needs network access and `tar`; `aep` itself needs `git`.
 
@@ -31,7 +31,7 @@ The npm package is a small launcher with no dependencies and no install scripts.
 curl -fsSL https://raw.githubusercontent.com/memorysaver/agentic-engineering-patterns/main/scripts/install.sh | bash
 ```
 
-It installs the newest v5 release. To pin a version, set `AEP_VERSION=v5.0.2`; `AEP_HOME` and `AEP_BIN_DIR` change where it installs.
+It installs the newest v5 release. To pin a version, set `AEP_VERSION=v5.0.3`; `AEP_HOME` and `AEP_BIN_DIR` change where it installs.
 
 On Windows, use WSL and the Linux commands above (not yet tested there).
 

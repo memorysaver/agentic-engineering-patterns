@@ -243,6 +243,16 @@ pub enum RecordAction {
     },
     /// Close a published change whose stories are integrated.
     Close { id: String },
+    /// Cancel work that was never delivered, recording who and why.
+    Cancel {
+        id: String,
+        /// Person or agent that decided to cancel.
+        #[arg(long)]
+        by: String,
+        /// Record that replaces this one (stored in data.replaced_by).
+        #[arg(long, value_name = "ID")]
+        replaced_by: Option<String>,
+    },
     /// Record release promotion to an environment.
     Promote {
         id: String,
@@ -266,7 +276,10 @@ pub enum RecordAction {
     /// Search titles and descriptions for text.
     Find { query: String },
     /// Validate project records, links, and specifications.
-    Check,
+    Check {
+        /// Roadmap only: report this record's linked work instead.
+        id: Option<String>,
+    },
 }
 #[derive(Debug, Args)]
 pub struct Input {
@@ -442,10 +455,159 @@ pub enum ConfigAction {
     },
 }
 
+/// Record kinds that have their own command, and the operations each supports,
+/// with help written for that kind. Operations missing here stay parseable but
+/// hidden, so a call to one gets a message naming what the kind supports.
+pub fn kind_operations(kind: &str) -> &'static [(&'static str, &'static str)] {
+    const READ: [(&str, &str); 7] = [
+        (
+            "new",
+            "Create draft or pending records from a YAML or JSON file",
+        ),
+        ("record", "Record structured input from a YAML or JSON file"),
+        (
+            "update",
+            "Replace a draft or pending record: pass the whole record from `show --json` (--file, - for stdin) and its revision (--expect)",
+        ),
+        ("show", "Read the current value and revision"),
+        ("list", "List records of this kind"),
+        ("find", "Search titles and descriptions for text"),
+        (
+            "check",
+            "Validate project records, links, and specifications",
+        ),
+    ];
+    macro_rules! ops {
+        ($($extra:expr),* $(,)?) => {{
+            const ALL: &[(&str, &str)] = &[READ[0], READ[1], READ[2], READ[3], READ[4], READ[5], READ[6], $($extra),*];
+            ALL
+        }};
+    }
+    match kind {
+        "story" => ops!(
+            (
+                "reopen",
+                "Return an integrated, imported or cancelled story to pending work"
+            ),
+            (
+                "reconcile",
+                "Resolve an imported completion claim against an inspected Git commit"
+            ),
+            (
+                "cancel",
+                "Cancel a story that was never delivered (no active attempt; nothing still depends on it)"
+            ),
+        ),
+        "layer" => ops!((
+            "cancel",
+            "Cancel a layer whose member stories are all cancelled"
+        ),),
+        "change" => ops!(
+            (
+                "accept",
+                "Accept a draft change contract; --by names the person accepting"
+            ),
+            (
+                "close",
+                "Close a published change whose stories are integrated"
+            ),
+            (
+                "cancel",
+                "Cancel a change that was never published; its stories must be cancelled first"
+            ),
+        ),
+        "decision" => ops!(
+            (
+                "accept",
+                "Accept a draft decision; --by names the person accepting"
+            ),
+            (
+                "supersede",
+                "Replace an accepted decision; --by names the accepted successor decision's ID"
+            ),
+        ),
+        "roadmap" => &[
+            READ[0],
+            READ[1],
+            READ[2],
+            READ[3],
+            READ[4],
+            READ[5],
+            (
+                "check",
+                "With an ID: list the record's linked work and fail when a part has no work linked yet. Without: validate the project",
+            ),
+            (
+                "accept",
+                "Accept a draft roadmap record as agreed direction; --by names the person accepting",
+            ),
+            (
+                "supersede",
+                "Replace an accepted roadmap record; --by names the accepted successor roadmap record's ID",
+            ),
+        ],
+        "release" => ops!(("promote", "Record release promotion to an environment")),
+        "rule" => ops!(
+            (
+                "adopt",
+                "Adopt a rule using integrated verification evidence"
+            ),
+            ("retire", "Retire an adopted project rule"),
+        ),
+        "gate" => ops!((
+            "evaluate",
+            "Evaluate a gate using current checks and reviews"
+        )),
+        _ => &READ,
+    }
+}
+pub const RECORD_KINDS: [&str; 10] = [
+    "story", "layer", "wave", "release", "change", "decision", "roadmap", "lesson", "rule", "gate",
+];
+fn by_help(kind: &str, operation: &str) -> Option<&'static str> {
+    match (kind, operation) {
+        (_, "accept") => Some("Person accepting, recorded as accepted_by"),
+        ("decision", "supersede") => Some("ID of the accepted decision that replaces this one"),
+        ("roadmap", "supersede") => {
+            Some("ID of the accepted roadmap record that replaces this one")
+        }
+        (_, "cancel") => Some("Person or agent that decided to cancel"),
+        (_, "reconcile" | "promote" | "adopt") => Some("Person attributing this action"),
+        _ => None,
+    }
+}
+fn kind_command(kind: &str, command: clap::Command) -> clap::Command {
+    let supported = kind_operations(kind);
+    command.mut_subcommands(|op| {
+        let name = op.get_name().to_string();
+        let op = match supported.iter().find(|(n, _)| *n == name) {
+            Some((_, about)) => op.about(*about),
+            None => op.hide(true),
+        };
+        let op = match by_help(kind, &name) {
+            Some(help) if op.get_arguments().any(|a| a.get_id() == "by") => {
+                op.mut_arg("by", |a| a.help(help))
+            }
+            _ => op,
+        };
+        if name == "check" && kind != "roadmap" {
+            op.mut_arg("id", |a| a.hide(true))
+        } else {
+            op
+        }
+    })
+}
+
 /// One clap schema drives parsing, nested help and the grouped front page.
 pub fn command() -> clap::Command {
     use clap::CommandFactory;
     let mut command = Cli::command().mut_subcommands(|sub| {
+        let sub = if RECORD_KINDS.contains(&sub.get_name()) {
+            let name = sub.get_name().to_string();
+            kind_command(&name, sub)
+        } else {
+            sub
+        };
         let example = match sub.get_name() {
             "story" => "Examples:\n  aep story list\n  aep story show STORY-ID\n  aep story new --file story.yaml",
             "status" => "Next:\n  aep context STORY-ID          Read a story and its dependencies\n  aep query --kind story --status blocked",
@@ -474,7 +636,7 @@ pub fn command() -> clap::Command {
         (
             "Implement and verify",
             &[
-                "dispatch", "worktree", "attempt", "verify", "review", "gate",
+                "dispatch", "worktree", "attempt", "verify", "review", "gate", "runbook",
             ],
         ),
         (
@@ -502,5 +664,6 @@ pub fn command() -> clap::Command {
 
 #[derive(Debug, Subcommand)]
 pub enum Runbook {
+    /// Check a progress file's completed and skipped steps for an attempt.
     Check { file: PathBuf },
 }

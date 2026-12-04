@@ -37,6 +37,8 @@ When the person asks you to watch, observe or evaluate another agent's work from
 
 ## Verify and retain evidence
 
+Tracked implementation work is a story: `aep dispatch`, `aep verify` and `aep deliver` take a story ID, gates cover stories, and a roadmap record reaches them through its linked stories (`aep roadmap check <id>`). A change that touches only documentation and no contract needs no record: run the project's configured checks and commit it under the project's Git procedure.
+
 Use the project's own verification procedure and configured checks. Bind results to the actual candidate and environment; retain failed checks and missing evidence. Follow explicit project independent-review requirements. Imported completion is historical context until reconciled and verified. Read the validate procedure before claiming acceptance or delivery.
 
 Native work writes the configured native stores. Legacy files remain migration sources. Read the migrate procedure for a workflow cutover and keep unresolved context visible. The user's authorization determines whether to implement, review, integrate or publish.

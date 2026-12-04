@@ -481,7 +481,12 @@ pub fn run(args: &Cli, s: &Store, snap: &Snapshot, command: &Spec) -> Result<Out
             let stories: Vec<_> = snap
                 .records
                 .iter()
-                .filter(|r| r.kind == Kind::Story && r.change_ids().contains(&change.as_str()))
+                .filter(|r| {
+                    // Cancelled stories never ship and do not hold back the rest.
+                    r.kind == Kind::Story
+                        && r.change_ids().contains(&change.as_str())
+                        && r.status != "cancelled"
+                })
                 .collect();
             if stories.is_empty()
                 || stories

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // npm launcher for the native `aep` CLI.
 //
-//   npm i -g github:memorysaver/agentic-engineering-patterns#v5.0.2
-//   npx github:memorysaver/agentic-engineering-patterns#v5.0.2 --help
+//   npm i -g github:memorysaver/agentic-engineering-patterns#v5.0.3
+//   npx github:memorysaver/agentic-engineering-patterns#v5.0.3 --help
 //
 // On first run it downloads the release archive for this package's version and
 // platform (the same aep-<target>.tar.gz and .sha256 that scripts/install.sh

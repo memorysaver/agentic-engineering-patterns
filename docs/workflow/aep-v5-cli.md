@@ -28,7 +28,7 @@ This complete example defines a project check. Replace its argv with the project
 
 ```toml
 schema_version = 1
-cli_version = "5.0.2"
+cli_version = "5.0.3"
 skill_paths = []
 
 [stores]
@@ -80,12 +80,15 @@ risk: standard
 
 Use `aep story new --file story.yaml`. The same new/show/list/update shape applies to changes, layers, waves, releases, gates, roadmap records, decisions, lessons, and rule proposals. Use `--file -` for stdin. Updates require `--expect <record revision>` and preserve identity/status. Protected transitions have explicit commands; accepted decisions are superseded by a new accepted record. Every write records an event with the affected IDs, status transitions and revisions; add `--note "<reason>"` to any write command to store the reason as that event's description.
 
-- `aep status`: recorded state, readiness, and diagnostics.
+- `aep status`: recorded state, readiness, diagnostics, and each current roadmap record's progress derived from its linked stories.
+- `aep roadmap check RM-1`: the roadmap record's linked layers, changes and stories; it exits 1 while a referenced part has no work linked yet. The project-wide `aep check` does not fail on such parts.
+- `aep story cancel S-1 --by <actor> [--replaced-by <id>]` (also `change` and `layer`): withdraw work that was never delivered. Cancel refuses while an attempt is active or live work depends on the record; a change or layer is cancelled after its stories. Cancelled stories leave Current work and do not hold back publication, closure, promotion or gate evaluation for their siblings; `aep story reopen` undoes a story cancellation.
 - `aep query --kind story --status pending`: filtered records and revisions.
 - `aep context FIX-retry --source docs/design/retry.md`: explicitly linked records, container members, lessons and releases that refer to the record, incoming accepted decisions, and requested source content.
 - `aep check` fails only on errors; it also lists warnings such as `empty_container` for a layer or wave that no record belongs to.
 - `aep timeline FIX-retry`: recorded events with their notes; unknown occurrence times remain unknown.
 - `aep decision accept ADR-001 --by <actor>`: attributed acceptance; ADR files live in `project-roadmap/decisions/`.
+- Each record kind's `--help` lists only the operations that kind supports.
 - `aep lesson record --file lesson.yaml` and `aep lesson find retry`: observations and searchable imported notes.
 
 Read commands never decide that a new story, design, repair, or merge is wanted. Context packets state their scope; agents inspect additional project sources as needed.

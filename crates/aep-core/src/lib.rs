@@ -751,15 +751,18 @@ pub fn readiness(story: &Record, records: &[Record], config: &Config) -> Readine
             _ => reasons.push(format!("Gate {gate} is missing, failed, or stale")),
         }
     }
-    let active: Vec<_> = records
-        .iter()
-        .filter(|r| {
-            r.kind == Kind::Attempt
-                && ["prepared", "running", "review"].contains(&r.status.as_str())
-        })
-        .collect();
+    let active = active_attempts(records);
     if active.len() >= config.policy.max_parallel {
-        reasons.push("Project attempt capacity reached".into());
+        reasons.push(format!(
+            "Project attempt capacity reached ({} of {}: {})",
+            active.len(),
+            config.policy.max_parallel,
+            active
+                .iter()
+                .map(|a| a.id.as_str())
+                .collect::<Vec<_>>()
+                .join(", ")
+        ));
     }
     for attempt in active {
         if attempt.refs.contains(&story.id) {
@@ -782,6 +785,160 @@ pub fn readiness(story: &Record, records: &[Record], config: &Config) -> Readine
         ready: reasons.is_empty(),
         reasons,
     }
+}
+/// One referenced part of a roadmap record (or the layer itself) and the
+/// stories it reaches.
+#[derive(Debug, Serialize)]
+pub struct ProgressPart {
+    pub id: String,
+    pub kind: Option<Kind>,
+    /// Work records (story, layer, wave, release, change) can carry stories;
+    /// other references (decisions, lessons) are context.
+    pub work: bool,
+    pub stories: Vec<String>,
+}
+/// Progress derived at read time from linked stories. Nothing is stored, so a
+/// project reads the same in every release that shares its pin.
+#[derive(Debug, Serialize)]
+pub struct Progress {
+    pub subject: String,
+    /// `not_broken_into_work`, `not_started`, `in_progress` or `delivered`.
+    pub state: String,
+    pub total: usize,
+    pub integrated: usize,
+    /// Integrated or released, but the delivery tree was recorded as unverified.
+    pub unverified: usize,
+    pub in_progress: usize,
+    pub pending: usize,
+    pub cancelled: usize,
+    /// Imported, deferred or superseded stories.
+    pub other: usize,
+    pub parts: Vec<ProgressPart>,
+    /// Work parts that reach no story yet (an early direction is normal).
+    pub not_broken_into_work: Vec<String>,
+}
+fn delivered_story(r: &Record, ids: &BTreeMap<&str, &Record>) -> bool {
+    ["integrated", "released"].contains(&r.status.as_str())
+        && has_delivery(r, ids)
+        && r.text("delivery")
+            .and_then(|id| ids.get(id))
+            .is_some_and(|d| d.data.get("tree_verified") != Some(&Value::Bool(false)))
+}
+/// Derive the progress of a roadmap record or a layer/wave from its linked
+/// stories: a roadmap reaches stories through the layers, waves, releases,
+/// changes and stories in its `refs`; a container through its members.
+pub fn progress(subject: &Record, records: &[Record]) -> Progress {
+    let ids: BTreeMap<_, _> = records.iter().map(|r| (r.id.as_str(), r)).collect();
+    let mut parts = vec![];
+    match subject.kind {
+        Kind::Roadmap => {
+            for id in &subject.refs {
+                let kind = ids.get(id.as_str()).map(|r| r.kind);
+                let work = matches!(
+                    kind,
+                    Some(Kind::Story | Kind::Layer | Kind::Wave | Kind::Release | Kind::Change)
+                );
+                let stories = if work {
+                    scope_stories(std::slice::from_ref(id), records)
+                        .into_iter()
+                        .collect()
+                } else {
+                    vec![]
+                };
+                parts.push(ProgressPart {
+                    id: id.clone(),
+                    kind,
+                    work,
+                    stories,
+                });
+            }
+        }
+        _ => parts.push(ProgressPart {
+            id: subject.id.clone(),
+            kind: Some(subject.kind),
+            work: true,
+            stories: scope_stories(std::slice::from_ref(&subject.id), records)
+                .into_iter()
+                .collect(),
+        }),
+    }
+    let stories: BTreeSet<&str> = parts
+        .iter()
+        .flat_map(|p| p.stories.iter().map(String::as_str))
+        .collect();
+    let active = active_attempts(records);
+    let mut p = Progress {
+        subject: subject.id.clone(),
+        state: String::new(),
+        total: stories.len(),
+        integrated: 0,
+        unverified: 0,
+        in_progress: 0,
+        pending: 0,
+        cancelled: 0,
+        other: 0,
+        not_broken_into_work: parts
+            .iter()
+            .filter(|part| {
+                part.work
+                    && part
+                        .stories
+                        .iter()
+                        .all(|id| ids.get(id.as_str()).is_none_or(|r| r.status == "cancelled"))
+            })
+            .map(|part| part.id.clone())
+            .collect(),
+        parts: vec![],
+    };
+    for id in stories {
+        let Some(r) = ids.get(id) else { continue };
+        match r.status.as_str() {
+            "cancelled" => p.cancelled += 1,
+            "integrated" | "released" if delivered_story(r, &ids) => p.integrated += 1,
+            "integrated" | "released" => p.unverified += 1,
+            "imported" | "deferred" | "superseded" => p.other += 1,
+            "in_progress" => p.in_progress += 1,
+            _ if active.iter().any(|a| a.refs.first() == Some(&r.id)) => p.in_progress += 1,
+            _ => p.pending += 1,
+        }
+    }
+    let live = p.total - p.cancelled;
+    if subject.kind == Kind::Roadmap && !parts.iter().any(|part| part.work) {
+        p.not_broken_into_work.push(subject.id.clone());
+    }
+    p.state = if live == 0 {
+        "not_broken_into_work"
+    } else if p.integrated == live && p.not_broken_into_work.is_empty() {
+        "delivered"
+    } else if p.integrated + p.unverified + p.in_progress > 0 {
+        "in_progress"
+    } else {
+        "not_started"
+    }
+    .into();
+    p.parts = parts;
+    p
+}
+/// Story statuses that end its work: delivered, or withdrawn before delivery.
+pub const STORY_FINISHED: [&str; 3] = ["integrated", "released", "cancelled"];
+/// Attempts that hold a parallel slot: prepared, running or in review, for a
+/// story that is still open. An attempt left in review after its story was
+/// integrated (or cancelled) no longer holds a slot.
+pub fn active_attempts(records: &[Record]) -> Vec<&Record> {
+    records
+        .iter()
+        .filter(|r| {
+            r.kind == Kind::Attempt
+                && ["prepared", "running", "review"].contains(&r.status.as_str())
+                && !r.refs.first().is_some_and(|story| {
+                    records.iter().any(|s| {
+                        &s.id == story
+                            && s.kind == Kind::Story
+                            && STORY_FINISHED.contains(&s.status.as_str())
+                    })
+                })
+        })
+        .collect()
 }
 pub fn path_overlap(a: &str, b: &str) -> bool {
     let (Some(a), Some(b)) = (normalize_scope(a), normalize_scope(b)) else {
@@ -1067,6 +1224,38 @@ mod tests {
         failed.refs = vec!["S".into()];
         records.push(failed);
         assert!(!gate_current(&gate, &records, &config));
+    }
+    #[test]
+    fn progress_counts_only_verified_integration_as_delivered() {
+        let mut a = Record::new(Kind::Story, "A", "A");
+        a.status = "integrated".into();
+        a.layer = Some("L".into());
+        a.set("delivery", "D");
+        let mut delivery = Record::new(Kind::Delivery, "D", "Integration");
+        delivery.status = "integrated".into();
+        delivery.refs = vec!["A".into()];
+        delivery.set("head", "abc");
+        let mut dropped = Record::new(Kind::Story, "B", "B");
+        dropped.status = "cancelled".into();
+        dropped.layer = Some("L".into());
+        let layer = Record::new(Kind::Layer, "L", "Layer");
+        let mut roadmap = Record::new(Kind::Roadmap, "RM", "Direction");
+        roadmap.refs = vec!["L".into(), "X".into()];
+        let decision = Record::new(Kind::Decision, "X", "Context");
+        let mut records = vec![a, delivery, dropped, layer, roadmap.clone(), decision];
+        let p = progress(&roadmap, &records);
+        assert_eq!(
+            (p.state.as_str(), p.integrated, p.cancelled),
+            ("delivered", 1, 1)
+        );
+        assert!(!p.parts[1].work, "a decision is context, not work");
+        records[1].set("tree_verified", false);
+        let p = progress(&roadmap, &records);
+        assert_eq!((p.state.as_str(), p.unverified), ("in_progress", 1));
+        let empty = Record::new(Kind::Roadmap, "RM-0", "Early");
+        let p = progress(&empty, &records);
+        assert_eq!(p.state, "not_broken_into_work");
+        assert_eq!(p.not_broken_into_work, vec!["RM-0".to_string()]);
     }
     #[test]
     fn cycles_and_missing_links_are_errors() {

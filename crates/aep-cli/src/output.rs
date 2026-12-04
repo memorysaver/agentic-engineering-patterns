@@ -160,6 +160,60 @@ fn render_value(out: &mut String, key: &str, v: &Value, depth: usize) {
     }
 }
 
+/// One line of derived progress: state and story counts.
+pub fn progress_line(p: &Value) -> String {
+    let state = match p["state"].as_str().unwrap_or("") {
+        "not_broken_into_work" => "not broken into work yet",
+        "not_started" => "not started",
+        "in_progress" => "in progress",
+        "delivered" => "delivered",
+        other => other,
+    };
+    let live = p["total"].as_u64().unwrap_or(0) - p["cancelled"].as_u64().unwrap_or(0);
+    let mut line = if live == 0 {
+        state.to_string()
+    } else {
+        format!(
+            "{state} — {} of {live} stories integrated",
+            text(&p["integrated"])
+        )
+    };
+    for key in ["in_progress", "unverified", "cancelled", "other"] {
+        if p[key].as_u64().unwrap_or(0) > 0 {
+            let _ = write!(line, ", {} {}", text(&p[key]), key.replace('_', " "));
+        }
+    }
+    if let Some(parts) = p["not_broken_into_work"]
+        .as_array()
+        .filter(|v| !v.is_empty() && !(v.len() == 1 && v[0] == p["subject"]))
+    {
+        let parts: Vec<_> = parts.iter().map(text).collect();
+        let _ = write!(line, "; not broken into work yet: {}", parts.join(", "));
+    }
+    line
+}
+fn roadmap_section(out: &mut String, roadmap: &Value) {
+    if let Some(items) = roadmap.as_array().filter(|v| !v.is_empty()) {
+        out.push_str("\nRoadmap:\n");
+        for item in items.iter().take(12) {
+            let _ = writeln!(
+                out,
+                "  {}  [{}]  {}\n    {}",
+                text(&item["id"]),
+                text(&item["status"]),
+                item["title"].as_str().unwrap_or(""),
+                progress_line(&item["progress"])
+            );
+        }
+        if items.len() > 12 {
+            let _ = writeln!(
+                out,
+                "  … showing 12 of {}; aep status --json lists all.",
+                items.len()
+            );
+        }
+    }
+}
 pub fn render(operation: &str, result: &Outcome) -> String {
     let d = &result.data;
     let mut out = String::new();
@@ -186,6 +240,7 @@ pub fn render(operation: &str, result: &Outcome) -> String {
             for (status, count) in counts {
                 let _ = writeln!(out, "  {status:<14} {count}");
             }
+            roadmap_section(&mut out, &d["roadmap"]);
             let active: Vec<_> = stories
                 .iter()
                 .filter(|s| {
@@ -229,7 +284,57 @@ pub fn render(operation: &str, result: &Outcome) -> String {
             diagnostics(&mut out, &d["diagnostics"]);
             out.push_str("\nInspect: aep context STORY-ID\nBrowse:  aep query --kind story --status pending\nFull readiness details: aep status --json\n");
         }
-        "check" | "migrate.verify" | "spec.check" => {
+        "roadmap.check" if d.get("progress").is_some() => {
+            let p = &d["progress"];
+            let _ = writeln!(
+                out,
+                "roadmap check {} — {}\n\n  Status: {}\n  Progress: {}",
+                text(&d["roadmap"]),
+                if d["pass"] == true { "PASS" } else { "FAIL" },
+                text(&d["status"]),
+                progress_line(p)
+            );
+            if let Some(parts) = p["parts"].as_array().filter(|v| !v.is_empty()) {
+                out.push_str("\nLinked parts:\n");
+                for part in parts {
+                    let count = part["stories"].as_array().map_or(0, Vec::len);
+                    let unlinked = p["not_broken_into_work"]
+                        .as_array()
+                        .is_some_and(|v| v.contains(&part["id"]));
+                    let note = if part["work"] != true {
+                        "context, not work".to_string()
+                    } else if count == 0 {
+                        "no work linked yet".to_string()
+                    } else if unlinked {
+                        "only cancelled stories".to_string()
+                    } else if count == 1 {
+                        "1 story".to_string()
+                    } else {
+                        format!("{count} stories")
+                    };
+                    let _ = writeln!(
+                        out,
+                        "  {}  ({})  {note}",
+                        text(&part["id"]),
+                        text(&part["kind"])
+                    );
+                }
+            }
+            if let Some(stories) = d["stories"].as_array().filter(|v| !v.is_empty()) {
+                out.push_str("\nStories:\n");
+                for s in stories {
+                    let _ = writeln!(
+                        out,
+                        "  {}  [{}]  {}",
+                        text(&s["id"]),
+                        text(&s["status"]),
+                        s["title"].as_str().unwrap_or("")
+                    );
+                }
+            }
+            out.push_str("\nThe project-wide aep check does not fail on parts without work; an early direction is normal.\n");
+        }
+        "check" | "migrate.verify" | "spec.check" | "roadmap.check" => {
             let pass = result.exit_code == 0 && d["pass"] != false;
             let _ = writeln!(
                 out,
@@ -294,6 +399,9 @@ pub fn render(operation: &str, result: &Outcome) -> String {
             out.push('\n');
             if let Some(subject) = values.iter().find(|v| record(v)["id"] == d["subject"]) {
                 record_detail(&mut out, subject);
+            }
+            if !d["progress"].is_null() {
+                let _ = writeln!(out, "\nProgress: {}", progress_line(&d["progress"]));
             }
             let linked: Vec<_> = values
                 .iter()
