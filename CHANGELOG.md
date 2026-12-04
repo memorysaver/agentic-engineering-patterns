@@ -16,6 +16,23 @@ product work, integration evidence, and release history.
 
 ## [Unreleased]
 
+## [5.0.3] — Unreleased
+
+5.0.3 lets you finish what you started: progress on roadmap records, cancelling planned work that will not be built, and help that fits each record kind. Nothing new is stored: a 5.0.2 CLI still reads every project 5.0.3 writes.
+
+- **Roadmap progress, derived when read.** A roadmap record states direction; its work is the stories reached through its `refs` (layers, waves, releases, changes or stories). `aep status` gains a Roadmap section, and `aep context <roadmap-or-layer>` gains a progress summary. Each record reads as `not broken into work yet`, `not started`, `in progress` or `delivered`. Delivered means every linked story that is not cancelled is integrated with a verified tree, and every referenced part has work. The roadmap record keeps its own status, and an early direction with no stories passes `aep check`. (#51)
+- **`aep roadmap check <ID>`** lists the record's linked parts and stories and exits 1 while a part has no work linked yet. Without an ID it is still the project check.
+- **Cancel planned work:** `aep story|change|layer cancel <ID> --by <who> [--replaced-by <id>]`, with `--note` for the reason. It sets the existing `cancelled` status and keeps the record and its history. (#44)
+  - It refuses while an attempt is active, or while live work depends on the record (directly or through its layer, wave or release), and names that work.
+  - Cancel stories first, then their change and layer.
+  - A cancelled change is no longer checked against published specifications, so a replaced contract stops failing `aep check`.
+  - `spec publish`, `change close`, `release promote` and `gate evaluate` skip cancelled stories, but still need at least one integrated story.
+  - `aep story reopen` undoes a story cancellation and clears its cancellation fields. A cancelled change or layer is final.
+- **Attempts:** ending an attempt (`attempt recover --cancel`, `attempt record --status cancelled|failed`) returns its story to pending only when the story is in progress; an integrated story is no longer reopened. An attempt whose story is integrated, released or cancelled no longer holds a `max_parallel` slot, and the capacity reason names the attempts holding the slots. (#45)
+- **Help per record kind:** each kind's `--help` lists only the operations it supports, with descriptions for that kind, and `--by` is described on accept and supersede. Calling an unsupported operation names the ones the kind supports. `aep --help` lists `runbook`. (#52, #64, #94)
+- **Clearer kind errors:** `RM-1 is a roadmap, not a story`. Passing a roadmap record where a story is expected also points to `aep roadmap check`. (#89)
+- **Guidance:** the roadmap skill, records reference and entry skill cover roadmap-versus-story, progress, cancellation, and documentation-only work that needs no story. (#88, #97)
+
 ## [5.0.2] — 2026-12-04
 
 5.0.2 changes how AEP is installed and lets a patch release open projects pinned to another patch of the same minor release. Commands and records are unchanged.

@@ -175,7 +175,7 @@ pub fn run(args: &Cli) -> Result<Outcome> {
             }
         },
         Command::Status => Ok(Outcome::ok(
-            json!({"revision":snap.revision,"records":snap.records.len(),"stories":snap.records.iter().filter(|r|r.kind==Kind::Story).map(|r|json!({"id":r.id,"status":r.status,"readiness":aep_core::readiness(r,&snap.records,&s.config)})).collect::<Vec<_>>(),"diagnostics":validate(&snap.records,&s.config)}),
+            json!({"revision":snap.revision,"records":snap.records.len(),"roadmap":roadmap_progress(&snap),"stories":snap.records.iter().filter(|r|r.kind==Kind::Story).map(|r|json!({"id":r.id,"status":r.status,"readiness":aep_core::readiness(r,&snap.records,&s.config)})).collect::<Vec<_>>(),"diagnostics":validate(&snap.records,&s.config)}),
         )),
         Command::Query { kind, status } => {
             let kind = kind.as_deref().map(Kind::parse).transpose()?;
@@ -537,6 +537,8 @@ fn context(s: &Store, snap: &Snapshot, id: &str, sources: &[String]) -> Result<O
         match snap.get(&id) {
             Ok(r) => {
                 pending.extend(r.links().iter().map(|s| s.to_string()));
+                // A cancelled record names its replacement in data, not refs.
+                pending.extend(r.text("replaced_by").map(str::to_string));
                 pending.extend(workflow::referring_decisions(snap, &r.id));
                 // Incoming edges are followed for the subject only; reached
                 // records expand through their own links, so a container's
@@ -561,7 +563,7 @@ fn context(s: &Store, snap: &Snapshot, id: &str, sources: &[String]) -> Result<O
         files.push(json!({"path":source,"digest":digest(&text),"content":text}));
     }
     Ok(Outcome::ok(
-        json!({"repository":s.root,"head":git(&s.root,&["rev-parse","HEAD"]).ok(),"revision":snap.revision,"subject":id,"records":records,"sources":files,"missing_references":unknowns,"scope":"Explicit record links, container members, lessons and releases that refer here, incoming accepted decisions, and requested files; agent reconciles intent and selects additional context"}),
+        json!({"repository":s.root,"head":git(&s.root,&["rev-parse","HEAD"]).ok(),"revision":snap.revision,"subject":id,"progress":snap.get(id).ok().filter(|r| matches!(r.kind, Kind::Roadmap | Kind::Layer | Kind::Wave)).map(|r| aep_core::progress(r, &snap.records)),"records":records,"sources":files,"missing_references":unknowns,"scope":"Explicit record links, container members, lessons and releases that refer here, incoming accepted decisions, and requested files; agent reconciles intent and selects additional context"}),
     ))
 }
 fn records(
@@ -582,11 +584,7 @@ fn records(
             )));
         }
         RecordAction::Show { id } => {
-            let r = snap.get(id)?;
-            if r.kind != kind {
-                return Err(Error::input("Record kind mismatch"));
-            }
-            return Ok(Outcome::ok(record_json(r)));
+            return Ok(Outcome::ok(record_json(&subject(snap, id, kind)?)));
         }
         RecordAction::Find { query } => {
             let needle = query.to_lowercase();
@@ -620,7 +618,16 @@ fn records(
             }
             return Ok(Outcome::ok(json!(matches)));
         }
-        RecordAction::Check => return check(s, snap),
+        RecordAction::Check { id: None } => return check(s, snap),
+        RecordAction::Check { id: Some(id) } if kind == Kind::Roadmap => {
+            return roadmap_check(snap, &subject(snap, id, kind)?);
+        }
+        RecordAction::Check { id: Some(_) } => {
+            return Err(Error::input(format!(
+                "aep {} check takes no ID; only aep roadmap check <ID> reports a record's linked work",
+                kind.name()
+            )));
+        }
         RecordAction::Promote {
             id,
             environment,
@@ -643,6 +650,17 @@ fn records(
                 return Err(Error::blocked(
                     "Reopen requires a completed, imported, or cancelled story",
                 ));
+            }
+            if r.status == "cancelled" {
+                for container in [&r.layer, &r.wave].into_iter().flatten() {
+                    if snap.get(container).is_ok_and(|c| c.status == "cancelled") {
+                        return Err(Error::blocked(format!(
+                            "{id} belongs to cancelled {container}; point it at a current container with update first"
+                        )));
+                    }
+                }
+                r.data.remove("cancelled_by");
+                r.data.remove("replaced_by");
             }
             if let Some(Value::String(delivery)) = r.data.remove("delivery") {
                 r.refs.push(delivery);
@@ -727,12 +745,20 @@ fn records(
             r.set("superseded_by", by.clone());
             r
         }
+        RecordAction::Cancel {
+            id,
+            by,
+            replaced_by,
+        } if [Kind::Story, Kind::Change, Kind::Layer].contains(&kind) => {
+            cancel(snap, kind, id, by, replaced_by.as_deref())?
+        }
         RecordAction::Close { id } if kind == Kind::Change => {
             let mut r = subject(snap, id, kind)?;
+            // Cancelled stories never ship; the rest must all be integrated.
             let stories: Vec<_> = snap
                 .records
                 .iter()
-                .filter(|x| x.change_ids().contains(&id.as_str()))
+                .filter(|x| x.change_ids().contains(&id.as_str()) && x.status != "cancelled")
                 .collect();
             if stories.is_empty()
                 || stories
@@ -817,8 +843,14 @@ fn records(
         }
         _ => {
             return Err(Error::input(format!(
-                "Operation is not supported for {}",
-                kind.name()
+                "aep {kind} does not support {op}; it supports: {list}",
+                kind = kind.name(),
+                op = action_name(action),
+                list = crate::cli::kind_operations(kind.name())
+                    .iter()
+                    .map(|(name, _)| *name)
+                    .collect::<Vec<_>>()
+                    .join(", ")
             )));
         }
     };
@@ -827,7 +859,195 @@ fn records(
 pub fn subject(snap: &Snapshot, id: &str, kind: Kind) -> Result<Record> {
     let r = snap.get(id)?;
     if r.kind != kind {
-        return Err(Error::input(format!("{id} is not {}", kind.name())));
+        let mut message = format!("{id} is a {}, not a {}", r.kind.name(), kind.name());
+        if r.kind == Kind::Roadmap && kind == Kind::Story {
+            message.push_str(&format!(
+                "; a roadmap record describes direction, and dispatch, verify and deliver work on the stories linked to it (aep roadmap check {id})"
+            ));
+        }
+        return Err(Error::input(message));
     }
     Ok(r.clone())
+}
+fn action_name(action: &RecordAction) -> &'static str {
+    match action {
+        RecordAction::Reconcile { .. } => "reconcile",
+        RecordAction::Reopen { .. } => "reopen",
+        RecordAction::New(_) => "new",
+        RecordAction::Record(_) => "record",
+        RecordAction::Update { .. } => "update",
+        RecordAction::Show { .. } => "show",
+        RecordAction::List => "list",
+        RecordAction::Accept { .. } => "accept",
+        RecordAction::Supersede { .. } => "supersede",
+        RecordAction::Close { .. } => "close",
+        RecordAction::Cancel { .. } => "cancel",
+        RecordAction::Promote { .. } => "promote",
+        RecordAction::Adopt { .. } => "adopt",
+        RecordAction::Retire { .. } => "retire",
+        RecordAction::Evaluate { .. } => "evaluate",
+        RecordAction::Find { .. } => "find",
+        RecordAction::Check { .. } => "check",
+    }
+}
+/// Cancel a story, change or layer that never delivered anything. Cancelled is
+/// a status every 5.0 release already reads; who and why go in `data` and the
+/// event note. Refused while live work still depends on the record, because
+/// readiness counts a dependency complete only once it is integrated.
+fn cancel(
+    snap: &Snapshot,
+    kind: Kind,
+    id: &str,
+    by: &str,
+    replaced_by: Option<&str>,
+) -> Result<Record> {
+    let mut r = subject(snap, id, kind)?;
+    if by.trim().is_empty() {
+        return Err(Error::input("Cancel needs --by naming who decided"));
+    }
+    if kind == Kind::Story
+        && let Some(a) = aep_core::active_attempts(&snap.records)
+            .into_iter()
+            .find(|a| a.refs.first().map(String::as_str) == Some(id))
+    {
+        return Err(Error::blocked(format!(
+            "{id} has an active attempt {}; end it first (aep attempt recover {} --cancel), then cancel the story",
+            a.id, a.id
+        )));
+    }
+    let allowed: &[&str] = match kind {
+        Kind::Story => &["draft", "pending", "ready", "blocked"],
+        Kind::Change => &["draft", "pending", "accepted"],
+        _ => &["draft", "pending"],
+    };
+    if !allowed.contains(&r.status.as_str()) {
+        return Err(Error::blocked(format!(
+            "{id} is {}; only a {} {} can be cancelled",
+            r.status,
+            allowed.join(", "),
+            kind.name()
+        )));
+    }
+    let live = |x: &&Record| {
+        !["cancelled", "integrated", "released", "superseded"].contains(&x.status.as_str())
+    };
+    match kind {
+        Kind::Story => {}
+        Kind::Change => {
+            let open: Vec<_> = snap
+                .records
+                .iter()
+                .filter(|x| {
+                    x.kind == Kind::Story
+                        && x.status != "cancelled"
+                        && (x.change_ids().contains(&id) || x.refs.iter().any(|r| r == id))
+                })
+                .map(|x| x.id.as_str())
+                .collect();
+            if !open.is_empty() {
+                return Err(Error::blocked(format!(
+                    "Cancel or relink the stories of {id} first: {}",
+                    open.join(", ")
+                )));
+            }
+        }
+        _ => {
+            let open: Vec<_> = aep_core::container_members(&r, &snap.records)
+                .into_iter()
+                .filter(|x| x.kind == Kind::Story && x.status != "cancelled")
+                .map(|x| x.id.as_str())
+                .collect();
+            if !open.is_empty() {
+                return Err(Error::blocked(format!(
+                    "Cancel or move the member stories of {id} first: {}",
+                    open.join(", ")
+                )));
+            }
+        }
+    }
+    // The record and the containers it belongs to: live work depending on any
+    // of them would never become ready once this is cancelled.
+    let mut targets: BTreeSet<&str> = BTreeSet::from([id]);
+    for c in snap.records.iter().filter(|c| {
+        matches!(c.kind, Kind::Layer | Kind::Wave | Kind::Release)
+            && (aep_core::container_members(c, &snap.records)
+                .iter()
+                .any(|m| m.id == id)
+                || [&r.layer, &r.wave, &r.release]
+                    .into_iter()
+                    .flatten()
+                    .any(|x| x == &c.id))
+    }) {
+        targets.insert(&c.id);
+    }
+    let dependents: Vec<_> = snap
+        .records
+        .iter()
+        .filter(live)
+        .filter(|x| x.id != id && x.depends_on.iter().any(|d| targets.contains(d.as_str())))
+        .map(|x| x.id.as_str())
+        .collect();
+    if !dependents.is_empty() {
+        targets.remove(id);
+        let via = if targets.is_empty() {
+            String::new()
+        } else {
+            format!(
+                " (directly or through {})",
+                targets.into_iter().collect::<Vec<_>>().join(", ")
+            )
+        };
+        return Err(Error::blocked(format!(
+            "{} depend on {id}{via} and would never become ready once it is cancelled; update their depends_on first",
+            dependents.join(", ")
+        )));
+    }
+    if let Some(next) = replaced_by {
+        if next == id {
+            return Err(Error::input("A record cannot replace itself"));
+        }
+        snap.get(next)?;
+        r.set("replaced_by", next);
+    }
+    r.status = "cancelled".into();
+    r.set("cancelled_by", by);
+    Ok(r)
+}
+/// Report a roadmap record's linked work. Fails (exit 1) when a part, or the
+/// record as a whole, has no work linked yet; the project-wide check does not.
+fn roadmap_check(snap: &Snapshot, roadmap: &Record) -> Result<Outcome> {
+    let progress = aep_core::progress(roadmap, &snap.records);
+    let stories: Vec<Value> = progress
+        .parts
+        .iter()
+        .flat_map(|p| p.stories.iter())
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .filter_map(|id| snap.get(id).ok())
+        .map(|r| json!({"id":r.id,"title":r.title,"status":r.status,"layer":r.layer}))
+        .collect();
+    let mut out = Outcome::ok(json!({
+        "roadmap": roadmap.id,
+        "status": roadmap.status,
+        "progress": progress,
+        "stories": stories,
+        "pass": progress.not_broken_into_work.is_empty(),
+    }));
+    if !progress.not_broken_into_work.is_empty() {
+        out.exit_code = 1;
+        out.diagnostics = progress
+            .not_broken_into_work
+            .iter()
+            .map(|part| json!({"code":"no_work_linked","severity":"error","record":part,"message":format!("{part} has no stories linked yet; add stories (directly, or through a layer or change) before calling this direction delivered")}))
+            .collect();
+    }
+    Ok(out)
+}
+/// Derived progress of every roadmap record that is still current.
+pub fn roadmap_progress(snap: &Snapshot) -> Vec<Value> {
+    snap.records
+        .iter()
+        .filter(|r| r.kind == Kind::Roadmap && !["superseded", "cancelled"].contains(&r.status.as_str()))
+        .map(|r| json!({"id":r.id,"title":r.title,"status":r.status,"progress":aep_core::progress(r, &snap.records)}))
+        .collect()
 }

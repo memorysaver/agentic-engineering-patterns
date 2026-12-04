@@ -829,6 +829,22 @@ pub fn worktree(s: &Store, snap: &Snapshot, command: &cli::Worktree) -> Result<O
         json!({"attempt":r,"worktree":path,"head":git(&path,&["rev-parse","HEAD"])?,"changes":git(&path,&["status","--porcelain"])?}),
     ))
 }
+/// The story change that follows a failed or cancelled attempt: a story still
+/// in progress returns to pending. Any other status (integrated, released,
+/// cancelled, imported, ...) is kept, so ending a stale attempt never reopens
+/// or overwrites finished work.
+fn story_after_ended_attempt(snap: &Snapshot, attempt: &Record) -> Result<Vec<Record>> {
+    let story_id = attempt
+        .refs
+        .first()
+        .ok_or_else(|| Error::input("Attempt names no story"))?;
+    let mut story = subject(snap, story_id, Kind::Story)?;
+    if story.status != "in_progress" {
+        return Ok(vec![]);
+    }
+    story.status = "pending".into();
+    Ok(vec![story])
+}
 pub fn attempt(args: &Cli, s: &Store, snap: &Snapshot, command: &cli::Attempt) -> Result<Outcome> {
     let id = match command {
         cli::Attempt::Status { id }
@@ -855,9 +871,7 @@ pub fn attempt(args: &Cli, s: &Store, snap: &Snapshot, command: &cli::Attempt) -
                 status,
                 cli::AttemptStatus::Failed | cli::AttemptStatus::Cancelled
             ) {
-                let mut story = subject(snap, &r.refs[0], Kind::Story)?;
-                story.status = "pending".into();
-                updates.push(story);
+                updates.extend(story_after_ended_attempt(snap, &r)?);
             }
             save(s, snap, updates, BTreeMap::new(), args.dry_run)
         }
@@ -867,9 +881,9 @@ pub fn attempt(args: &Cli, s: &Store, snap: &Snapshot, command: &cli::Attempt) -
                     return Err(Error::blocked("Only an active attempt can be cancelled"));
                 }
                 r.status = "cancelled".into();
-                let mut story = subject(snap, &r.refs[0], Kind::Story)?;
-                story.status = "pending".into();
-                save(s, snap, vec![r, story], BTreeMap::new(), args.dry_run)
+                let mut updates = story_after_ended_attempt(snap, &r)?;
+                updates.insert(0, r);
+                save(s, snap, updates, BTreeMap::new(), args.dry_run)
             } else {
                 let path = attempt_path(s, &r)?;
                 Ok(Outcome::ok(
@@ -1171,7 +1185,12 @@ pub fn evaluate_gate(args: &Cli, s: &Store, snap: &Snapshot, id: &str) -> Result
     let mut gate = subject(snap, id, Kind::Gate)?;
     let mut missing = vec![];
     let mut evidence = vec![];
-    let stories = aep_core::scope_stories(&gate.refs, &snap.records);
+    // Cancelled stories stay in the gate's scope digest (so every release
+    // computes the same scope) but need no evidence of their own.
+    let stories: Vec<String> = aep_core::scope_stories(&gate.refs, &snap.records)
+        .into_iter()
+        .filter(|id| snap.get(id).is_ok_and(|r| r.status != "cancelled"))
+        .collect();
     if stories.is_empty() {
         missing.push("Gate has no explicit story/container scope".into());
     }
@@ -1689,6 +1708,9 @@ pub fn promote_release(
     let mut members = vec![];
     for id in scope {
         let mut story = subject(snap, &id, Kind::Story)?;
+        if story.status == "cancelled" {
+            continue;
+        }
         if !["integrated", "released"].contains(&story.status.as_str()) {
             return Err(Error::blocked("Release contains an unintegrated story"));
         }
@@ -1702,6 +1724,9 @@ pub fn promote_release(
         story.status = "released".into();
         story.set("release_record", release.id.clone());
         stories.push(story);
+    }
+    if members.is_empty() {
+        return Err(Error::blocked("Release has no story to promote"));
     }
     release.status = "released".into();
     release.set("environment", environment.to_string());

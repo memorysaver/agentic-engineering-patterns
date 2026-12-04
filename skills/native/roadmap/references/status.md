@@ -4,7 +4,7 @@ Use `aep status`, `aep query`, `aep context <id>`, and `aep timeline` to find th
 
 A useful update states the current outcome, what changed, supporting evidence, remaining work, and decisions that really require the reader. Distinguish accepted intent, candidate implementation, verified behavior, integration, and deployment. A recorded “done” label alone is weaker than the associated integration/check evidence.
 
-When stories belong to a layer, summarize by that container: its outcome, member states, current gates and remaining members, then the next ready story.
+`aep status` lists each current roadmap record with its derived progress; a direction "not broken into work yet" has no linked stories, which is normal early on. When stories belong to a layer, summarize by that container: its outcome, member states, current gates and remaining members, then the next ready story.
 
 For blockers, name the unresolved dependency, finding, access gap or decision and its owner when known. Report “waiting since” only with a source for that time. Event recording timestamps cannot reconstruct unknown historical merge dates.
 
