@@ -16,7 +16,7 @@ product work, integration evidence, and release history.
 
 ## [Unreleased]
 
-## [5.0.3] — Unreleased
+## [5.0.3] — 2026-12-04
 
 5.0.3 lets you finish what you started: progress on roadmap records, cancelling planned work that will not be built, and help that fits each record kind. Nothing new is stored: a 5.0.2 CLI still reads every project 5.0.3 writes.
 
