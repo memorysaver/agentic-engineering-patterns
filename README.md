@@ -21,7 +21,7 @@ npm i -g github:memorysaver/agentic-engineering-patterns#v5.0.2
 aep --version
 ```
 
-To try it without installing: `npx github:memorysaver/agentic-engineering-patterns#v5.0.2 --help`.
+To try it without installing: `npx github:memorysaver/agentic-engineering-patterns#v5.0.2 --help` (needs npm 11 or newer, bundled with Node.js 24; with npm 10 use `npm i -g`).
 
 The npm package is a small launcher with no dependencies and no install scripts. On its first run it downloads the release archive for its own version and your platform from the GitHub release, checks the published SHA-256, caches the binary under `~/.cache/aep/npm` (or `$XDG_CACHE_HOME/aep/npm`) and runs it; later runs use the cache. The first run needs network access and `tar`; `aep` itself needs `git`.
 

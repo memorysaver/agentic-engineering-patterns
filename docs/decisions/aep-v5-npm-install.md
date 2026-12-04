@@ -4,7 +4,7 @@ Status: accepted for 5.0.2 (2026-12-04). AEP stays a single Rust binary; 5.0.2 c
 
 ## Decision
 
-`npm i -g github:memorysaver/agentic-engineering-patterns#v5.0.2` (or `npx github:...#v5.0.2`) puts `aep` on `PATH`. No npm registry is involved: npm clones the tag and packs the repository's root `package.json`.
+`npm i -g github:memorysaver/agentic-engineering-patterns#v5.0.2` (or `npx github:...#v5.0.2`) puts `aep` on `PATH`. No npm registry is involved: npm clones the tag and packs the repository's root `package.json`. `npm i -g` works with npm 10 and newer; `npx` with a Git spec needs npm 11 or newer, because npm 10 stops with "GitFetcher requires an Arborist constructor".
 
 That package is a launcher, `bin/aep.mjs`: plain Node.js (20 or newer), no dependencies, no install scripts. On first run it:
 
