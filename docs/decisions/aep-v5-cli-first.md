@@ -27,6 +27,8 @@ finishing the CLI.
 
 - The installed `aep` executable serves embedded guidance outside this checkout
   without a JavaScript runtime or web files.
+  (Since 5.0.2 npm can also install it, through a launcher that downloads the
+  same binary; see [aep-v5-npm-install.md](aep-v5-npm-install.md).)
 - With only Git on PATH, it can initialize a project, create a story, and inspect
   its native records/readiness through ordinary CLI commands without mutating
   those records during reads.

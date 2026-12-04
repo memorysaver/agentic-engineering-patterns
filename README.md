@@ -14,15 +14,26 @@ Current release: **5.0.1**. [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
 ## Install
 
-**Linux (x86_64) and macOS (Apple Silicon):**
+**Linux (x86_64) and macOS (Apple Silicon), with npm** (Node.js 20 or newer; no npm registry involved, npm installs straight from the GitHub tag):
+
+```bash
+npm i -g github:memorysaver/agentic-engineering-patterns#v5.0.2
+aep --version
+```
+
+To try it without installing: `npx github:memorysaver/agentic-engineering-patterns#v5.0.2 --help` (needs npm 11 or newer, bundled with Node.js 24; with npm 10 use `npm i -g`).
+
+The npm package is a small launcher with no dependencies and no install scripts. On its first run it downloads the release archive for its own version and your platform from the GitHub release, checks the published SHA-256, caches the binary under `~/.cache/aep/npm` (or `$XDG_CACHE_HOME/aep/npm`) and runs it; later runs use the cache. The first run needs network access and `tar`; `aep` itself needs `git`.
+
+**Alternative, without Node.js:** the install script does the same download and SHA-256 check, and links `aep` into `~/.local/bin` (add that folder to your `PATH` if it is not there).
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/memorysaver/agentic-engineering-patterns/main/scripts/install.sh | bash
 ```
 
-The script downloads the newest v5 release for your platform, checks its SHA-256 and links `aep` into `~/.local/bin` (add that folder to your `PATH` if it is not there). The only runtime requirement is `git`. To pin a version, set `AEP_VERSION=v5.0.1`; `AEP_HOME` and `AEP_BIN_DIR` change where it installs.
+It installs the newest v5 release. To pin a version, set `AEP_VERSION=v5.0.2`; `AEP_HOME` and `AEP_BIN_DIR` change where it installs.
 
-On Windows, use WSL and the Linux command above (not yet tested there).
+On Windows, use WSL and the Linux commands above (not yet tested there).
 
 **Other platforms, such as macOS on Intel or Linux on ARM:** build from source. Install [rustup](https://rustup.rs); it picks up the Rust version this repository pins.
 
@@ -32,7 +43,9 @@ cd agentic-engineering-patterns
 cargo install --locked --path crates/aep-cli
 ```
 
-`cargo install` puts `aep` in `~/.cargo/bin`. Check the install with `aep --version`.
+`cargo install` puts `aep` in `~/.cargo/bin`.
+
+**Upgrade** by installing again with a newer tag (`npm i -g github:memorysaver/agentic-engineering-patterns#<tag>`, `AEP_VERSION=<tag>` with the script, or `git pull` before `cargo install`), then check with `aep --version`. A project records the CLI version it uses as `cli_version` in `.aep/config.toml`. Any release with the same major and minor version opens it (a 5.0.2 CLI works in a project pinned to 5.0.1); after a minor or major upgrade, set `cli_version` to the new version and run `aep doctor`.
 
 ## Quick start
 

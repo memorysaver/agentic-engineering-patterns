@@ -22,13 +22,13 @@ Run `aep init` in an existing Git repository. It creates `.aep/config.toml`, a r
 
 ## Configuration
 
-`aep config show --json` returns configuration and its revision. Submit reviewed configuration with `aep config update --file settings.toml --expect <revision>`. YAML/JSON input also works. Moving stores containing records, rules, procedures, or specification prose requires an explicit migration.
+`aep config show --json` returns configuration and its revision. Submit reviewed configuration with `aep config update --file settings.toml --expect <revision>`. YAML/JSON input also works. `cli_version` pins the release line: any CLI with the same major and minor version accepts it (a 5.0.2 CLI opens a project pinned to 5.0.1), while another minor or major version, or a prerelease, must match exactly. Moving stores containing records, rules, procedures, or specification prose requires an explicit migration.
 
 This complete example defines a project check. Replace its argv with the project's actual check; no shell is inserted automatically.
 
 ```toml
 schema_version = 1
-cli_version = "5.0.1"
+cli_version = "5.0.2"
 skill_paths = []
 
 [stores]

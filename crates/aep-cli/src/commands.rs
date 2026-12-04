@@ -134,7 +134,7 @@ pub fn run(args: &Cli) -> Result<Outcome> {
                         input(file)?
                     };
                 let proposed = Store::with_config(s.root.clone(), config)?;
-                if proposed.config.cli_version != aep_core::VERSION
+                if !aep_core::cli_version_compatible(&proposed.config.cli_version)
                     || proposed.config.schema_version != aep_core::SCHEMA
                 {
                     return Err(Error::unsupported(
@@ -247,7 +247,7 @@ pub fn save(
         let config: aep_core::Config =
             toml::from_str(config).map_err(|e| Error::input(e.to_string()))?;
         let proposed = Store::with_config(s.root.clone(), config)?;
-        if proposed.config.cli_version != aep_core::VERSION
+        if !aep_core::cli_version_compatible(&proposed.config.cli_version)
             || proposed.config.schema_version != aep_core::SCHEMA
         {
             return Err(Error::unsupported(

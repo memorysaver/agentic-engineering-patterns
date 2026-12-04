@@ -15,6 +15,7 @@
 - [Publication after integration context changes](decisions/aep-v5-publication-reverification.md)
 - [Preview adoption and v4/v5 coexistence](decisions/aep-v5-preview-adoption.md)
 - [Migration cleanliness and projects new to AEP](decisions/aep-v5-migration-cleanliness.md)
+- [Install with npm from a GitHub tag (5.0.2)](decisions/aep-v5-npm-install.md)
 - [Downstream pilots and live migrations](audits/2026-09-10-aep-v5-downstream-pilots.md), [lessons](lessons/)
 - [Changelog](../CHANGELOG.md)
 

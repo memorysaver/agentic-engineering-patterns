@@ -57,9 +57,51 @@ jobs:
           path: |
             aep-${{ matrix.target }}.tar.gz
             aep-${{ matrix.target }}.tar.gz.sha256
+  version:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cargo.toml, package.json and CHANGELOG.md agree on the version
+        run: python3 scripts/check-version.py
+  npm-launcher:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.runner }}
+    env:
+      # The tree's own release assets exist only after its tag is published, so the
+      # launcher is proven against the newest published release. The SHA-256 check
+      # still applies to the downloaded archive. Move it to the newest release after each release.
+      AEP_LAUNCHER_VERSION: v5.0.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pack, install and run the launcher; refuse a corrupted archive
+        run: bash scripts/test-npm-launcher.sh
+      - name: Install this commit with npm from GitHub and run it
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        shell: bash
+        env:
+          SPEC: github:${{ github.repository }}#${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          prefix="$RUNNER_TEMP/npm-github"
+          npm install --global --prefix "$prefix" --no-audit --no-fund "$SPEC"
+          export AEP_LAUNCHER_CACHE="$RUNNER_TEMP/aep-cache"
+          "$prefix/bin/aep" --version | tee version.txt
+          test "$(cat version.txt)" = "aep ${AEP_LAUNCHER_VERSION#v}"
+          cd "$(mktemp -d)"
+          "$prefix/bin/aep" --json --skill > catalog.json
+          python3 -c 'import json; assert json.load(open("catalog.json"))["ok"]'
+          # npx with a git spec needs npm 11 or newer; npm 10 (bundled with Node 22) stops with
+          # "GitFetcher requires an Arborist constructor", while `npm install -g` above works on npm 10.
+          npx --yes npm@11 exec --yes "$SPEC" -- --help > help.txt
+          grep -q 'Usage' help.txt
   release:
     if: startsWith(github.ref, 'refs/tags/v5.')
-    needs: [native]
+    needs: [native, version]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -68,7 +110,7 @@ jobs:
       - name: Check the release version
         env:
           RELEASE_TAG: ${{ github.ref_name }}
-        run: python3 -c 'import os,tomllib; assert os.environ["RELEASE_TAG"] == "v" + tomllib.load(open("Cargo.toml","rb"))["workspace"]["package"]["version"]'
+        run: python3 scripts/check-version.py --tag "$RELEASE_TAG"
       - uses: actions/download-artifact@v4
         with:
           pattern: aep-*
