@@ -11,7 +11,8 @@ pub const SCHEMA: u32 = 1;
 /// may be used by the running CLI. Releases with the same major and minor
 /// version are interchangeable: a project pinned to 5.0.1 opens with 5.0.2 and
 /// the reverse. A different minor or major version, a prerelease on either
-/// side, or a version that is not `MAJOR.MINOR.PATCH` must match exactly.
+/// side, or a version that is not plain `MAJOR.MINOR.PATCH` (no leading
+/// zeros) must match exactly.
 pub fn cli_version_compatible(pinned: &str) -> bool {
     versions_compatible(pinned, VERSION)
 }
@@ -23,7 +24,11 @@ pub fn versions_compatible(pinned: &str, running: &str) -> bool {
         let major = parts.next()?;
         let minor = parts.next()?;
         let patch = parts.next()?;
-        let numeric = |p: &str| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit());
+        let numeric = |p: &str| {
+            !p.is_empty()
+                && p.bytes().all(|b| b.is_ascii_digit())
+                && (p == "0" || !p.starts_with('0'))
+        };
         if parts.next().is_some() || ![major, minor, patch].into_iter().all(numeric) {
             return None;
         }
@@ -982,6 +987,7 @@ mod tests {
         assert!(!versions_compatible("5.0", "5.0.2"));
         assert!(!versions_compatible("future", "5.0.2"));
         assert!(!versions_compatible("5.0.+1", "5.0.2"));
+        assert!(!versions_compatible("5.0.01", "5.0.2"));
         assert!(cli_version_compatible(VERSION));
     }
     #[test]

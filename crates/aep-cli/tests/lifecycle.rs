@@ -238,6 +238,9 @@ fn project_pinned_to_another_patch_of_the_same_minor_release_still_works() {
     pin(&older_patch);
     assert_eq!(call(root, &["doctor"], 0)["project"]["compatible"], true);
     call(root, &["check"], 0);
+    pin(&format!("{}.{}.{}", v[0], v[1], v[2] + 1));
+    assert_eq!(call(root, &["doctor"], 0)["project"]["compatible"], true);
+    call(root, &["check"], 0);
     pin(&format!("{}.{}.0", v[0], v[1] + 1));
     assert_eq!(call(root, &["doctor"], 0)["project"]["compatible"], false);
     pin(&format!("{}.{}.{}", v[0] + 1, v[1], v[2]));
