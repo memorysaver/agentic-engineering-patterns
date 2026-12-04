@@ -10,7 +10,7 @@
 
 AEP is a command-line tool, `aep`, for people who build software with coding agents. It keeps a project's plans, work and verification results in the repository, next to the code, so any agent can pick up the work, see what is ready, and prove what it delivered. The agent decides what to do; `aep` serves the procedures, keeps the records, gives each piece of work its own Git worktree, runs your project's checks and records what actually happened.
 
-Current release: **5.0.1**. [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
+Current release: **5.0.2**. [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
 ## Install
 

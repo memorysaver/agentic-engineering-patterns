@@ -61,7 +61,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Cargo.toml, package.json and CHANGELOG.md agree on the version
+      - name: Cargo.toml, package.json, README.md and CHANGELOG.md agree on the version
         run: python3 scripts/check-version.py
   npm-launcher:
     strategy:
