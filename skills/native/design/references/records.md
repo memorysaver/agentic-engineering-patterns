@@ -4,6 +4,8 @@ Native records use `schema_version`, `kind`, `id`, `title`, `status`, `descripti
 
 For an update, start from the returned `data.record` rather than the response envelope or a partial patch. Preserve its ID, kind, status, creation time and unrelated fields, edit the intended content, and pass `data.revision` to `--expect`. Lifecycle status changes use their dedicated commands.
 
+Several records can be created together: put `---`-separated YAML documents (or a JSON array) in one file. The whole batch is validated as one set, so records may refer to each other, and it is written in one transaction or not at all; `--dry-run` previews it the same way. `aep <kind> new` accepts records of that kind; `aep new --file` accepts any mix, each document naming its `kind`. When `id` is omitted, AEP allocates the next free number for the kind's prefix and prints it; give an explicit `id` to records that others in the same batch refer to.
+
 Create the change before its story so the story can reference an existing ID. A minimal change input is:
 
 ```yaml

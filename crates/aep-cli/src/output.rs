@@ -284,6 +284,111 @@ pub fn render(operation: &str, result: &Outcome) -> String {
             diagnostics(&mut out, &d["diagnostics"]);
             out.push_str("\nInspect: aep context STORY-ID\nBrowse:  aep query --kind story --status pending\nFull readiness details: aep status --json\n");
         }
+        "brief" => {
+            let w = &d["where"];
+            out.push_str("Project brief\n\nWhere it stands:\n");
+            let _ = writeln!(
+                out,
+                "  Branch {} at {}; {} uncommitted file(s)",
+                text(&w["branch"]),
+                text(&w["head"]),
+                text(&w["uncommitted_files"])
+            );
+            if let Some(stories) = w["stories"].as_object().filter(|m| !m.is_empty()) {
+                let counts: Vec<_> = stories
+                    .iter()
+                    .map(|(k, v)| format!("{} {k}", text(v)))
+                    .collect();
+                let _ = writeln!(out, "  Stories: {}", counts.join(", "));
+            } else {
+                out.push_str("  Stories: none yet\n");
+            }
+            let _ = writeln!(
+                out,
+                "  aep check: {}",
+                if w["check"]["pass"] == true {
+                    "pass".to_string()
+                } else {
+                    format!("{} error(s); run aep check", text(&w["check"]["errors"]))
+                }
+            );
+            if w["interrupted_transaction"] == true {
+                out.push_str("  An interrupted transaction needs attention: aep recover\n");
+            }
+            if let Some(items) = w["roadmap"].as_array().filter(|v| !v.is_empty()) {
+                out.push_str("  Roadmap:\n");
+                for item in items.iter().take(8) {
+                    let _ = writeln!(
+                        out,
+                        "    {}  {} — {}",
+                        text(&item["id"]),
+                        item["title"].as_str().unwrap_or(""),
+                        progress_line(&item["progress"])
+                    );
+                }
+                if items.len() > 8 {
+                    let _ = writeln!(out, "    … {} more in aep status", items.len() - 8);
+                }
+            }
+            out.push_str("\nAwaiting acceptance:\n");
+            match d["awaiting_acceptance"]
+                .as_array()
+                .filter(|v| !v.is_empty())
+            {
+                Some(items) => {
+                    for item in items.iter().take(10) {
+                        let _ = writeln!(
+                            out,
+                            "  {}  [{} {}]  {}",
+                            text(&item["id"]),
+                            text(&item["kind"]),
+                            text(&item["status"]),
+                            item["title"].as_str().unwrap_or("")
+                        );
+                    }
+                    if items.len() > 10 {
+                        let _ = writeln!(
+                            out,
+                            "  … {} more; aep brief --json lists all",
+                            items.len() - 10
+                        );
+                    }
+                }
+                None => out.push_str("  Nothing\n"),
+            }
+            let next = &d["next"];
+            let _ = writeln!(
+                out,
+                "\nNext step:\n  {}\n  {}",
+                text(&next["detail"]),
+                text(&next["command"])
+            );
+            if let Some(blocked) = next["blocked"].as_array() {
+                for b in blocked {
+                    let reason = b["reasons"].get(0).map(text).unwrap_or_default();
+                    let _ = writeln!(out, "    {}: {reason}", text(&b["story"]));
+                }
+            }
+            out.push_str("\nRecent decisions:\n");
+            match d["recent_decisions"].as_array().filter(|v| !v.is_empty()) {
+                Some(items) => {
+                    for item in items {
+                        let _ = writeln!(
+                            out,
+                            "  {}  [{}]  {}",
+                            text(&item["id"]),
+                            text(&item["status"]),
+                            item["title"].as_str().unwrap_or("")
+                        );
+                        if let Some(note) = item["note"].as_str() {
+                            let _ = writeln!(out, "      {note}");
+                        }
+                    }
+                }
+                None => out.push_str("  None recorded\n"),
+            }
+            out.push_str("\nRead-only. Details: aep status, aep context <id>, aep timeline.\n");
+        }
         "roadmap.check" if d.get("progress").is_some() => {
             let p = &d["progress"];
             let _ = writeln!(

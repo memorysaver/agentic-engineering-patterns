@@ -96,6 +96,10 @@ pub enum Command {
     },
     /// Validate project records, links, and specifications.
     Check,
+    /// Create records of any kind from one file: one record, a multi-document YAML file, or a JSON array.
+    New(Input),
+    /// Re-orient on the project: where it stands, what awaits acceptance, the next step, recent decisions.
+    Brief,
     /// Plan or run the project checks for a story.
     Verify {
         #[command(subcommand)]
@@ -283,7 +287,7 @@ pub enum RecordAction {
 }
 #[derive(Debug, Args)]
 pub struct Input {
-    /// YAML/JSON file; use - for stdin.
+    /// YAML/JSON file, - for stdin. Several records: `---`-separated YAML documents or a JSON array, written together or not at all. An omitted id is allocated.
     #[arg(long)]
     pub file: PathBuf,
 }
@@ -625,12 +629,13 @@ pub fn command() -> clap::Command {
     let groups: &[(&str, &[&str])] = &[
         (
             "Start here",
-            &["init", "doctor", "status", "context", "check"],
+            &["init", "doctor", "brief", "status", "context", "check"],
         ),
         (
             "Browse and plan",
             &[
-                "query", "timeline", "story", "roadmap", "change", "decision", "layer", "wave",
+                "query", "timeline", "new", "story", "roadmap", "change", "decision", "layer",
+                "wave",
             ],
         ),
         (

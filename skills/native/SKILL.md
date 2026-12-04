@@ -12,10 +12,13 @@ AEP keeps project context, work records and verification evidence in the reposit
 Read `AGENTS.md`, the project README and the indexed project rules. Honor the selected workflow and the user's scope. `.aep/config.toml` identifies the native stores, executable checks and review policy. Use `aep doctor` to inspect setup and `aep --help` for commands; use `<command> --help` for exact arguments.
 
 ```bash
+aep brief
 aep status
 aep context STORY-ID
 aep --skill project
 ```
+
+`aep brief` is the read-only starting point when returning to a project: where it stands, what awaits acceptance, the next step and recent decisions with their notes.
 
 Build enough context to identify intent, current behavior, applicable constraints, prior evidence and observable success. Carry the requested delivery endpoint and existing authorization through implementation, verification and handoffs. For end-to-end work, continue through `aep --skill deliver` and its closure guidance once validation is ready; explicit analysis, review or candidate-only requests keep their stated scope. `aep context` follows explicit links and accepted decisions referring back to that context; inspect relevant code and runtime behavior as the task requires. Use `--json` for complete structured records when a human summary omits details needed for a decision.
 

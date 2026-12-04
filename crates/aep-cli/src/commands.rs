@@ -199,6 +199,8 @@ pub fn run(args: &Cli) -> Result<Outcome> {
         }
         Command::Runbook { command } => crate::runbook::run(args, &s, &snap, command),
         Command::Check => check(&s, &snap),
+        Command::New(i) => create(args, &s, &snap, None, &i.file),
+        Command::Brief => crate::brief::run(&s, &snap),
         Command::Story(a) => records(args, &s, &snap, Kind::Story, &a.action),
         Command::Layer(a) => records(args, &s, &snap, Kind::Layer, &a.action),
         Command::Wave(a) => records(args, &s, &snap, Kind::Wave, &a.action),
@@ -679,21 +681,7 @@ fn records(
         }
 
         RecordAction::New(i) | RecordAction::Record(i) => {
-            let mut r: Record = input(&i.file)?;
-            if r.kind != kind || kind.protected() {
-                return Err(Error::input("Record kind mismatch or protected record"));
-            }
-            if snap.records.iter().any(|old| old.id == r.id) {
-                return Err(Error::conflict("Record already exists"));
-            }
-            if !["pending", "draft"].contains(&r.status.as_str()) {
-                return Err(Error::blocked(
-                    "Create a pending/draft record; use an explicit operation to accept or complete it",
-                ));
-            }
-            r.created_at = Some(now());
-            r.updated_at = r.created_at.clone();
-            r
+            return create(args, s, snap, Some(kind), &i.file);
         }
         RecordAction::Update { id, file, expect } => {
             let old = snap.get(id)?;
@@ -1057,4 +1045,30 @@ pub fn roadmap_progress(snap: &Snapshot) -> Vec<Value> {
         .filter(|r| r.kind == Kind::Roadmap && !["superseded", "cancelled"].contains(&r.status.as_str()))
         .map(|r| json!({"id":r.id,"title":r.title,"status":r.status,"progress":aep_core::progress(r, &snap.records)}))
         .collect()
+}
+/// Create the records in an input file (one, or a batch) in one transaction,
+/// reporting any IDs that were allocated.
+fn create(
+    args: &Cli,
+    s: &Store,
+    snap: &Snapshot,
+    kind: Option<Kind>,
+    file: &Path,
+) -> Result<Outcome> {
+    let inputs = crate::create::read_inputs(file)?;
+    let explicit: BTreeSet<String> = inputs
+        .iter()
+        .filter_map(|v| v.get("id").and_then(Value::as_str).map(str::to_string))
+        .collect();
+    let records = crate::create::new_records(snap, kind, inputs)?;
+    let allocated: Vec<String> = records
+        .iter()
+        .filter(|r| !explicit.contains(&r.id))
+        .map(|r| r.id.clone())
+        .collect();
+    let mut out = save(s, snap, records, BTreeMap::new(), args.dry_run)?;
+    if !allocated.is_empty() {
+        out.data["allocated"] = json!(allocated);
+    }
+    Ok(out)
 }
