@@ -3,7 +3,7 @@
 #   1. `npm pack` ships only the launcher, the manifest, README and LICENSE;
 #   2. `npm install -g <tarball>` puts `aep` on PATH without fetching any dependency;
 #   3. the installed `aep` downloads, verifies and runs a published release
-#      (AEP_LAUNCHER_VERSION, default v5.0.1: move it to the newest release after each release)
+#      (AEP_LAUNCHER_VERSION, default v5.0.2: move it to the newest release after each release)
 #      and keeps stdout clean and passes exit codes through;
 #   4. a corrupted archive is refused (non-zero exit, nothing cached, nothing run).
 #
@@ -11,7 +11,7 @@
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
-export AEP_LAUNCHER_VERSION="${AEP_LAUNCHER_VERSION:-v5.0.1}"
+export AEP_LAUNCHER_VERSION="${AEP_LAUNCHER_VERSION:-v5.0.2}"
 work="$(mktemp -d)"
 server_pid=""
 cleanup() {
