@@ -5,8 +5,8 @@ node_modules/
 dist/
 /build/
 /target/
-apps/*/build/
-packages/*/build/
+dashboard/apps/*/build/
+dashboard/packages/*/build/
 *.tsbuildinfo
 
 # Environment variables
