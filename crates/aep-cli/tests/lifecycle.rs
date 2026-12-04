@@ -220,6 +220,30 @@ fn standalone_binary_reads_native_state_with_only_git_on_path() {
 }
 
 #[test]
+fn project_pinned_to_another_patch_of_the_same_minor_release_still_works() {
+    let d = setup();
+    let root = d.path();
+    let config_path = root.join(".aep/config.toml");
+    let pin = |version: &str| {
+        let mut config: aep_core::Config =
+            toml::from_str(&fs::read_to_string(&config_path).unwrap()).unwrap();
+        config.cli_version = version.into();
+        fs::write(&config_path, toml::to_string_pretty(&config).unwrap()).unwrap();
+    };
+    let v: Vec<u64> = aep_core::VERSION
+        .split('.')
+        .map(|p| p.parse().unwrap())
+        .collect();
+    let older_patch = format!("{}.{}.{}", v[0], v[1], v[2].saturating_sub(1));
+    pin(&older_patch);
+    assert_eq!(call(root, &["doctor"], 0)["project"]["compatible"], true);
+    call(root, &["check"], 0);
+    pin(&format!("{}.{}.0", v[0], v[1] + 1));
+    assert_eq!(call(root, &["doctor"], 0)["project"]["compatible"], false);
+    pin(&format!("{}.{}.{}", v[0] + 1, v[1], v[2]));
+    assert_eq!(call(root, &["doctor"], 0)["project"]["compatible"], false);
+}
+#[test]
 fn offline_guidance_and_idempotent_setup() {
     let d = tempfile::tempdir().unwrap();
     let offline = Command::new(env!("CARGO_BIN_EXE_aep"))

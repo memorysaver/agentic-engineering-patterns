@@ -45,7 +45,7 @@ cargo install --locked --path crates/aep-cli
 
 `cargo install` puts `aep` in `~/.cargo/bin`.
 
-**Upgrade** by installing again with a newer tag (`npm i -g github:memorysaver/agentic-engineering-patterns#<tag>`, `AEP_VERSION=<tag>` with the script, or `git pull` before `cargo install`), then check with `aep --version`. A project records the CLI version it uses as `cli_version` in `.aep/config.toml`; after upgrading, set it to the new version and run `aep doctor`.
+**Upgrade** by installing again with a newer tag (`npm i -g github:memorysaver/agentic-engineering-patterns#<tag>`, `AEP_VERSION=<tag>` with the script, or `git pull` before `cargo install`), then check with `aep --version`. A project records the CLI version it uses as `cli_version` in `.aep/config.toml`. Any release with the same major and minor version opens it (a 5.0.2 CLI works in a project pinned to 5.0.1); after a minor or major upgrade, set `cli_version` to the new version and run `aep doctor`.
 
 ## Quick start
 

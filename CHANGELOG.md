@@ -18,13 +18,13 @@ product work, integration evidence, and release history.
 
 ## [5.0.2] — Unreleased
 
-5.0.2 changes how AEP is installed. Commands and records are unchanged.
+5.0.2 changes how AEP is installed and lets a patch release open projects pinned to another patch of the same minor release. Commands and records are unchanged.
 
 - Install with npm straight from a GitHub tag, no npm registry: `npm i -g github:memorysaver/agentic-engineering-patterns#v5.0.2`, or run once with `npx github:memorysaver/agentic-engineering-patterns#v5.0.2 --help`. The package is a dependency-free Node.js launcher (`bin/aep.mjs`); on first run it downloads the release archive for its own version and platform, checks the published SHA-256, caches the binary and runs it. Prebuilt binaries remain Linux x86_64 and macOS Apple Silicon; other platforms get a message pointing to the source build.
 - `scripts/install.sh` (curl) and `cargo install` from source keep working as alternatives.
 - The deferred dashboard Bun workspace moves from the repository root into `dashboard/`, so the root `package.json` can be the npm package.
 - CI checks that the Cargo workspace version, `package.json` and this changelog agree, and installs the launcher with npm on Linux and macOS.
-- Upgrading: projects pin the CLI version in `.aep/config.toml`. After installing 5.0.2, change `cli_version` to `"5.0.2"` there, then run `aep doctor` and `aep check`.
+- A project's `cli_version` pin in `.aep/config.toml` now accepts any CLI with the same major and minor version: a 5.0.2 CLI opens a project pinned to 5.0.1, and the reverse, with no config edit. A different minor or major version, or a prerelease pin, still has to match exactly, as before. `aep doctor` reports `compatible` accordingly.
 
 ## [5.0.1] — 2026-11-02
 

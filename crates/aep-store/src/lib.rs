@@ -211,7 +211,7 @@ impl Store {
         if self.config.schema_version != aep_core::SCHEMA {
             return Err(Error::unsupported("Unsupported project schema"));
         }
-        if self.config.cli_version != aep_core::VERSION {
+        if !aep_core::cli_version_compatible(&self.config.cli_version) {
             return Err(Error::unsupported(format!(
                 "Project pins CLI {}; running {}",
                 self.config.cli_version,
@@ -718,6 +718,44 @@ mod tests {
         let mut config = Config::default();
         config.stores.ledger = "./.git".into();
         assert!(Store::with_config(s.root.clone(), config).is_err());
+    }
+    #[test]
+    fn project_pins_open_with_any_patch_of_the_same_minor_release() {
+        let pin_opens = |pin: &str| {
+            let (_d, s) = setup();
+            fs::create_dir_all(s.root.join(".aep")).unwrap();
+            let config = Config {
+                cli_version: pin.into(),
+                ..Config::default()
+            };
+            fs::write(
+                s.root.join(".aep/config.toml"),
+                toml::to_string(&config).unwrap(),
+            )
+            .unwrap();
+            Store::open(&s.root).unwrap().check_version().is_ok()
+        };
+        let v: Vec<u64> = aep_core::VERSION
+            .split('.')
+            .map(|p| p.parse().unwrap())
+            .collect();
+        let (major, minor, patch) = (v[0], v[1], v[2]);
+        // Same major.minor, other patch: accepted in both directions
+        // (for 5.0.2: a project pinned to 5.0.1, and one pinned to 5.0.3).
+        if patch > 0 {
+            assert!(pin_opens(&format!("{major}.{minor}.{}", patch - 1)));
+        }
+        assert!(pin_opens(&format!("{major}.{minor}.{}", patch + 1)));
+        assert!(pin_opens(aep_core::VERSION));
+        // Other minor or major: refused as before.
+        assert!(!pin_opens(&format!("{major}.{}.0", minor + 1)));
+        assert!(!pin_opens(&format!("{}.{minor}.{patch}", major + 1)));
+        if minor > 0 {
+            assert!(!pin_opens(&format!("{major}.{}.{patch}", minor - 1)));
+        }
+        if major > 0 {
+            assert!(!pin_opens(&format!("{}.{minor}.{patch}", major - 1)));
+        }
     }
     #[test]
     fn instructions_and_config_drift_cannot_be_adopted_by_a_stale_reader() {

@@ -6,6 +6,34 @@ use std::collections::{BTreeMap, BTreeSet};
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const SCHEMA: u32 = 1;
+
+/// Whether a project pinned to `pinned` (`cli_version` in `.aep/config.toml`)
+/// may be used by the running CLI. Releases with the same major and minor
+/// version are interchangeable: a project pinned to 5.0.1 opens with 5.0.2 and
+/// the reverse. A different minor or major version, a prerelease on either
+/// side, or a version that is not `MAJOR.MINOR.PATCH` must match exactly.
+pub fn cli_version_compatible(pinned: &str) -> bool {
+    versions_compatible(pinned, VERSION)
+}
+
+/// [`cli_version_compatible`] for an explicit running version.
+pub fn versions_compatible(pinned: &str, running: &str) -> bool {
+    fn release(version: &str) -> Option<(u64, u64)> {
+        let mut parts = version.split('.');
+        let major = parts.next()?;
+        let minor = parts.next()?;
+        let patch = parts.next()?;
+        let numeric = |p: &str| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit());
+        if parts.next().is_some() || ![major, minor, patch].into_iter().all(numeric) {
+            return None;
+        }
+        Some((major.parse().ok()?, minor.parse().ok()?))
+    }
+    match (release(pinned), release(running)) {
+        (Some(pinned), Some(running)) => pinned == running,
+        _ => pinned == running,
+    }
+}
 pub type Result<T> = std::result::Result<T, Error>;
 
 #[derive(Debug, Clone, Serialize)]
@@ -939,6 +967,23 @@ pub fn gate_current(gate: &Record, records: &[Record], config: &Config) -> bool 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn cli_pins_accept_any_patch_of_the_same_minor_release() {
+        assert!(versions_compatible("5.0.1", "5.0.2"));
+        assert!(versions_compatible("5.0.2", "5.0.1"));
+        assert!(versions_compatible("5.0.2", "5.0.2"));
+        assert!(versions_compatible("5.0.0", "5.0.10"));
+        assert!(!versions_compatible("5.1.0", "5.0.2"));
+        assert!(!versions_compatible("5.0.2", "5.1.0"));
+        assert!(!versions_compatible("4.0.2", "5.0.2"));
+        assert!(!versions_compatible("6.0.2", "5.0.2"));
+        assert!(!versions_compatible("5.0.0-preview.1", "5.0.2"));
+        assert!(versions_compatible("5.0.0-preview.1", "5.0.0-preview.1"));
+        assert!(!versions_compatible("5.0", "5.0.2"));
+        assert!(!versions_compatible("future", "5.0.2"));
+        assert!(!versions_compatible("5.0.+1", "5.0.2"));
+        assert!(cli_version_compatible(VERSION));
+    }
     #[test]
     fn review_policy_defaults_to_self_verification_and_preserves_explicit_requirements() {
         assert!(!Policy::default().independent_review);
