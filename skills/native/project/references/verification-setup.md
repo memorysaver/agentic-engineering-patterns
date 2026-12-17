@@ -19,3 +19,23 @@ Configure repeatable scripted probes in `.aep/config.toml` using the current `ae
 Execute at least one representative path from the written procedure. Verify the expected effect, capture the commands/results, then exercise cleanup and confirm retained evidence remains readable. If access or a driver is unavailable, name the missing capability and untested path. A generated procedure is a draft until a real run supports it.
 
 After changed behavior, rerun affected map entries. Correct stale navigation/tool instructions; a regression against acceptance is a defect to repair, not a reason to rewrite expected results.
+
+## Evidence from CI or another external system
+
+A check's `environment` is a label, not proof. `aep verify run` copies it from the check's configuration onto the evidence, and a gate that requires `environment = "ci"` accepts any passing check labelled `ci`, including one that ran on a developer machine. Treat the label as a statement about which configured check produced the evidence, and make the check itself establish where the result came from.
+
+To bring a CI result into AEP, configure a check whose command asks the provider about the exact candidate and passes only when that candidate's CI job succeeded. AEP gives every check command the candidate identity in its environment:
+
+- `AEP_STORY`: the story being verified.
+- `AEP_ATTEMPT`: the attempt that owns the candidate.
+- `AEP_HEAD`: the full commit ID being verified.
+- `AEP_FINGERPRINT`: the verification fingerprint the evidence will carry.
+- `AEP_CHECK`: the configured check ID.
+
+A verifier script along these lines works with any provider that can be queried by commit:
+
+1. Read `AEP_HEAD` and query the provider for the required workflow or job at that commit (for GitHub, the check runs or workflow runs for that SHA).
+2. Exit 0 only when that job finished successfully for exactly that commit; exit non-zero when it is missing, pending, failed or attached to another commit.
+3. Print one structured line, for example `ci=github workflow=test run=<id> head=<sha> conclusion=success`, so the retained evidence names the run it relied on.
+
+Keep the verifier and its configuration outside the story's paths, for example under a protected path such as `.aep/` or `project-rules/`, so a candidate cannot change the script that judges it. Give the check `environment = "ci"` when the gate expects that label. The evidence then records a local observation of the provider's answer, bound to the candidate's head and fingerprint; AEP does not yet verify the provider's signature or run identity itself. Native CI provenance is planned for a later minor release.

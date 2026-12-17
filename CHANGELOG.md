@@ -14,6 +14,15 @@ See [project release rules](project-rules/release.md).
 This file records AEP releases. A downstream project's ledger records its own
 product work, integration evidence, and release history.
 
+## [Unreleased]
+
+5.0.5 unblocks work that landed in a different order or outside AEP. Nothing new is stored outside existing records' data, so a 5.0.4 CLI still reads every project 5.0.5 writes.
+
+- **`aep attempt refresh-base`:** after rebasing an attempt onto the integration branch's new tip, record that tip as the attempt's base so verification compares the candidate with it. It checks the attempt's head and revision, that the target is the integration branch (or a remote-tracking branch such as `origin/main` for a PR) at exactly that commit, that every changed path is inside the story, and that the accepted contract is unchanged; otherwise it writes nothing. Old checks and reviews stop counting. `aep deliver plan` reports whether a local merge would fast-forward, and the stale-base refusals of `deliver merge` (local and PR) and of `verify plan` name the command. (#112)
+- **`aep story reconcile --outside-aep`:** record a native pending or ready story that was built outside AEP, for example by a hand-made commit on the integration branch, after inspecting the code. The commit must be in the integration history and change the story's paths, and the story must have no active attempt. `aep changelog` notes it as integrated outside AEP. (#110)
+- **Check commands see the candidate:** `aep verify run` passes `AEP_STORY`, `AEP_ATTEMPT`, `AEP_HEAD`, `AEP_FINGERPRINT` and `AEP_CHECK` to every check. The verification-setup reference explains that a check's `environment` is a label, not proof, and how to make a check confirm a CI run for exactly that commit. (#111)
+- **Guidance:** the deliver skill and Git reference cover rebasing and refreshing an attempt; the migrate skill and records reference cover `--outside-aep`.
+
 ## [5.0.4] — 2026-12-04
 
 - **`aep changelog`:** drafts release notes from integrated stories, grouped by change in Git history order, as Markdown to paste under a release heading (`--json` for the structured form). By default it covers the work since the latest `v*` tag reachable from `HEAD`; `--since`, `--release`, `--change` and `--match` narrow it. Unverified or imported integrations carry a note, and stories on another branch, with a commit missing locally, or reopened after integration are listed as left out instead of vanishing. It reads records and local Git only; `CHANGELOG.md` stays the project's own file.

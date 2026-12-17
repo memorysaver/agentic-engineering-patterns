@@ -159,7 +159,9 @@ pub fn run(s: &Store, snap: &Snapshot, o: &Options) -> Result<Outcome> {
             Some(false) => notes.push("integrated tree not verified"),
             None => notes.push("tree unknown"),
         }
-        if d.text("evidence_class") == Some("attributed_git_inspection") {
+        if d.text("claim_origin") == Some("outside_aep") {
+            notes.push("integrated outside AEP");
+        } else if d.text("evidence_class") == Some("attributed_git_inspection") {
             notes.push("imported integration");
         }
         let also: Vec<&str> = story
