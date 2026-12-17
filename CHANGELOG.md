@@ -14,7 +14,7 @@ See [project release rules](project-rules/release.md).
 This file records AEP releases. A downstream project's ledger records its own
 product work, integration evidence, and release history.
 
-## [Unreleased]
+## [5.0.5] — 2026-12-17
 
 5.0.5 unblocks work that landed in a different order or outside AEP. Nothing new is stored outside existing records' data, so a 5.0.4 CLI still reads every project 5.0.5 writes.
 
