@@ -652,8 +652,13 @@ fn records(
         } if kind == Kind::Release => {
             return workflow::promote_release(args, s, snap, id, environment, by);
         }
-        RecordAction::Reconcile { id, commit, by } if kind == Kind::Story => {
-            return workflow::reconcile_import(args, s, snap, id, commit, by);
+        RecordAction::Reconcile {
+            id,
+            commit,
+            by,
+            outside_aep,
+        } if kind == Kind::Story => {
+            return workflow::reconcile_import(args, s, snap, id, commit, by, *outside_aep);
         }
         RecordAction::Evaluate { id } if kind == Kind::Gate => {
             return workflow::evaluate_gate(args, s, snap, id);

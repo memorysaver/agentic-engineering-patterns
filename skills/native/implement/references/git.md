@@ -2,7 +2,7 @@
 
 Resolve the integration target from the request and project policy, then inspect the actual ref and commit. Use an explicit reproducible base containing the accepted contract and completed dependencies. Branch names alone establish neither freshness nor authority.
 
-Before changing history, inspect `git status`, the diff and recent commits in the correct worktree. Keep scope and resource ownership clear. Resolve conflicts against accepted intent, then rerun affected verification at the resulting head. Rebase/cherry-pick creates a new candidate whose old evidence may be stale.
+Before changing history, inspect `git status`, the diff and recent commits in the correct worktree. Keep scope and resource ownership clear. Resolve conflicts against accepted intent, then rerun affected verification at the resulting head. Rebase/cherry-pick creates a new candidate whose old evidence may be stale. After rebasing an attempt onto a newer integration tip, record the new base with `aep attempt refresh-base` (see `aep --skill deliver`), so the scope check compares the candidate against that tip instead of the original dispatch base.
 
 Use `aep worktree inspect --attempt <id>` and Git's worktree inventory to reconcile paths and branch ownership. Reflog and retained commits can recover lost local work; inspect recovery candidates before replacing current files. Provider integration evidence is checked through delivery commands.
 

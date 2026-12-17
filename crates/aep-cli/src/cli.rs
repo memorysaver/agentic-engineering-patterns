@@ -221,13 +221,17 @@ pub struct Records {
 }
 #[derive(Debug, Subcommand)]
 pub enum RecordAction {
-    /// Resolve an imported completion claim against an inspected Git commit.
+    /// Resolve an imported completion claim, or a native story integrated outside AEP
+    /// (--outside-aep), against an inspected Git commit.
     Reconcile {
         id: String,
         #[arg(long)]
         commit: String,
         #[arg(long)]
         by: String,
+        /// Record a native pending story that was integrated outside AEP (for example by an ordinary PR merge).
+        #[arg(long = "outside-aep")]
+        outside_aep: bool,
     },
     /// Return a completed or cancelled story to pending work.
     Reopen { id: String },
@@ -368,6 +372,24 @@ pub enum Attempt {
         id: String,
         #[arg(long)]
         cancel: bool,
+    },
+    /// After rebasing the attempt's branch onto an updated integration head,
+    /// record that head as the attempt's base. Changes AEP records only.
+    RefreshBase {
+        id: String,
+        /// Integration branch the candidate will be delivered to: the branch checked out in this
+        /// integration checkout, or a remote-tracking branch such as origin/main for a PR.
+        #[arg(long)]
+        target: String,
+        /// Full commit ID of the integration head the branch was rebased onto; it must be the target's tip.
+        #[arg(long)]
+        onto: String,
+        /// Full commit ID of the attempt's current head.
+        #[arg(long = "expect-head")]
+        expect_head: String,
+        /// The attempt's current record revision (aep attempt status <id> --json).
+        #[arg(long)]
+        expect: String,
     },
 }
 #[derive(Debug, Clone, Copy, ValueEnum)]
@@ -510,7 +532,7 @@ pub fn kind_operations(kind: &str) -> &'static [(&'static str, &'static str)] {
             ),
             (
                 "reconcile",
-                "Resolve an imported completion claim against an inspected Git commit"
+                "Resolve an imported completion claim, or a native story integrated outside AEP (--outside-aep), against an inspected Git commit"
             ),
             (
                 "cancel",

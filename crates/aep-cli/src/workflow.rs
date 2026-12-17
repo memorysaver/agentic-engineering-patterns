@@ -52,10 +52,19 @@ fn terminate_group(child: &mut std::process::Child) {
     let _ = child.kill();
 }
 pub fn execute(argv: &[String], cwd: &Path, seconds: u64) -> Result<ProcessResult> {
+    execute_with(argv, cwd, seconds, &[])
+}
+pub fn execute_with(
+    argv: &[String],
+    cwd: &Path,
+    seconds: u64,
+    env: &[(&str, &str)],
+) -> Result<ProcessResult> {
     if argv.is_empty() || seconds == 0 {
         return Err(Error::input("Command and positive timeout are required"));
     }
     let mut cmd = Command::new(&argv[0]);
+    cmd.envs(env.iter().copied());
     cmd.args(&argv[1..])
         .current_dir(cwd)
         .stdin(Stdio::null())
@@ -145,6 +154,53 @@ fn verification_attempt(snap: &Snapshot, story: &Record) -> Result<Record> {
         active_attempt(snap, &story.id)
     }
 }
+/// A native story may be recorded as integrated outside AEP only while it is
+/// planned work with an accepted contract and no AEP attempt or delivery.
+fn native_outside_claim(snap: &Snapshot, story: &Record) -> Result<()> {
+    if !["pending", "ready"].contains(&story.status.as_str()) {
+        return Err(Error::blocked(format!(
+            "--outside-aep records a pending story; {} is {}{}",
+            story.id,
+            story.status,
+            if story.status == "imported" {
+                " (reconcile an imported claim without --outside-aep)"
+            } else {
+                ""
+            }
+        )));
+    }
+    if story.text("delivery").is_some() {
+        return Err(Error::blocked(format!(
+            "{} already has a delivery",
+            story.id
+        )));
+    }
+    if let Some(a) = snap.records.iter().find(|r| {
+        r.kind == Kind::Attempt
+            && r.refs.first() == Some(&story.id)
+            && ["prepared", "running", "review"].contains(&r.status.as_str())
+    }) {
+        return Err(Error::blocked(format!(
+            "{} has an active attempt {}; deliver it or end it with aep attempt recover --cancel",
+            story.id, a.id
+        )));
+    }
+    if story.change_ids().is_empty() {
+        return Err(Error::blocked("An accepted change contract is required"));
+    }
+    for id in story.change_ids() {
+        let change = snap.get(id)?;
+        if !["accepted", "published", "closed"].contains(&change.status.as_str()) {
+            return Err(Error::blocked(format!("Change {id} is not accepted")));
+        }
+    }
+    if story.paths.is_empty() {
+        return Err(Error::blocked(
+            "The story needs explicit paths so the commit can be checked against them",
+        ));
+    }
+    Ok(())
+}
 pub fn reconcile_import(
     args: &Cli,
     s: &Store,
@@ -152,23 +208,49 @@ pub fn reconcile_import(
     id: &str,
     commit: &str,
     by: &str,
+    outside_aep: bool,
 ) -> Result<Outcome> {
     let mut story = subject(snap, id, Kind::Story)?;
-    if story.status != "imported"
-        || ![Some("completed"), Some("done")].contains(&story.text("legacy_status"))
-        || by.trim().is_empty()
-    {
+    let prior_status = story.status.clone();
+    if by.trim().is_empty() {
         return Err(Error::blocked(
-            "Reconciliation requires an imported completion claim and attribution after inspecting the code",
+            "Reconciliation needs --by naming the person who inspected the code",
         ));
+    }
+    if outside_aep {
+        native_outside_claim(snap, &story)?;
+    } else if story.status != "imported"
+        || ![Some("completed"), Some("done")].contains(&story.text("legacy_status"))
+    {
+        let hint = if ["pending", "ready"].contains(&story.status.as_str()) {
+            "; for a native story that was integrated outside AEP, inspect the code and pass --outside-aep"
+        } else {
+            ""
+        };
+        return Err(Error::blocked(format!(
+            "Reconciliation requires an imported completion claim and attribution after inspecting the code{hint}"
+        )));
     }
     let head = git(
         &s.root,
         &["rev-parse", "--verify", &format!("{commit}^{{commit}}")],
     )?;
     git(&s.root, &["merge-base", "--is-ancestor", &head, "HEAD"]).map_err(|_| {
-        Error::blocked("Imported integration must be present in the current Git history")
+        Error::blocked(if outside_aep {
+            "The integration commit must be present in the current Git history"
+        } else {
+            "Imported integration must be present in the current Git history"
+        })
     })?;
+    if outside_aep {
+        let mut log = vec!["log", "-1", "--format=%H", head.as_str(), "--"];
+        log.extend(story.paths.iter().map(String::as_str));
+        if git(&s.root, &log)?.is_empty() {
+            return Err(Error::blocked(format!(
+                "No commit up to {head} changes the story's paths; check the story ID and commit"
+            )));
+        }
+    }
     let mut attempt = Record::new(
         Kind::Attempt,
         &unique_id("import-attempt"),
@@ -194,6 +276,12 @@ pub fn reconcile_import(
     receipt.set("integration_head", head.clone());
     receipt.set("evidence_class", "attributed_git_inspection");
     receipt.set("inspected_by", by.to_string());
+    if outside_aep {
+        receipt.set("claim_origin", "outside_aep");
+        receipt.set("prior_status", prior_status);
+        attempt.title = "Integration outside AEP inspection".into();
+        receipt.title = "Inspected integration outside AEP".into();
+    }
     story.status = "integrated".into();
     story.set("delivery", receipt.id.clone());
     if args.dry_run {
@@ -427,8 +515,23 @@ pub fn verification_plan(s: &Store, snap: &Snapshot, story: &Record) -> Result<V
     )?;
     for path in &paths {
         if !story.paths.iter().any(|scope| path_overlap(scope, path)) {
+            // A candidate rebased onto newer integration work still measures its
+            // scope from the old base until that move is recorded.
+            let rebased = !integrated
+                && git(&s.root, &["rev-parse", "HEAD"]).is_ok_and(|target| {
+                    attempt.text("base") != Some(target.as_str())
+                        && git(&s.root, &["merge-base", "--is-ancestor", &target, &head]).is_ok()
+                });
+            let hint = if rebased {
+                format!(
+                    "; the attempt contains newer integration work, so if it was rebased onto it, record the new base with aep attempt refresh-base {} (see aep attempt refresh-base --help)",
+                    attempt.id
+                )
+            } else {
+                String::new()
+            };
             return Err(Error::blocked(format!(
-                "Changed path is outside story scope: {path}"
+                "Changed path is outside story scope: {path}{hint}"
             )));
         }
     }
@@ -606,7 +709,16 @@ pub fn verify(args: &Cli, s: &Store, snap: &Snapshot, command: &cli::Verify) -> 
             r.set("missing_environment", json!(missing));
             failed = true;
         } else {
-            match execute(&c.command, &cwd, c.timeout_seconds) {
+            // The exact candidate, so a check that confirms an external result (a CI
+            // job, a deployment) can bind it to this head rather than to a branch name.
+            let candidate = [
+                ("AEP_STORY", story.id.as_str()),
+                ("AEP_ATTEMPT", attempt.id.as_str()),
+                ("AEP_HEAD", plan.head.as_str()),
+                ("AEP_FINGERPRINT", plan.fingerprint.as_str()),
+                ("AEP_CHECK", c.id.as_str()),
+            ];
+            match execute_with(&c.command, &cwd, c.timeout_seconds, &candidate) {
                 Ok(result) => {
                     r.status =
                         if result.code == Some(0) && !result.cancelled && !result.timed_out {
@@ -653,6 +765,49 @@ pub fn verify(args: &Cli, s: &Store, snap: &Snapshot, command: &cli::Verify) -> 
     }
     Ok(out)
 }
+/// Design, configuration and rules an attempt's base must carry unchanged, so a
+/// worker reading its worktree sees the contract the shared store verifies against.
+fn required_design(s: &Store, snap: &Snapshot, story: &Record) -> Result<Vec<String>> {
+    let mut required = vec![
+        s.record_path(Kind::Story, &story.id)?,
+        s.record_path(
+            Kind::Change,
+            story
+                .change_ids()
+                .first()
+                .ok_or_else(|| Error::blocked("An accepted change contract is required"))?,
+        )?,
+        ".aep/config.toml".into(),
+    ];
+    required.extend(
+        snap.files
+            .keys()
+            .filter(|p| p.starts_with(&format!("{}/", s.config.stores.rules)))
+            .cloned(),
+    );
+    required.extend(linked_context(s, snap, story)?.into_keys());
+    required.extend(
+        ["AGENTS.md", "CLAUDE.md"]
+            .into_iter()
+            .filter(|p| snap.files.contains_key(*p))
+            .map(str::to_string),
+    );
+    for id in story.change_ids() {
+        required.extend(
+            snap.files
+                .keys()
+                .filter(|p| p.starts_with(&format!("{}/changes/{id}/", s.config.stores.ledger)))
+                .cloned(),
+        );
+        required.extend(
+            crate::spec::contracts(snap.get(id)?)?
+                .into_iter()
+                .map(|c| c.path),
+        );
+        crate::spec::validate_change(s, snap, snap.get(id)?)?;
+    }
+    Ok(required)
+}
 pub fn dispatch(
     args: &Cli,
     s: &Store,
@@ -694,40 +849,7 @@ pub fn dispatch(
                 &s.root,
                 &["rev-parse", "--verify", &format!("{base}^{{commit}}")],
             )?;
-            let mut required = vec![
-                s.record_path(Kind::Story, &story.id)?,
-                s.record_path(Kind::Change, story.change_ids()[0])?,
-                ".aep/config.toml".into(),
-            ];
-            required.extend(
-                snap.files
-                    .keys()
-                    .filter(|p| p.starts_with(&format!("{}/", s.config.stores.rules)))
-                    .cloned(),
-            );
-            required.extend(linked_context(s, snap, &story)?.into_keys());
-            required.extend(
-                ["AGENTS.md", "CLAUDE.md"]
-                    .into_iter()
-                    .filter(|p| snap.files.contains_key(*p))
-                    .map(str::to_string),
-            );
-            for id in story.change_ids() {
-                required.extend(
-                    snap.files
-                        .keys()
-                        .filter(|p| {
-                            p.starts_with(&format!("{}/changes/{id}/", s.config.stores.ledger))
-                        })
-                        .cloned(),
-                );
-                required.extend(
-                    crate::spec::contracts(snap.get(id)?)?
-                        .into_iter()
-                        .map(|c| c.path),
-                );
-                crate::spec::validate_change(s, snap, snap.get(id)?)?;
-            }
+            let required = required_design(s, snap, &story)?;
             for dependency in aep_core::dependency_records(&story, &snap.records)
                 .into_iter()
                 .filter(|r| r.kind == Kind::Story)
@@ -845,14 +967,275 @@ fn story_after_ended_attempt(snap: &Snapshot, attempt: &Record) -> Result<Vec<Re
     story.status = "pending".into();
     Ok(vec![story])
 }
+/// The accepted intent of a story or change record: lifecycle status, timestamps
+/// and delivery/publication bookkeeping differ between a base and the shared
+/// store without changing what was accepted.
+fn contract_form(mut r: Record) -> Record {
+    r.status.clear();
+    r.created_at = None;
+    r.updated_at = None;
+    for key in [
+        "delivery",
+        "pr_url",
+        "release_record",
+        "publication",
+        "published_at",
+        "publication_evidence",
+    ] {
+        r.data.remove(key);
+    }
+    r
+}
+fn git_operation_in_progress(path: &Path) -> Result<Option<&'static str>> {
+    for (marker, name) in [
+        ("MERGE_HEAD", "merge"),
+        ("CHERRY_PICK_HEAD", "cherry-pick"),
+        ("REVERT_HEAD", "revert"),
+        ("rebase-merge", "rebase"),
+        ("rebase-apply", "rebase"),
+    ] {
+        let p = git(
+            path,
+            &["rev-parse", "--path-format=absolute", "--git-path", marker],
+        )?;
+        if Path::new(&p).exists() {
+            return Ok(Some(name));
+        }
+    }
+    Ok(None)
+}
+fn full_commit(root: &Path, value: &str, what: &str) -> Result<String> {
+    let resolved = git(
+        root,
+        &["rev-parse", "--verify", &format!("{value}^{{commit}}")],
+    )
+    .map_err(|_| Error::blocked(format!("Unknown commit for {what}: {value}")))?;
+    if resolved != value.to_ascii_lowercase() {
+        return Err(Error::input(format!(
+            "{what} must be the full commit ID {resolved}, not an abbreviation or ref"
+        )));
+    }
+    Ok(resolved)
+}
+/// Paths changed between two commits, with both sides of a rename and every
+/// deletion listed, so a scope check cannot miss the source of a move.
+fn scope_paths(path: &Path, from: &str, to: &str) -> Result<Vec<String>> {
+    let bytes = aep_store::git_bytes(
+        path,
+        &["diff", "--name-only", "--no-renames", "-z", from, to, "--"],
+    )?;
+    Ok(bytes
+        .split(|b| *b == 0)
+        .filter(|p| !p.is_empty())
+        .map(|p| String::from_utf8_lossy(p).into_owned())
+        .collect())
+}
+/// Refreshing records only the move; old evidence is bound to the old base and
+/// head through the verification fingerprint and stays historical.
+#[allow(clippy::too_many_arguments)]
+fn refresh_base(
+    args: &Cli,
+    s: &Store,
+    snap: &Snapshot,
+    mut attempt: Record,
+    target: &str,
+    onto: &str,
+    expect_head: &str,
+    expect: &str,
+) -> Result<Outcome> {
+    if !["prepared", "running", "review"].contains(&attempt.status.as_str()) {
+        return Err(Error::blocked(
+            "Only an active attempt can refresh its base",
+        ));
+    }
+    if attempt.revision() != expect {
+        return Err(Error::conflict(
+            "Attempt revision changed; inspect aep attempt status and plan again",
+        ));
+    }
+    let story_id = attempt
+        .refs
+        .first()
+        .ok_or_else(|| Error::input("Attempt names no story"))?
+        .clone();
+    let story = subject(snap, &story_id, Kind::Story)?;
+    if story.status != "in_progress" || story.text("delivery").is_some() {
+        return Err(Error::blocked(format!(
+            "Story {story_id} is {}; only a candidate that is not yet integrated can refresh its base",
+            story.status
+        )));
+    }
+    if let Some(intent) = snap.records.iter().find(|r| {
+        r.kind == Kind::Delivery
+            && r.status == "prepared"
+            && r.text("attempt") == Some(attempt.id.as_str())
+    }) {
+        return Err(Error::blocked(format!(
+            "Delivery {} is unresolved; inspect aep deliver status --story {story_id} and reconcile it first",
+            intent.id
+        )));
+    }
+    let path = attempt_path(s, &attempt)?;
+    if path == s.root {
+        return Err(Error::blocked(
+            "Run refresh-base from the integration checkout, not the attempt worktree",
+        ));
+    }
+    if let Some(op) = git_operation_in_progress(&path)? {
+        return Err(Error::blocked(format!(
+            "Finish or abort the {op} in the attempt worktree before refreshing its base"
+        )));
+    }
+    ensure_clean_code(&path)?;
+    let head = git(&path, &["rev-parse", "HEAD"])?;
+    if head != expect_head.to_ascii_lowercase() {
+        return Err(Error::conflict(format!(
+            "Attempt head is {head}, not the expected {expect_head}"
+        )));
+    }
+    let new_base = full_commit(&s.root, onto, "--onto")?;
+    // Authority: the new base must be the tip of the branch the candidate is
+    // delivered to, never a branch the attempt owns.
+    let attempt_branch = attempt.text("branch").unwrap_or_default().to_string();
+    let local = format!("refs/heads/{target}");
+    let remote = format!("refs/remotes/{target}");
+    let target_ref = if git(&s.root, &["show-ref", "--verify", "--quiet", &local]).is_ok() {
+        if target == attempt_branch || target.starts_with("aep/") {
+            return Err(Error::blocked(
+                "The target must be the integration branch, not an attempt branch",
+            ));
+        }
+        let current =
+            git(&s.root, &["symbolic-ref", "--quiet", "--short", "HEAD"]).map_err(|_| {
+                Error::blocked("The integration checkout is detached; check out the target branch")
+            })?;
+        if current != target {
+            return Err(Error::blocked(format!(
+                "The integration checkout is on {current}, not the target {target}"
+            )));
+        }
+        ensure_clean_integration(s)?;
+        local
+    } else if git(&s.root, &["show-ref", "--verify", "--quiet", &remote]).is_ok() {
+        remote
+    } else {
+        return Err(Error::blocked(format!(
+            "Unknown target branch {target}; name the local integration branch or a remote-tracking branch such as origin/main"
+        )));
+    };
+    let tip = git(&s.root, &["rev-parse", &target_ref])?;
+    if tip != new_base {
+        return Err(Error::conflict(format!(
+            "Target {target} is at {tip}, not {new_base}; rebase onto its current tip and plan again"
+        )));
+    }
+    let old_base = attempt
+        .text("base")
+        .ok_or_else(|| Error::input("Attempt has no base"))?
+        .to_string();
+    git(&s.root, &["merge-base", "--is-ancestor", &old_base, &new_base]).map_err(|_| {
+        Error::blocked(format!(
+            "The new base {new_base} does not contain the attempt's base {old_base}; a refresh only moves forward along the target"
+        ))
+    })?;
+    git(&s.root, &["merge-base", "--is-ancestor", &new_base, &head]).map_err(|_| {
+        Error::blocked(format!(
+            "The attempt head does not contain {new_base}; rebase the attempt branch onto {target} first"
+        ))
+    })?;
+    if git(&s.root, &["merge-base", "--is-ancestor", &head, &new_base]).is_ok() {
+        return Err(Error::blocked(
+            "The candidate is already contained in the target; nothing is left to deliver",
+        ));
+    }
+    let paths = scope_paths(&s.root, &new_base, &head)?;
+    let outside: Vec<&String> = paths
+        .iter()
+        .filter(|p| !story.paths.iter().any(|scope| path_overlap(scope, p)))
+        .collect();
+    if !outside.is_empty() {
+        return Err(Error::blocked(format!(
+            "After the rebase the candidate still changes paths outside story scope: {}; undo those edits in the attempt branch, or record the wider scope in a new story",
+            outside
+                .iter()
+                .map(|p| p.as_str())
+                .collect::<Vec<_>>()
+                .join(", ")
+        )));
+    }
+    let story_path = s.record_path(Kind::Story, &story.id)?;
+    let change_paths: BTreeSet<String> = story
+        .change_ids()
+        .into_iter()
+        .map(|id| s.record_path(Kind::Change, id))
+        .collect::<Result<_>>()?;
+    for required in required_design(s, snap, &story)? {
+        let committed = aep_store::git_bytes(&s.root, &["show", &format!("{new_base}:{required}")])
+            .map_err(|_| {
+                Error::blocked(format!(
+                    "Required design/config is absent from the new base: {required}"
+                ))
+            })?;
+        let current = snap.files.get(&required).cloned().map_or_else(
+            || std::fs::read_to_string(contained(&s.root, &required)?).map_err(Error::from),
+            Ok,
+        )?;
+        let same = if required == story_path || change_paths.contains(&required) {
+            let committed = String::from_utf8(committed)
+                .map_err(|_| Error::input(format!("{required} is not UTF-8")))?;
+            let before: Record = aep_store::parse_yaml(&committed)?;
+            let after: Record = aep_store::parse_yaml(&current)?;
+            serde_json::to_value(contract_form(before))?
+                == serde_json::to_value(contract_form(after))?
+        } else {
+            committed == current.as_bytes()
+        };
+        if !same {
+            return Err(Error::blocked(format!(
+                "Required design/config differs between the new base and the shared store: {required}; commit the accepted contract to {target} (or restore it) and plan again"
+            )));
+        }
+    }
+    let mut history = attempt
+        .data
+        .get("base_refreshes")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    history.push(json!({"from":old_base,"to":new_base,"head":head,"target":target_ref,"at":now()}));
+    if attempt.text("dispatch_base").is_none() {
+        attempt.set("dispatch_base", old_base.clone());
+    }
+    attempt.set("base", new_base.clone());
+    attempt.set("base_refreshes", json!(history));
+    let refresh = json!({"attempt":attempt.id,"story":story.id,"previous_base":old_base,
+        "base":new_base,"head":head,"target":target_ref,"paths":paths,
+        "next_action":format!("Run aep verify plan --story {} and aep verify run --story {}, complete any required review, then deliver; old checks and reviews belong to the previous base", story.id, story.id)});
+    if old_base == new_base {
+        let mut out = Outcome::ok(refresh);
+        out.data["unchanged"] = json!(true);
+        return Ok(out);
+    }
+    let mut out = save(s, snap, vec![attempt], BTreeMap::new(), args.dry_run)?;
+    out.data["refresh"] = refresh;
+    Ok(out)
+}
 pub fn attempt(args: &Cli, s: &Store, snap: &Snapshot, command: &cli::Attempt) -> Result<Outcome> {
     let id = match command {
         cli::Attempt::Status { id }
         | cli::Attempt::Record { id, .. }
-        | cli::Attempt::Recover { id, .. } => id,
+        | cli::Attempt::Recover { id, .. }
+        | cli::Attempt::RefreshBase { id, .. } => id,
     };
     let mut r = subject(snap, id, Kind::Attempt)?;
     match command {
+        cli::Attempt::RefreshBase {
+            target,
+            onto,
+            expect_head,
+            expect,
+            ..
+        } => refresh_base(args, s, snap, r, target, onto, expect_head, expect),
         cli::Attempt::Status { .. } => Ok(Outcome::ok(record_json(&r))),
         cli::Attempt::Record { status, .. } => {
             if !["prepared", "running", "review"].contains(&r.status.as_str()) {
@@ -1393,10 +1776,31 @@ pub fn deliver(args: &Cli, s: &Store, snap: &Snapshot, command: &cli::Deliver) -
     if integrated {
         missing.push(closure_guidance.into());
     }
+    // Candidate readiness and whether this checkout could fast-forward to it are
+    // separate facts; report the second so an eligible candidate on a stale base is visible.
+    let local_merge = if integrated {
+        Value::Null
+    } else {
+        let target_head = git(&s.root, &["rev-parse", "HEAD"])?;
+        let current = git(
+            &s.root,
+            &["merge-base", "--is-ancestor", &target_head, &plan.head],
+        )
+        .is_ok();
+        let mut v = json!({"target_head":target_head,"up_to_date":current});
+        if !current {
+            v["next_action"] = json!(stale_base_guidance(
+                &plan.attempt,
+                "this checkout's branch",
+                &target_head
+            ));
+        }
+        v
+    };
     let inspection = |missing: Vec<String>| {
         Outcome::ok(
             json!({"verification":plan,"eligible":missing.is_empty(),"missing":missing,"evidence":evidence,
-            "candidate_ready":candidate_ready,"integrated":integrated,
+            "candidate_ready":candidate_ready,"integrated":integrated,"local_merge":local_merge,
             "guidance": if integrated {closure_guidance} else {"This checks candidate and local action prerequisites. Provider readiness is rechecked when executing. Continue the requested delivery and closure using aep --skill deliver."}}),
         )
     };
@@ -1424,8 +1828,18 @@ pub fn deliver(args: &Cli, s: &Store, snap: &Snapshot, command: &cli::Deliver) -
             }
             ensure_clean_integration(s)?;
             let target_head = git(&s.root, &["rev-parse", "HEAD"])?;
-            git(&s.root, &["merge-base", "--is-ancestor", &target_head, &plan.head])
-                .map_err(|_| Error::blocked("Rebase the implementation onto the integration head, then verify and review the new candidate"))?;
+            git(
+                &s.root,
+                &["merge-base", "--is-ancestor", &target_head, &plan.head],
+            )
+            .map_err(|_| {
+                Error::blocked(stale_base_guidance(
+                    &attempt.id,
+                    "this checkout's branch",
+                    &target_head,
+                ))
+            })?;
+            refreshed_base_is_integrated(&s.root, &attempt, &target_head)?;
         }
         cli::Deliver::Merge { local: false, .. } if story.text("pr_url").is_none() => {
             return Err(Error::blocked("Create or reconcile a PR before merging"));
@@ -1568,10 +1982,12 @@ pub fn deliver(args: &Cli, s: &Store, snap: &Snapshot, command: &cli::Deliver) -
                     .as_str()
                     .ok_or_else(|| Error::blocked("Provider base revision is unknown"))?;
                 git(&path, &["merge-base", "--is-ancestor", base, &plan.head]).map_err(|_| {
-                    Error::blocked(
-                        "Provider base has advanced; update and reverify the implementation",
-                    )
+                    Error::blocked(format!(
+                        "Provider base has advanced. {}",
+                        stale_base_guidance(&attempt.id, "the PR's base branch (fetched)", base)
+                    ))
                 })?;
+                refreshed_base_is_integrated(&path, &attempt, base)?;
                 save(s, snap, vec![receipt.clone()], BTreeMap::new(), false)?;
                 gh(
                     s,
@@ -1618,6 +2034,28 @@ pub fn deliver(args: &Cli, s: &Store, snap: &Snapshot, command: &cli::Deliver) -
     }
 }
 
+/// What to do when a candidate's base fell behind the branch it is delivered to.
+fn stale_base_guidance(attempt: &str, branch: &str, head: &str) -> String {
+    format!(
+        "Rebase the attempt branch onto {branch} at {head}, record that base with aep attempt refresh-base {attempt} --target <branch> --onto {head} --expect-head <new head> --expect <revision>, then verify and review the new candidate"
+    )
+}
+/// A refreshed base must already be part of the branch being delivered to,
+/// otherwise the refresh could have hidden unintegrated changes from the scope check.
+fn refreshed_base_is_integrated(root: &Path, attempt: &Record, target_head: &str) -> Result<()> {
+    if !attempt.data.contains_key("base_refreshes") {
+        return Ok(());
+    }
+    let base = attempt
+        .text("base")
+        .ok_or_else(|| Error::input("Attempt has no base"))?;
+    git(root, &["merge-base", "--is-ancestor", base, target_head]).map_err(|_| {
+        Error::blocked(format!(
+            "The attempt's refreshed base {base} is not part of the integration branch at {target_head}; refresh the base again from the actual target"
+        ))
+    })?;
+    Ok(())
+}
 fn finalize_delivery(
     s: &Store,
     mut receipt: Record,
