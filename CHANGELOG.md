@@ -14,6 +14,13 @@ See [project release rules](project-rules/release.md).
 This file records AEP releases. A downstream project's ledger records its own
 product work, integration evidence, and release history.
 
+## [Unreleased]
+
+- **Records carry no machine-local path:** `aep dispatch start` and `aep story reconcile` no longer write the attempt's `worktree` path or the shared `store` path into the committed attempt record. AEP finds an attempt's worktree as the checkout that has the attempt's branch, so records keep working in another clone, on another machine, or after `git worktree move`. Paths written by 5.0.x are still read when no checkout has the branch, and a missing worktree is reported with its branch name. (#115)
+- **`aep attempt clear-paths`:** removes the `worktree` and `store` paths that 5.0.x wrote into attempt records, as one transaction; `--dry-run` lists what would change. Read commands never rewrite records, and captured check output and Git history are left as recorded. (#115)
+- **`aep check` warns about local paths:** a home-directory or Windows drive path in any record field is reported as a `local_path` warning naming the fields; it does not fail the check. Output captured from check runs is not reported. (#115)
+- **Roadmap and docs:** the roadmap now matches what has shipped through 5.0.5 and sets 5.1 to records you can carry and trust (#115, #116, #111). Notes from private downstream projects were removed from the published audits, lessons and examples.
+
 ## [5.0.5] — 2026-12-17
 
 5.0.5 unblocks work that landed in a different order or outside AEP. Nothing new is stored outside existing records' data, so a 5.0.4 CLI still reads every project 5.0.5 writes.

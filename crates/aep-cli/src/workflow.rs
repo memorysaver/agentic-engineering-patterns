@@ -263,7 +263,6 @@ pub fn reconcile_import(
     let branch = format!("aep/import-{}", attempt.id);
     attempt.set("base", head.clone());
     attempt.set("branch", branch.clone());
-    attempt.set("worktree", path.to_string_lossy().to_string());
     let mut receipt = Record::new(
         Kind::Delivery,
         &unique_id("import-delivery"),
@@ -315,12 +314,64 @@ pub fn reconcile_import(
     )
     .map_err(Error::changed)
 }
+/// Git's worktree inventory for the store's repository: each checkout and the
+/// branch it has checked out, if any.
+pub fn worktree_branches(root: &Path) -> Vec<(PathBuf, Option<String>)> {
+    let mut out = vec![];
+    let Ok(list) = git(root, &["worktree", "list", "--porcelain"]) else {
+        return out;
+    };
+    for entry in list.split("\n\n") {
+        let mut path = None;
+        let mut branch = None;
+        for line in entry.lines() {
+            if let Some(p) = line.strip_prefix("worktree ") {
+                path = Some(PathBuf::from(p));
+            } else if let Some(b) = line.strip_prefix("branch refs/heads/") {
+                branch = Some(b.to_string());
+            }
+        }
+        if let Some(path) = path {
+            out.push((path, branch));
+        }
+    }
+    out
+}
+/// Where an attempt's worktree is in this clone. Records name the attempt's
+/// branch, not a machine-local path, so the checkout that has that branch is the
+/// worktree. A path stored by 5.0.x (absolute, or relative to the store root) is
+/// used only when no checkout has the branch.
+pub fn locate_worktree(s: &Store, attempt: &Record) -> Result<Option<PathBuf>> {
+    let branch = attempt
+        .text("branch")
+        .ok_or_else(|| Error::input("Attempt has no branch"))?;
+    if let Some((path, _)) = worktree_branches(&s.root)
+        .into_iter()
+        .find(|(_, b)| b.as_deref() == Some(branch))
+    {
+        return Ok(Some(path));
+    }
+    Ok(attempt
+        .text("worktree")
+        .map(|stored| {
+            let path = PathBuf::from(stored);
+            if path.is_absolute() {
+                path
+            } else {
+                s.root.join(path)
+            }
+        })
+        .filter(|path| path.exists()))
+}
+fn no_worktree(attempt: &Record) -> Error {
+    Error::blocked(format!(
+        "No worktree in this clone has branch {} checked out; create it with `aep worktree create --attempt {}`",
+        attempt.text("branch").unwrap_or("?"),
+        attempt.id
+    ))
+}
 pub fn attempt_path(s: &Store, attempt: &Record) -> Result<PathBuf> {
-    let path = PathBuf::from(
-        attempt
-            .text("worktree")
-            .ok_or_else(|| Error::input("Attempt has no worktree"))?,
-    );
+    let path = locate_worktree(s, attempt)?.ok_or_else(|| no_worktree(attempt))?;
     let canonical = std::fs::canonicalize(&path)
         .map_err(|_| Error::blocked("Attempt worktree is unavailable"))?;
     let actual = aep_store::repository(&canonical)?;
@@ -906,8 +957,6 @@ pub fn dispatch(
             attempt.owner = Some(owner.clone());
             attempt.set("base", base.clone());
             attempt.set("branch", branch.clone());
-            attempt.set("worktree", path.to_string_lossy().to_string());
-            attempt.set("store", s.root.to_string_lossy().to_string());
             attempt.set("guidance_digest", crate::guidance::bundle_digest());
             attempt.set("cli_version", aep_core::VERSION);
             story.status = "in_progress".into();
@@ -1220,12 +1269,45 @@ fn refresh_base(
     out.data["refresh"] = refresh;
     Ok(out)
 }
+/// Fields in which AEP 5.0.x stored machine-local paths on attempts.
+const LOCAL_PATH_FIELDS: [&str; 2] = ["worktree", "store"];
+/// Drop the machine-local paths that 5.0.x wrote into attempt records, in one
+/// transaction. Worktrees are then found by branch. Evidence output and Git
+/// history are left as they were recorded.
+fn clear_paths(args: &Cli, s: &Store, snap: &Snapshot) -> Result<Outcome> {
+    let mut updates = vec![];
+    let mut cleared = vec![];
+    for r in snap.records.iter().filter(|r| r.kind == Kind::Attempt) {
+        let fields: Vec<&str> = LOCAL_PATH_FIELDS
+            .into_iter()
+            .filter(|f| r.data.contains_key(*f))
+            .collect();
+        if fields.is_empty() {
+            continue;
+        }
+        let mut updated = r.clone();
+        for f in &fields {
+            updated.data.remove(*f);
+        }
+        cleared.push(json!({"attempt":r.id,"status":r.status,"removed":fields}));
+        updates.push(updated);
+    }
+    if updates.is_empty() {
+        let mut out = Outcome::ok(json!({"cleared":[],"unchanged":true}));
+        out.data["detail"] = json!("No attempt record stores a local path");
+        return Ok(out);
+    }
+    let mut out = save(s, snap, updates, BTreeMap::new(), args.dry_run)?;
+    out.data["cleared"] = json!(cleared);
+    Ok(out)
+}
 pub fn attempt(args: &Cli, s: &Store, snap: &Snapshot, command: &cli::Attempt) -> Result<Outcome> {
     let id = match command {
         cli::Attempt::Status { id }
         | cli::Attempt::Record { id, .. }
         | cli::Attempt::Recover { id, .. }
         | cli::Attempt::RefreshBase { id, .. } => id,
+        cli::Attempt::ClearPaths => return clear_paths(args, s, snap),
     };
     let mut r = subject(snap, id, Kind::Attempt)?;
     match command {
@@ -1236,6 +1318,7 @@ pub fn attempt(args: &Cli, s: &Store, snap: &Snapshot, command: &cli::Attempt) -
             expect,
             ..
         } => refresh_base(args, s, snap, r, target, onto, expect_head, expect),
+        cli::Attempt::ClearPaths => unreachable!("handled above"),
         cli::Attempt::Status { .. } => Ok(Outcome::ok(record_json(&r))),
         cli::Attempt::Record { status, .. } => {
             if !["prepared", "running", "review"].contains(&r.status.as_str()) {

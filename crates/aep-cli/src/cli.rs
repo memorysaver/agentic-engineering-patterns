@@ -391,6 +391,9 @@ pub enum Attempt {
         #[arg(long)]
         expect: String,
     },
+    /// Remove machine-local paths (`worktree`, `store`) that AEP 5.0.x wrote into
+    /// attempt records. Worktrees are found by branch; preview with --dry-run.
+    ClearPaths,
 }
 #[derive(Debug, Clone, Copy, ValueEnum)]
 pub enum AttemptStatus {
