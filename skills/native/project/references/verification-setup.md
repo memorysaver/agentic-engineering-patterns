@@ -22,20 +22,35 @@ After changed behavior, rerun affected map entries. Correct stale navigation/too
 
 ## Evidence from CI or another external system
 
-A check's `environment` is a label, not proof. `aep verify run` copies it from the check's configuration onto the evidence, and a gate that requires `environment = "ci"` accepts any passing check labelled `ci`, including one that ran on a developer machine. Treat the label as a statement about which configured check produced the evidence, and make the check itself establish where the result came from.
+A check's `environment` is a label, not proof. On its own it only says which configured check produced the evidence; a gate that requires `environment = "ci"` accepts any passing check labelled `ci`, including one that ran on a developer machine. To make AEP confirm the result itself, give the check a `provenance` policy instead of a command:
 
-To bring a CI result into AEP, configure a check whose command asks the provider about the exact candidate and passes only when that candidate's CI job succeeded. AEP gives every check command the candidate identity in its environment:
+```toml
+[[checks]]
+id = "ci"
+environment = "ci"
 
-- `AEP_STORY`: the story being verified.
-- `AEP_ATTEMPT`: the attempt that owns the candidate.
-- `AEP_HEAD`: the full commit ID being verified.
-- `AEP_FINGERPRINT`: the verification fingerprint the evidence will carry.
-- `AEP_CHECK`: the configured check ID.
+[checks.provenance]
+provider = "github"                     # or "gitlab"
+repository = "example-org/example-app"
+workflow = ".github/workflows/ci.yml"   # GitLab: config = ".gitlab-ci.yml" (the default)
+job = "test"
+events = ["push"]                       # GitLab: pipeline sources such as "push" or "merge_request_event"
+# host = "gitlab.example.com"           # a self-managed GitLab or GitHub Enterprise host
+# protect = ["scripts/ci/"]             # more paths the candidate must not change
+```
 
-A verifier script along these lines works with any provider that can be queried by commit:
+`aep verify run` then asks the service through the user's own `gh api` or `glab api`, so their existing sign-in is used and AEP holds no token. A check passes only when the latest run (GitHub) or pipeline (GitLab) of that workflow for exactly the candidate commit has the named job succeeding, in its latest attempt or retry. Pending or missing results block; failed, cancelled or skipped jobs fail; GitLab's `allow_failure` never turns the job's failure into a pass. A run for another commit with the same files does not count.
 
-1. Read `AEP_HEAD` and query the provider for the required workflow or job at that commit (for GitHub, the check runs or workflow runs for that SHA).
-2. Exit 0 only when that job finished successfully for exactly that commit; exit non-zero when it is missing, pending, failed or attached to another commit.
-3. Print one structured line, for example `ci=github workflow=test run=<id> head=<sha> conclusion=success`, so the retained evidence names the run it relied on.
+The policy lives in the integration base's `.aep/config.toml` and is part of the verification fingerprint, so changing it requires fresh evidence. The candidate may not change the CI configuration that judges it: on GitHub `.github/workflows/`, `.github/actions/` and the named workflow; on GitLab the configuration file and every `include: local` file it names at the base, followed through included files, with globs matched against new files too; plus any `protect` paths. Remote, template, project and component includes are outside the repository and are not checked.
 
-Keep the verifier and its configuration outside the story's paths, for example under a protected path such as `.aep/` or `project-rules/`, so a candidate cannot change the script that judges it. Give the check `environment = "ci"` when the gate expects that label. The evidence then records a local observation of the provider's answer, bound to the candidate's head and fingerprint; AEP does not yet verify the provider's signature or run identity itself. Native CI provenance is planned for a later minor release.
+The evidence records the identity of the result under `provenance`: provider, host, repository, workflow, the workflow file's blob, event, run (pipeline) ID, attempt, job ID, conclusion, completion time, URL and a digest of the service's answer. `aep evidence verify <id>` asks the service again and reports `changed` when a later run superseded it, a retry failed, or the record was edited. `aep release promote` asks again for every member's provenance evidence and refuses to promote when CI no longer confirms it; the rest of gate evaluation stays offline.
+
+Set `require_provenance_for = ["ci"]` under `[policy]` to stop counting evidence for that environment unless it carries provenance. `aep check` warns when no check could produce it.
+
+GitLab merged results pipelines (which test a different commit), child and downstream pipelines are not supported; a job in them is not found.
+
+For any other service, use `provider = "command"` with `verifier = ["sh", "scripts/ci/verify.sh"]`. AEP runs the verifier from the integration checkout, never the candidate's worktree, with `AEP_STORY`, `AEP_ATTEMPT`, `AEP_HEAD`, `AEP_FINGERPRINT` and `AEP_CHECK` in its environment. It must print exactly one JSON object with `provider`, `repository`, `run_id`, `head_sha` and `conclusion`, and may add `run_attempt`, `job`, `job_id`, `url`, `completed_at` and `event`; other keys are refused. `head_sha` must equal `AEP_HEAD`, and only `conclusion = "success"` passes. Such evidence is marked `assurance = "project-verifier"`, because AEP trusts the script's answer rather than asking the service itself.
+
+Ordinary check commands receive the same `AEP_*` variables, which remains useful for checks that confirm other external results, such as a deployment.
+
+Provenance makes a false record detectable, not impossible: anyone who can write to the repository can still write a passing record by hand, and `aep evidence verify` is how a reviewer finds out.

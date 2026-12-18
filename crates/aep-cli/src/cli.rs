@@ -120,6 +120,11 @@ pub enum Command {
         #[command(subcommand)]
         command: Verify,
     },
+    /// Ask the CI service again about recorded evidence; writes nothing.
+    Evidence {
+        #[command(subcommand)]
+        command: Evidence,
+    },
     /// Check readiness and start an isolated implementation attempt.
     Dispatch {
         #[command(subcommand)]
@@ -329,6 +334,11 @@ pub enum Verify {
         #[arg(long)]
         check: Vec<String>,
     },
+}
+#[derive(Debug, Subcommand)]
+pub enum Evidence {
+    /// Confirm that CI still reports the recorded run, attempt, job and result.
+    Verify { id: String },
 }
 #[derive(Debug, Subcommand)]
 pub enum Dispatch {

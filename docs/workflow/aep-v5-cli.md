@@ -135,6 +135,8 @@ Workers use `aep --root <control-checkout>` for shared records. An attempt recor
 
 Verification receipts include command, check identity, candidate head, contract/rule/config fingerprint, linked decision/context revisions, instruction files, environment, result, timestamps, and the executing AEP version/binary SHA-256. Review request/response, delivery intent/integration and publication records retain their producer identities as well. Failed, blocked, interrupted, truncated, and stale results remain visible. Exact worktree head and cleanliness are checked before and after execution, including revalidation of integrated work. Checks that modify candidate inputs cannot certify the old inputs.
 
+A check with a `provenance` policy runs no command: AEP asks GitHub (`gh api`) or GitLab (`glab api`), or a project verifier, whether the named job passed for exactly the candidate commit, refuses a candidate that changes the CI configuration judging it, and records the run's identity on the evidence. `aep evidence verify <id>` asks again; `aep release promote` asks again for every member. See `aep --skill project --ref verification-setup`.
+
 ## Delivery, gates, and release
 
 `deliver plan` separates `candidate_ready` from delivery eligibility. Already integrated/released stories report `integrated=true` and `eligible=false` for another PR/merge; continue verification/publication/closure. PR/merge dry runs enforce the same local prerequisites as execution, including integration state, PR presence and local checkout cleanliness/ancestry. Provider readiness is checked on execution.

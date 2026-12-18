@@ -238,6 +238,9 @@ pub fn run(args: &Cli) -> Result<Outcome> {
             }),
         ),
         Command::Verify { command } => workflow::verify(args, &s, &snap, command),
+        Command::Evidence {
+            command: crate::cli::Evidence::Verify { id },
+        } => workflow::verify_evidence(&s, &snap, id),
         Command::Dispatch { command } => workflow::dispatch(args, &s, &snap, command),
         Command::Worktree { command } => workflow::worktree(args, &s, &snap, command),
         Command::Attempt { command } => workflow::attempt(args, &s, &snap, command),
@@ -529,6 +532,7 @@ pub fn check(s: &Store, snap: &Snapshot) -> Result<Outcome> {
         .collect();
     let warnings: Vec<Value> = aep_core::advisories(&snap.records)
         .iter()
+        .chain(aep_core::config_advisories(&s.config).iter())
         .map(|d| json!(d))
         .collect();
     diagnostics.extend(warnings.iter().cloned());
