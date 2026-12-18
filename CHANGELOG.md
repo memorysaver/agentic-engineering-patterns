@@ -16,6 +16,12 @@ product work, integration evidence, and release history.
 
 ## [Unreleased]
 
+## [5.1.0] — 2026-12-19
+
+5.1 makes AEP's records stay correct once they leave the machine that wrote them. Attempts no longer carry local paths, worktrees appear when work starts, and a check can prove it ran on CI for exactly the candidate commit.
+
+**Upgrading from 5.0.x:** AEP refuses to write to a project whose pin differs in major or minor version, so a 5.1 CLI does not write to a project pinned to 5.0.x, and once the pin says 5.1 a 5.0.x CLI does not write to it either. Everyone working in the repository upgrades together. Install 5.1.0, change `cli_version = "5.0.5"` (or your 5.0.x) to `cli_version = "5.1.0"` in `.aep/config.toml`, run `aep attempt clear-paths --dry-run` and then `aep attempt clear-paths`, and commit both. Step by step: [5.0 to 5.1](docs/workflow/aep-v5-migration.md#50-to-51).
+
 - **Records carry no machine-local path:** `aep dispatch start` and `aep story reconcile` no longer write the attempt's `worktree` path or the shared `store` path into the committed attempt record. AEP finds an attempt's worktree as the checkout that has the attempt's branch, so records keep working in another clone, on another machine, or after `git worktree move`. Paths written by 5.0.x are still read when no checkout has the branch, and a missing worktree is reported with its branch name. (#115)
 - **`aep attempt clear-paths`:** removes the `worktree` and `store` paths that 5.0.x wrote into attempt records, as one transaction; `--dry-run` lists what would change. Read commands never rewrite records, and captured check output and Git history are left as recorded. (#115)
 - **`aep check` warns about local paths:** a home-directory or Windows drive path in any record field is reported as a `local_path` warning naming the fields; it does not fail the check. Output captured from check runs is not reported. (#115)

@@ -267,6 +267,46 @@ fn legacy_local_paths_still_resolve_and_are_cleared_on_request() {
     assert_eq!(again["unchanged"], true, "{again}");
 }
 
+/// The upgrade documented in docs/workflow/aep-v5-migration.md ("5.0 to
+/// 5.1"): a project pinned to 5.0.x refuses 5.1 writes until its pin line
+/// changes, after which `clear-paths` runs without any other step.
+#[test]
+fn upgrading_a_5_0_project_takes_the_pin_line_then_clear_paths() {
+    let d = project(&["a"], "test -d src");
+    let root = d.path();
+    let scratch = tempfile::tempdir().unwrap();
+    let (id, worktree) = dispatch(root, scratch.path(), "a");
+    let file = attempt_file(root, &id);
+    let mut attempt: serde_yaml_ng::Value =
+        serde_yaml_ng::from_str(&fs::read_to_string(&file).unwrap()).unwrap();
+    attempt["data"]["worktree"] = worktree.to_str().unwrap().into();
+    attempt["data"]["store"] = root.to_str().unwrap().into();
+    fs::write(&file, serde_yaml_ng::to_string(&attempt).unwrap()).unwrap();
+    let config = root.join(".aep/config.toml");
+    let current = fs::read_to_string(&config).unwrap();
+    let pin = format!("cli_version = \"{}\"", aep_core::VERSION);
+    assert!(current.contains(&pin), "{current}");
+    fs::write(&config, current.replace(&pin, "cli_version = \"5.0.5\"")).unwrap();
+    git(root, &["add", "."]);
+    git(root, &["commit", "-qm", "a 5.0.5 project"]);
+
+    let message = refused(root, &["attempt", "clear-paths"], 4);
+    assert!(message.contains("Project pins CLI 5.0.5"), "{message}");
+
+    // Step 2: change the one line; nothing else needs to be committed first.
+    let pinned = fs::read_to_string(&config).unwrap();
+    fs::write(&config, pinned.replace("cli_version = \"5.0.5\"", &pin)).unwrap();
+    let plan = call(root, &["attempt", "clear-paths", "--dry-run"], 0);
+    assert_eq!(plan["cleared"][0]["removed"], json!(["worktree", "store"]));
+    call(root, &["attempt", "clear-paths"], 0);
+    let after = fs::read_to_string(&file).unwrap();
+    assert!(
+        !after.contains("worktree:") && !after.contains("store:"),
+        "{after}"
+    );
+    call(root, &["worktree", "inspect", "--attempt", &id], 0);
+}
+
 #[test]
 fn a_missing_worktree_names_the_branch_to_check_out() {
     let d = project(&["a"], "test -d src");

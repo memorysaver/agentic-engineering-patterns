@@ -28,7 +28,7 @@ This complete example defines a project check. Replace its argv with the project
 
 ```toml
 schema_version = 1
-cli_version = "5.0.3"
+cli_version = "5.1.0"
 skill_paths = []
 
 [stores]
