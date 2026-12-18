@@ -28,7 +28,7 @@ pub struct ProcessResult {
     pub timed_out: bool,
     pub cancelled: bool,
 }
-fn drain(mut reader: impl Read) -> (String, bool) {
+fn drain(mut reader: impl Read, limit: usize) -> (String, bool) {
     let mut output = vec![];
     let mut chunk = [0; 8192];
     let mut truncated = false;
@@ -36,7 +36,7 @@ fn drain(mut reader: impl Read) -> (String, bool) {
         match reader.read(&mut chunk) {
             Ok(0) | Err(_) => break,
             Ok(n) => {
-                let keep = n.min(65536 - output.len());
+                let keep = n.min(limit - output.len());
                 output.extend_from_slice(&chunk[..keep]);
                 truncated |= keep < n;
             }
@@ -60,6 +60,16 @@ pub fn execute_with(
     seconds: u64,
     env: &[(&str, &str)],
 ) -> Result<ProcessResult> {
+    execute_limited(argv, cwd, seconds, env, 65536)
+}
+/// Like [`execute_with`], keeping up to `limit` bytes of each output stream.
+pub fn execute_limited(
+    argv: &[String],
+    cwd: &Path,
+    seconds: u64,
+    env: &[(&str, &str)],
+    limit: usize,
+) -> Result<ProcessResult> {
     if argv.is_empty() || seconds == 0 {
         return Err(Error::input("Command and positive timeout are required"));
     }
@@ -78,8 +88,8 @@ pub fn execute_with(
     let mut child = cmd.spawn()?;
     let stdout = child.stdout.take().unwrap();
     let stderr = child.stderr.take().unwrap();
-    let out = std::thread::spawn(move || drain(stdout));
-    let err = std::thread::spawn(move || drain(stderr));
+    let out = std::thread::spawn(move || drain(stdout, limit));
+    let err = std::thread::spawn(move || drain(stderr, limit));
     let start = Instant::now();
     let mut timed_out = false;
     let mut cancelled = false;
@@ -800,7 +810,9 @@ pub fn verify(args: &Cli, s: &Store, snap: &Snapshot, command: &cli::Verify) -> 
         r.set("producer", plan.producer.clone());
         r.set("environment", c.environment.clone());
         r.set("started_at", now());
-        r.set("command", json!(c.command));
+        if !c.command.is_empty() {
+            r.set("command", json!(c.command));
+        }
         let missing: Vec<_> = c
             .env
             .iter()
@@ -810,6 +822,25 @@ pub fn verify(args: &Cli, s: &Store, snap: &Snapshot, command: &cli::Verify) -> 
             r.status = "blocked".into();
             r.set("missing_environment", json!(missing));
             failed = true;
+        } else if let Some(policy) = &c.provenance {
+            // Ask the CI service, not the candidate's worktree, whether this head passed.
+            let candidate = crate::provenance::Candidate {
+                story: &story.id,
+                attempt: &attempt.id,
+                check: &c.id,
+                head: &plan.head,
+                base: attempt.text("base").unwrap_or_default(),
+                fingerprint: &plan.fingerprint,
+            };
+            let seen = crate::provenance::observe(s, policy, &candidate, c.timeout_seconds);
+            r.status = seen.status.into();
+            failed |= r.status != "pass";
+            if let Some(provenance) = seen.provenance {
+                r.set("provenance", provenance);
+            }
+            if let Some(reason) = seen.reason {
+                r.set("provenance_error", reason);
+            }
         } else {
             // The exact candidate, so a check that confirms an external result (a CI
             // job, a deployment) can bind it to this head rather than to a branch name.
@@ -1662,6 +1693,42 @@ pub fn review(args: &Cli, s: &Store, snap: &Snapshot, command: &cli::Review) -> 
         }
     }
 }
+/// Evidence counts only with CI provenance when its check asks a CI service, or
+/// when policy requires provenance for its environment.
+fn provenance_ok(s: &Store, r: &Record) -> bool {
+    let check = r.text("check_id");
+    let needed = s
+        .config
+        .checks
+        .iter()
+        .any(|c| Some(c.id.as_str()) == check && c.provenance.is_some())
+        || r.text("environment").is_some_and(|env| {
+            s.config
+                .policy
+                .require_provenance_for
+                .iter()
+                .any(|e| e == env)
+        });
+    !needed || r.data.get("provenance").is_some_and(Value::is_object)
+}
+/// Asks the CI service again about one evidence record.
+pub fn verify_evidence(s: &Store, snap: &Snapshot, id: &str) -> Result<Outcome> {
+    let evidence = subject(snap, id, Kind::Evidence)?;
+    let base = evidence
+        .refs
+        .get(1)
+        .and_then(|a| snap.get(a).ok())
+        .and_then(|a| a.text("base"))
+        .unwrap_or_default()
+        .to_string();
+    let answer = crate::provenance::reverify(s, &evidence, &base)?;
+    let verified = answer["status"] == "verified";
+    let mut out = Outcome::ok(answer);
+    if !verified {
+        out.exit_code = 1;
+    }
+    Ok(out)
+}
 pub fn evidence_requirements(
     s: &Store,
     snap: &Snapshot,
@@ -1685,7 +1752,11 @@ pub fn evidence_requirements(
             })
             .max_by(|a, b| a.created_at.cmp(&b.created_at).then(a.id.cmp(&b.id)));
         match latest {
-            Some(r) if r.status == "pass" => evidence.push(r.id.clone()),
+            Some(r) if r.status == "pass" && provenance_ok(s, r) => evidence.push(r.id.clone()),
+            Some(r) if r.status == "pass" => missing.push(format!(
+                "Check {check} passed without CI provenance ({})",
+                r.id
+            )),
             _ => missing.push(format!("Missing current passing check {check}")),
         }
     }
@@ -1763,7 +1834,9 @@ pub fn evaluate_gate(args: &Cli, s: &Store, snap: &Snapshot, id: &str) -> Result
                         })
                         .max_by_key(|r| (&r.created_at, &r.id));
                     match latest {
-                        Some(r) if r.status == "pass" => evidence.push(r.id.clone()),
+                        Some(r) if r.status == "pass" && provenance_ok(s, r) => {
+                            evidence.push(r.id.clone())
+                        }
                         _ => missing.push(format!("{id}: missing gate check {check}")),
                     }
                 }
@@ -2320,9 +2393,29 @@ pub fn promote_release(
         if !["integrated", "released"].contains(&story.status.as_str()) {
             return Err(Error::blocked("Release contains an unintegrated story"));
         }
-        let (_, missing, _) = evidence_requirements(s, snap, &story)?;
+        let (_, missing, receipts) = evidence_requirements(s, snap, &story)?;
         if !missing.is_empty() {
             return Err(Error::blocked(missing.join("; ")));
+        }
+        // Release is where provenance is asked again: the CI service, not the
+        // record, has the last word on whether this exact commit passed.
+        for receipt in receipts.iter().filter_map(|e| snap.get(e).ok()) {
+            if receipt.kind != Kind::Evidence || !receipt.data.contains_key("provenance") {
+                continue;
+            }
+            let base = snap
+                .get(receipt.refs.get(1).map(String::as_str).unwrap_or_default())
+                .ok()
+                .and_then(|a| a.text("base"))
+                .unwrap_or_default()
+                .to_string();
+            let answer = crate::provenance::reverify(s, receipt, &base)?;
+            if answer["status"] != "verified" {
+                return Err(Error::blocked(format!(
+                    "{}: CI no longer confirms {}: {}",
+                    story.id, receipt.id, answer["differences"]
+                )));
+            }
         }
         members.push(
             json!({"story":story.id,"revision":story.revision(),"delivery":story.text("delivery")}),

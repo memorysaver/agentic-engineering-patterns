@@ -331,6 +331,8 @@ impl Default for Stores {
 #[serde(deny_unknown_fields)]
 pub struct Check {
     pub id: String,
+    /// Empty when `provenance` asks a CI service instead of running a command.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub command: Vec<String>,
     #[serde(default = "local_environment")]
     pub environment: String,
@@ -346,6 +348,114 @@ pub struct Check {
     pub env: Vec<String>,
     #[serde(default = "yes")]
     pub required: bool,
+    /// Ask a CI service whether this exact head passed, instead of running a command.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub provenance: Option<Provenance>,
+}
+/// Trusted policy for native CI provenance (#111). AEP reads it from the
+/// integration base, never from the candidate, and it is part of the
+/// verification fingerprint: changing it requires fresh evidence.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Provenance {
+    /// `github`, `gitlab`, or `command` for a project verifier.
+    pub provider: String,
+    /// A self-managed host; github.com or gitlab.com when omitted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub host: Option<String>,
+    /// `owner/name` on GitHub, the project path on GitLab.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub repository: String,
+    /// GitHub: the workflow file, for example `.github/workflows/ci.yml`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub workflow: Option<String>,
+    /// GitLab: the CI configuration file; `.gitlab-ci.yml` when omitted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub config: Option<String>,
+    /// The job that must have succeeded.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub job: String,
+    /// GitHub run events or GitLab pipeline sources to accept; any when empty.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub events: Vec<String>,
+    /// More paths the candidate must not change, beyond the provider's CI configuration.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub protect: Vec<String>,
+    /// `command` provider: the verifier, run from the integration checkout.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub verifier: Vec<String>,
+}
+impl Provenance {
+    pub fn gitlab_config(&self) -> &str {
+        self.config.as_deref().unwrap_or(".gitlab-ci.yml")
+    }
+    /// Problems with this policy, empty when it is usable.
+    pub fn problems(&self) -> Vec<String> {
+        let mut out = vec![];
+        let host_ok = self.host.as_deref().is_none_or(|h| {
+            !h.is_empty()
+                && h.chars()
+                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | ':'))
+        });
+        if !host_ok {
+            out.push("host must be a bare host name".to_string());
+        }
+        for p in &self.protect {
+            if normalize_scope(p).is_none() {
+                out.push(format!("invalid protect path {p}"));
+            }
+        }
+        let repo_ok = !self.repository.is_empty()
+            && self.repository.contains('/')
+            && self
+                .repository
+                .split('/')
+                .all(|part| !part.is_empty() && part != "." && part != "..")
+            && self
+                .repository
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '/' | '.' | '-' | '_'));
+        let job_ok = !self.job.trim().is_empty();
+        match self.provider.as_str() {
+            "github" => {
+                if !repo_ok {
+                    out.push("repository must be owner/name".into());
+                }
+                if !self.workflow.as_deref().is_some_and(|w| {
+                    w.starts_with(".github/workflows/") && normalize_scope(w).is_some()
+                }) {
+                    out.push("workflow must be a file under .github/workflows/".into());
+                }
+                if !job_ok {
+                    out.push("job is required".into());
+                }
+                if self.config.is_some() || !self.verifier.is_empty() {
+                    out.push("config and verifier are not GitHub settings".into());
+                }
+            }
+            "gitlab" => {
+                if !repo_ok {
+                    out.push("repository must be the project path".into());
+                }
+                if normalize_scope(self.gitlab_config()).is_none() {
+                    out.push("config must be a relative path".into());
+                }
+                if !job_ok {
+                    out.push("job is required".into());
+                }
+                if self.workflow.is_some() || !self.verifier.is_empty() {
+                    out.push("workflow and verifier are not GitLab settings".into());
+                }
+            }
+            "command" => {
+                if self.verifier.first().is_none_or(|v| v.is_empty()) {
+                    out.push("verifier is required".into());
+                }
+            }
+            other => out.push(format!("unknown provider {other}")),
+        }
+        out
+    }
 }
 fn local_environment() -> String {
     "local".into()
@@ -366,6 +476,9 @@ pub struct Policy {
     pub independent_review: bool,
     pub required_checks: Vec<String>,
     pub protected_paths: Vec<String>,
+    /// Environments whose evidence counts only with verified CI provenance.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub require_provenance_for: Vec<String>,
 }
 impl Default for Policy {
     fn default() -> Self {
@@ -374,6 +487,7 @@ impl Default for Policy {
             independent_review: false,
             required_checks: vec![],
             protected_paths: vec![".aep/".into(), "project-rules/".into(), ".github/".into()],
+            require_provenance_for: vec![],
         }
     }
 }
@@ -515,6 +629,29 @@ pub fn local_paths(r: &Record) -> Vec<String> {
     }
     out.into_iter().collect()
 }
+/// Configuration that is valid but will not do what it seems to ask.
+pub fn config_advisories(config: &Config) -> Vec<Diagnostic> {
+    config
+        .policy
+        .require_provenance_for
+        .iter()
+        .filter(|env| {
+            !config
+                .checks
+                .iter()
+                .any(|c| &c.environment == *env && c.provenance.is_some())
+        })
+        .map(|env| {
+            Diagnostic::warning(
+                "provenance_unavailable",
+                None,
+                format!(
+                    "Evidence for environment {env} must carry CI provenance, but no check with that environment declares provenance"
+                ),
+            )
+        })
+        .collect()
+}
 pub fn advisories(records: &[Record]) -> Vec<Diagnostic> {
     let mut out = vec![];
     for r in records {
@@ -575,15 +712,36 @@ pub fn validate(records: &[Record], config: &Config) -> Vec<Diagnostic> {
         ));
     }
     for c in &config.checks {
-        if !valid_id(&c.id)
-            || c.command.is_empty()
-            || c.command[0].is_empty()
-            || c.timeout_seconds == 0
-        {
+        let runnable = match &c.provenance {
+            Some(_) => c.command.is_empty(),
+            None => c.command.first().is_some_and(|a| !a.is_empty()),
+        };
+        if !valid_id(&c.id) || !runnable || c.timeout_seconds == 0 {
             out.push(Diagnostic::error(
                 "check_config",
                 None,
-                format!("Invalid check {}", c.id),
+                format!(
+                    "Invalid check {}: set either a command or provenance, with a positive timeout",
+                    c.id
+                ),
+            ));
+        }
+        if let Some(p) = &c.provenance {
+            for problem in p.problems() {
+                out.push(Diagnostic::error(
+                    "check_config",
+                    None,
+                    format!("Check {} provenance: {problem}", c.id),
+                ));
+            }
+        }
+    }
+    for env in &config.policy.require_provenance_for {
+        if env.trim().is_empty() || env == "local" {
+            out.push(Diagnostic::error(
+                "check_config",
+                None,
+                "require_provenance_for names nonlocal environments",
             ));
         }
     }

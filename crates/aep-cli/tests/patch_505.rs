@@ -93,6 +93,7 @@ fn project(names: &[&str], check: &str) -> tempfile::TempDir {
         paths: vec![],
         env: vec![],
         required: true,
+        provenance: None,
     });
     settings.policy.max_parallel = 4;
     fs::write(config, toml::to_string_pretty(&settings).unwrap()).unwrap();

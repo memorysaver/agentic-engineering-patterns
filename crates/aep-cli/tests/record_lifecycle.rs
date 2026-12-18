@@ -98,6 +98,7 @@ fn setup() -> tempfile::TempDir {
         paths: vec![],
         env: vec![],
         required: true,
+        provenance: None,
     });
     fs::write(config, toml::to_string_pretty(&settings).unwrap()).unwrap();
     d
