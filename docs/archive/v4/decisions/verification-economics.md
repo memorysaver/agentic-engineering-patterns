@@ -28,14 +28,12 @@ judging content stays judgment.
 > integration, the `live_policy`-aware preflight, the referee-asset rule, and the typed recipe
 > artifact.
 
-> **Sourcing note:** Sourced from the 2026-07-16 cross-repo research session over Project D (story
-> D-189, `openspec/changes/archive/2026-07-15-D-189/`, and
-> `skills/e2e-test/results/2026-07-16-d-189-current-position.md`) and project-b (Layer 31,
-> `.dev-workflow/autopilot-status.md`, `.dev-workflow/dogfood-l31-006.md`, lessons
-> `l31-006`/`l31-014`), plus the framing that in the RLVR era stronger generator models make
+> **Sourcing note:** Sourced from a 2026-07-16 cross-repo research session over two downstream
+> consumers (one story's verification lifecycle in one, and one layer's autopilot status, dogfood
+> reports and lessons in the other; neither is published), plus the framing that in the RLVR era stronger generator models make
 > LLM-judged verification simultaneously more expensive and more gameable — so verification must
 > scale through deterministic gates and real-environment evidence, not through more judge rounds.
-> Project D's concrete machinery (its Terra evaluator profile, shell-use PTY driver, ledger-equality
+> That consumer's concrete machinery (its evaluator profile, terminal journey driver, ledger-equality
 > oracle) stays downstream; what upstreams here is the taxonomy, the tier model, the accounting
 > schema, and the placement rules.
 
@@ -45,33 +43,33 @@ judging content stays judgment.
 
 Both v2.5.0 consumers now spend the majority of their loop on verification and process:
 
-- **project-b:** of the last 100 commits, **16 are feature-bearing PR merges; 84 are
-  dispatch/design/prove/complete/archive/lessons overhead** (≈1:5.3). Layer 31's 14 stories all
+- **The first consumer:** of the last 100 commits, **16 are feature-bearing PR merges; 84 are
+  dispatch/design/prove/complete/archive/lessons overhead** (≈1:5.3). One layer's 14 stories all
   merged within three days — then the layer halted at autopilot tick 444 with **zero further product
   advance**: the mandatory post-deploy production dogfood failed on an **environment
-  precondition** (prod secrets absent from CI, Wrangler OAuth bound to the wrong Cloudflare
+  precondition** (prod secrets absent from CI, deploy auth bound to the wrong hosting
   account). The loop's only failure path routed this ops problem into **two code-fix recovery
   stories**, each of which exhausted **all five** independent evaluation rounds and still failed
   (final rounds 2.79 and 3.28 of 5), pausing the loop for human redesign. Ten evaluation rounds were
   spent repairing a problem no evaluation round could fix. (The incident also carried a genuine
-  product component — a tracked literal-password fallback in four dogfood scripts, and deploy config
-  that never wired the fixture binding — which is exactly why the taxonomy below is per-finding, not
+  product component — defects in tracked dogfood scripts and deploy config that never wired the
+  fixture binding — which is exactly why the taxonomy below is per-finding, not
   per-incident.) Verification cost is uninstrumented there (`stats.total_cost_usd: 0` after 444
   ticks).
-- **project-b's merge gate is a perfect-score gate:** a lesson (`l31-014`) ratcheted the threshold to
+- **The first consumer's merge gate is a perfect-score gate:** a lesson ratcheted the threshold to
   _"the independent evaluator must return exactly 5.00/5.00 with zero findings before PR/merge."_
   Upstream AEP requires only "no blocking findings remaining"
   (`gen-eval/SKILL.md` → Step 5). The perfect-score variant is what Goodhart's law predicts: it
   forces either endless repair rounds (observed) or evaluator gaming (the RLVR failure mode).
-- **Project D:** story D-189 — a cockpit _display-positioning_ story — consumed **two formal
-  evaluator rounds at the most expensive profile available (`gpt-5.6-terra @ xhigh`), two full-suite
-  runs (~13 minutes each), six PTY journey scenarios, an actual-checkout dogfood, and a verification
+- **The second consumer:** one small UI-positioning story consumed **two formal
+  evaluator rounds at the most expensive profile available (`xhigh`), two full-suite
+  runs (~13 minutes each), six terminal journey scenarios, an actual-checkout dogfood, and a verification
   ledger**. Of its 28 commits, 8 are feature commits; test code (+2,461 lines) is **1.56×** its
   feature code (+1,581). Repo-wide, ~22% of the last 100 commits are feature commits, and the
   verification corpus (29 layer-gate evidence docs, 21 e2e result docs, 37 retrospectives, 114
   execution records) grows monotonically — nothing ever retires a verification asset.
 - **Both repos sit on v2.5.0**, so neither consumes the v2.7.0 typed-gate/convergence improvements —
-  Project D authored them — nor v3.0.0's −37.7% front-tier token footprint.
+  the second consumer authored them — nor v3.0.0's −37.7% front-tier token footprint.
 
 Four structural defects explain the numbers:
 
@@ -170,9 +168,9 @@ anything without qualifying evidence defaults to `product-defect`:
 **Ownership check (dual-class incidents).** When a refused precondition is created or managed by
 artifacts _in this repo_ (deploy config, IaC, wrangler bindings, seed scripts), the ops checklist is
 paired with a `product-defect` finding for the wiring — otherwise the ops path becomes a way to mask
-product defects behind hand-repair. project-b's secret incident is the worked case: the missing GitHub
+product defects behind hand-repair. The first consumer's secret incident is the worked case: the missing CI
 secret was `environment`; the deploy config that silently omitted the fixture binding and the
-tracked literal-password fallback were `product-defect` findings discovered by the same probe.
+tracked dogfood-script defect were `product-defect` findings discovered by the same probe.
 
 **Typed carriers, per surface** (a taxonomy that lives only in prose is the drift class this repo
 already documented):
@@ -192,8 +190,8 @@ already documented):
   `product-defect`; `timeout` / `context_overflow` → `harness-flake`; `merge_conflict` → sequencing
   → `/aep-dispatch`.
 
-**The environment preflight gate.** Probes split into two sets, because half of project-b's L31
-failure was knowable before any merge:
+**The environment preflight gate.** Probes split into two sets, because half of the first consumer's
+layer failure was knowable before any merge:
 
 - **Deploy-independent probes** — required secret _names_ present in CI config, expected account
   fingerprint recorded vs. actual auth identity, env-var names wired in deploy config. These run
@@ -314,8 +312,8 @@ thresholds, never drop a derived preset's hard-floor dimensions — the same
 tamper-resistance rule as the tier binding. Per tier: `light` scores no dimensions (self-review);
 `standard` runs the derived preset; `deep` runs it with no de-weighted dimensions — and, where more
 than one model family is available, **`deep`-tier evaluation prefers a different model family from
-the generator**: cross-family judging reduces correlated generator/judge blind spots (Project D's
-`gpt-5.6-terra`-judging-Claude-output split is the downstream prior art). The framework's
+the generator**: cross-family judging reduces correlated generator/judge blind spots (the second consumer's
+other-family-judging-Claude-output split is the downstream prior art). The framework's
 existing advice — _"weight dimensions toward areas where the model falls short"_ — becomes
 data-driven through the accounting below: findings and escapes are attributable per dimension, so
 calibration can propose re-weighting from evidence instead of intuition.
@@ -363,7 +361,7 @@ light` instead of carrying its own eval-loop toggle, collapsing the repo's three
 - **Threshold semantics (all tiers):** PASS means **zero blocking findings** against the
   hard-failure thresholds (`gen-eval/references/scoring-framework.md:107`). A perfect aggregate
   score is **never** a gate condition — perfect-score gates train evaluator-gaming and block
-  convergence (project-b's 5.00/5.00 rule is the counterexample).
+  convergence (the first consumer's 5.00/5.00 rule is the counterexample).
 - The existing round protocol (`gen-eval/references/eval-protocol.md:116`, `max_rounds` default 5)
   becomes tier-derived; `/aep-build` Phase 5's "max 5" (`build/SKILL.md:126`) reads the tier from
   the brief.
@@ -374,7 +372,7 @@ light` instead of carrying its own eval-loop toggle, collapsing the repo's three
 fields split into a **mandatory file-derivable floor** — every field marked `MUST` below is
 computable from artifacts the workflow already writes, and an implementation that leaves them null
 has not implemented this design — and best-effort fields that stay nullable. The motivating
-evidence is the warning: project-b ran 444 ticks with `total_cost_usd: 0`; a calibration loop built
+evidence is the warning: the first consumer ran 444 ticks with `total_cost_usd: 0`; a calibration loop built
 on optional sensors starves.
 
 ```yaml
@@ -426,7 +424,7 @@ Consumers close the loop:
   instrumented layer runs with no box and only records; its observed actuals plus a human-chosen
   margin become the next layer's expected values. When actuals overrun the box, `/aep-wrap`
   surfaces a **scope-vs-verification tradeoff to the human** at the layer-advance gate — the loop
-  asks, it does not silently grind. (project-b's tick-444 halt is the degenerate form of this
+  asks, it does not silently grind. (the first consumer's tick-444 halt is the degenerate form of this
   question, asked ten rounds too late.)
 
 ### 4. Regression replay moves from story to layer granularity
@@ -442,7 +440,7 @@ Consumers close the loop:
   prior-layer replay stays here, once per layer. For large layers, a **mid-layer full-replay
   checkpoint every k stories** keeps gate-time bisects tractable — and k is **derived, not an
   unguided planning judgment**: default `k = min(5, ⌈N/3⌉)` for a layer of N stories, overridable
-  by the human (project-b's L31 had 14 stories — the default gives k=5, bounding defect lifetime to
+  by the human (the first consumer's halted layer had 14 stories — the default gives k=5, bounding defect lifetime to
   5 merges).
 - **The honest tradeoff:** executions drop from O(layers × stories) to O(stories + layers), but a
   cross-cutting regression a story's diff does not intersect now lives until the next checkpoint or
@@ -462,7 +460,7 @@ generator cannot modify**:
    after first authoring, and `policy.md` edits outside a scaffold run);
 2. journey execution performed by `/aep-wrap` (executes-never-authors — existing canon);
 3. **read-only golden fixtures with a ledger-equality oracle** — fixture trees the generator's
-   workspace cannot write, verified by before/after equality of durable state (Project D's
+   workspace cannot write, verified by before/after equality of durable state (the second consumer's
    fixture-repo + SHA-256 ledger comparison is the proven downstream shape; screenshots stay
    diagnostic, never a pass condition);
 4. production telemetry ingested by `/aep-watch`.
@@ -482,7 +480,7 @@ Additionally:
   mandates for subagent results.
 - **`policy.md` gains a `live_policy` decision** for cost-bearing dogfoods (live model calls, quota-
   or fee-metered targets): `every_gate | milestone_gates_only | none`, with the milestone list named
-  in the policy — the value set matches the proven downstream shape (Project D's
+  in the policy — the value set matches the proven downstream shape (the second consumer's
   `live_policy: milestone_gates_only`, which moves from `topology.routing.dogfood` to `policy.md` on
   re-pin; `policy.md` already canonically owns tiers/target/timing). Non-milestone gates use
   zero-cost render smokes / scripted tiers, and — per § Design 1 — their preflight does not probe
@@ -493,8 +491,8 @@ Additionally:
 ## What upstream changes now (v3.1.0 / v3.2.0) vs future
 
 **The two halves of this design carry unequal evidence and get unequal commitment.** The
-taxonomy + preflight + replay half is proven by incident — it neutralizes project-b's L31 failure end
-to end. The tiers + recipes + calibration half is extrapolated from one story (D-189) and
+taxonomy + preflight + replay half is proven by incident — it neutralizes the first consumer's layer failure end
+to end. The tiers + recipes + calibration half is extrapolated from one story and
 carries most of the prose surface. They therefore ship in two releases: **v3.1.0** = items marked
 (3.1) below — taxonomy carriers, preflight, deterministic security gates, replay move,
 evaluator-independence fixes, and the accounting **instrumentation** (record-only, so the field
@@ -608,8 +606,8 @@ required schema fields:
   tiers prove out.
 - Any AEP-shipped verifier runtime, verifier-model training loop, or cost-optimal scheduler. AEP
   stays prose; the probes and gates belong to the project.
-- Rewriting `/aep-validate`'s protocol checker (its known prose drift is tracked separately in the
-  [v2.5→v3 compatibility audit](../audits/2026-07-15-project-b-v2.5.0-to-v3.0.0-compatibility.md)).
+- Rewriting `/aep-validate`'s protocol checker (its known prose drift was tracked separately in a
+  downstream v2.5→v3 compatibility audit, not published).
 
 ---
 
@@ -640,7 +638,7 @@ sets a tier by hand.
 
 **Consumer adoption step (mid-layer re-pins):** a consumer re-pinning with open failed/blocked gate
 records runs a **one-time reclassification pass before any dispatch** — existing failure records are
-re-labeled under the taxonomy (project-b's L31 `prod_dogfood: FAIL` becomes `environment` + ops
+re-labeled under the taxonomy (the first consumer's `prod_dogfood: FAIL` becomes `environment` + ops
 checklist), and acceptance criteria authored solely by misrouted recovery stories are re-sliced out
 of the coverage denominator via `/aep-reflect` (`scope`), so a poisoned gate can reach `passed` once
 the environment is actually repaired.
@@ -681,14 +679,14 @@ tier-economics changes are canaried separately, one release apart.
 
 ## Worked examples
 
-**project-b L31, replayed under this design.** The deploy-independent preflight runs pre-merge on the
-first L31 story: `REFUSING [dogfood-secret-absent:PROJECT_B_E2E_FIXTURE_SECRET]` (the GitHub secret
+**The first consumer's halted layer, replayed under this design.** The deploy-independent preflight runs pre-merge on the
+layer's first story: `REFUSING [dogfood-secret-absent:<E2E_FIXTURE_SECRET>]` (the CI secret
 name was checkable without any deploy) — the ops checklist surfaces days before the gate. Whatever
 slips through, the gate-time target-bound preflight refuses with
-`REFUSING [auth-identity-mismatch:account …d422b ≠ …88e6]` before any scenario spend. Classification
+`REFUSING [auth-identity-mismatch:account <expected> ≠ <actual>]` before any scenario spend. Classification
 is `environment` by construction; the ownership check pairs it with `product-defect` findings for
 the unwired deploy binding — filed as an ordinary story, not spun into recovery loops. The tracked
-literal-password fallback never even reaches that path: the inner-loop **secret scan** catches it
+dogfood-script defect never even reaches that path: the inner-loop **secret scan** catches it
 pre-merge as a typed gate, on the first story that committed it. **Zero journey scenarios wasted, zero evaluation rounds, no
 misclassified recovery stories.** The loop still pauses on the human ops checklist — environment
 repair is genuinely human work — but it pauses **immediately, cheaply, and correctly labeled**, with
@@ -696,18 +694,18 @@ the gate re-probing on each tick so repair auto-resumes; the actual history (two
 ten exhausted rounds, a layer stuck at 68/75 on criteria the recovery itself authored) is the cost
 of routing an environment failure through product-defect machinery.
 
-**D-189, replayed under the derivation.** Provisional: multi-module `files_affected`, contract
+**The second consumer's UI-positioning story, replayed under the derivation.** Provisional: multi-module `files_affected`, contract
 obligations, not a walking-skeleton layer, no `sensitive_paths` match → `standard`. Binding: the
 merged diff stays inside declared scope → `standard` holds. Round 1 caught two real findings; the
 fixes landed; round 2 passed with zero blocking findings — exactly `standard`'s one
 fix-and-reverify cycle, so the catch quality is unchanged. What the tier removes: the second
 full-suite run (~13 minutes; the land verify already runs the suite on merged main) and the
-top-shelf evaluator profile for a display-positioning story. The PTY journey and ledger-equality
+top-shelf evaluator profile for a UI-positioning story. The terminal journey and ledger-equality
 dogfood stay: they are the tamper-evident half of the gate. (An integration-gate story like
-project-b's L31-006 also derives `standard` — and that is safe **because the layer gate's depth is
+the first consumer's dogfood story also derives `standard` — and that is safe **because the layer gate's depth is
 wrap-owned**, not a property of the story's tier.)
 
-**Project D's `live_policy: milestone_gates_only`** (live-model dogfoods only at the L2/L4/L6 milestone
+**The second consumer's `live_policy: milestone_gates_only`** (live-model dogfoods only at a few milestone
 gates; zero-quota render smokes elsewhere) is the proven downstream shape of the `live_policy`
 decision this proposal adds to `policy.md` — evidence that pricing the expensive half of dogfood
 per-gate, instead of running it uniformly, holds up across 20+ layers of real use. Its SKIP-not-FAIL
@@ -781,21 +779,16 @@ but its score must control the loop _economically_, not just mechanically.
 
 ## References
 
-- `project-d/openspec/changes/archive/2026-07-15-D-189/` (`tasks.md`, `execution/eval.yaml`) and
-  `project-d/skills/e2e-test/results/2026-07-16-d-189-current-position.md` — the D-189 verification
-  lifecycle and the ledger-equality oracle.
-- `project-b/.dev-workflow/autopilot-status.md`, `project-b/.dev-workflow/dogfood-l31-006.md` and
-  `…/dogfood-l31-006/02-auth-recovery-audit.md`, `project-b/lessons-learned/l31-014-…md` — the L31
-  halt, the environment misrouting, the dual-class product findings, and the perfect-score ratchet.
-- `project-d/product-context.yaml` → `topology.routing.dogfood.live_policy: milestone_gates_only` and
-  `project-d/skills/e2e-test/tool-selection.md` (SKIP-not-FAIL degrade) — the downstream prior art for
+- Downstream evidence (not published): one story's verification lifecycle and ledger-equality
+  oracle in the second consumer; the first consumer's layer halt, environment misrouting, dual-class
+  product findings and perfect-score ratchet; and the second consumer's `live_policy:
+  milestone_gates_only` routing and SKIP-not-FAIL degrade — the downstream prior art for
   `live_policy` and the REFUSED/SKIP distinction.
 - [deterministic-orchestration.md](deterministic-orchestration.md) — the mechanical/judgment split
   and typed-gate pattern this document extends to verification routing, depth, and accounting.
 - [build-convergence-pipeline.md](build-convergence-pipeline.md) — the execution-record gather this
   document's `verification:` block rides on.
-- [2026-07-15 project-b compatibility audit](../audits/2026-07-15-project-b-v2.5.0-to-v3.0.0-compatibility.md)
-  and the [v3.0.0 migration guide](../aep-v3.0.0-migration-guide.md) — the v2.5→v3 baseline both
+- The [v3.0.0 migration guide](../aep-v3.0.0-migration-guide.md) — the v2.5→v3 baseline both
   consumers cross before any of this lands downstream.
 - Affected skills: `/aep-gen-eval`, `/aep-build`, `/aep-wrap`, `/aep-dispatch`, `/aep-reflect`,
   `/aep-watch`, `/aep-autopilot`, `/aep-launch`, `/aep-design`, `/aep-e2e-skill-scaffolding`,

@@ -192,7 +192,7 @@ Import existing main specs as the current baseline and carry forward active chan
 
 ## 7. Memory and self-learning
 
-The selected `~/idea` research distinguishes project execution authority from long-term recall, and raw diagnostic evidence from distilled reusable guidance. This proposal adopts those distinctions; it does not claim that the older local research snapshots establish current downstream behavior.
+Earlier private research (not published) distinguishes project execution authority from long-term recall, and raw diagnostic evidence from distilled reusable guidance. This proposal adopts those distinctions; it does not claim that the older local research snapshots establish current downstream behavior.
 
 Primary-source checks support a restrained approach:
 

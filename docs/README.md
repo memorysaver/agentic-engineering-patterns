@@ -16,7 +16,6 @@
 - [Preview adoption and v4/v5 coexistence](decisions/aep-v5-preview-adoption.md)
 - [Migration cleanliness and projects new to AEP](decisions/aep-v5-migration-cleanliness.md)
 - [Install with npm from a GitHub tag (5.0.2)](decisions/aep-v5-npm-install.md)
-- [Downstream pilots and live migrations](audits/2026-09-10-aep-v5-downstream-pilots.md), [lessons](lessons/)
 - [Changelog](../CHANGELOG.md)
 
 ## Where new documents go
@@ -30,7 +29,7 @@ Rules for organizing documentation in this directory.
 | **Decisions**  | `decisions/`  | ADRs, post-mortems, improvement proposals that change AEP itself                                      | Descriptive slug (`aep-v5-human-cli.md`)                        |
 | **Workflow**   | `workflow/`   | How AEP patterns work — process docs, not decisions about them                                        | Descriptive slug (`aep-v5-cli.md`)                              |
 | **Tech-stack** | `tech-stack/` | Technology-specific gotchas, deployment patterns, library quirks                                      | `<technology>-<topic>.md` (`rust-keyring-platform-features.md`) |
-| **Lessons**    | `lessons/`    | Date-prefixed observations from downstream project runs                                               | `YYYY-MM-DD-<project>-<context>.md`                             |
+| **Lessons**    | `lessons/`    | Date-prefixed observations from AEP's own or public runs; private downstream runs stay out            | `YYYY-MM-DD-<context>.md`                                       |
 | **Plans**      | `plans/`      | Implementation plans                                                                                  | `YYYY-MM-DD-<topic>.md`                                         |
 | **Research**   | `research/`   | Exploratory studies, source reviews, and gap analyses before a decision or implementation plan exists | Descriptive slug (`<topic>.md`)                                  |
 | **Audits**     | `audits/`     | Point-in-time compatibility and implementation evidence for a specific downstream or release          | `YYYY-MM-DD-<scope>.md`                                         |
@@ -39,7 +38,7 @@ Rules for organizing documentation in this directory.
 
 ## Key Distinctions
 
-- **Lessons** = raw observations from running builds in downstream projects. They capture what happened, not what to change.
+- **Lessons** = raw observations from running builds. They capture what happened, not what to change. Observations from private downstream projects stay in those projects; only the generic finding, without project details, is written here as a decision or audit.
 - **Decisions** = reasoned changes to AEP itself. They explain why a pattern changed and what was decided.
 - **Tech-stack** = reusable technical knowledge that applies across projects. Not tied to a specific build run.
 - **Workflow** = how AEP patterns work day-to-day. Reference material for understanding the system.
@@ -53,7 +52,7 @@ Documents from the skill-bundle releases (v1 to v4.1) live in [`archive/v4/`](ar
 
 When adding new documentation, ask:
 
-1. **"Did this come from a specific build run?"** → `lessons/` (date-prefix it)
+1. **"Did this come from a specific build run?"** → `lessons/` (date-prefix it) if the project is public; otherwise keep it in that project and write only the generic finding here
 2. **"Is this a technology gotcha that applies to any project?"** → `tech-stack/`
 3. **"Does this change how AEP works?"** → `decisions/`
 4. **"Does this explain an existing AEP pattern?"** → `workflow/`
