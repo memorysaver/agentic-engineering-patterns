@@ -239,7 +239,7 @@ pub fn run(args: &Cli) -> Result<Outcome> {
         ),
         Command::Verify { command } => workflow::verify(args, &s, &snap, command),
         Command::Dispatch { command } => workflow::dispatch(args, &s, &snap, command),
-        Command::Worktree { command } => workflow::worktree(&s, &snap, command),
+        Command::Worktree { command } => workflow::worktree(args, &s, &snap, command),
         Command::Attempt { command } => workflow::attempt(args, &s, &snap, command),
         Command::Review { command } => workflow::review(args, &s, &snap, command),
         Command::Deliver { command } => workflow::deliver(args, &s, &snap, command),

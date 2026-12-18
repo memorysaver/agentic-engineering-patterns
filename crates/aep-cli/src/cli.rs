@@ -351,10 +351,18 @@ pub enum Dispatch {
 }
 #[derive(Debug, Subcommand)]
 pub enum Worktree {
-    /// Inspect the recorded worktree and current Git state.
+    /// Inspect the attempt's worktree (the checkout that has its branch) and current Git state.
     Inspect {
         #[arg(long)]
         attempt: String,
+    },
+    /// Create the attempt's worktree when this clone has none; prints the launch request.
+    Create {
+        #[arg(long)]
+        attempt: String,
+        /// Where to create it; defaults to .aep/worktrees/<attempt> in the store.
+        #[arg(long)]
+        path: Option<PathBuf>,
     },
 }
 #[derive(Debug, Subcommand)]

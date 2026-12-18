@@ -17,6 +17,6 @@ Once `aep migrate verify` passes and the migration is committed, remove the inst
 
 Commit the coherent migration after context and checks work. Git revert or selective restore supplies recovery; returning to a legacy workflow after native work requires an explicit handoff of new facts. Use `aep recover` for interrupted CLI file transactions.
 
-An imported completion remains unverified. Inspect code/Git evidence, then use `aep story reconcile <id> --commit <sha> --by <actor>` to record an attributed integration claim and worktree for current validation. Configure and execute current checks and any required review before evaluating covering gates.
+An imported completion remains unverified. Inspect code/Git evidence, then use `aep story reconcile <id> --commit <sha> --by <actor>` to record an attributed integration claim; `aep verify run` creates the worktree at that commit when current validation runs. Configure and execute current checks and any required review before evaluating covering gates.
 
 A native story can also be completed outside AEP, for example by a hand-made commit on the integration branch. Read the code first, then record it with `aep story reconcile <id> --commit <sha> --by <actor> --outside-aep`. The commit must be in the integration history and change the story's paths, the story must be pending or ready with no active attempt, and its changes must be accepted. The receipt records an attributed inspection; validate it like an imported completion.

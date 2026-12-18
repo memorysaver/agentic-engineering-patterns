@@ -138,7 +138,18 @@ fn prepared_with(root: &Path, extra: impl Fn(&Path)) -> String {
         0,
     );
     let id: String = data["attempt"]["record"]["id"].as_str().unwrap().into();
-    let path = PathBuf::from(data["worktree"].as_str().unwrap());
+    // The worktree is created when work starts (#116).
+    let created = call(
+        root,
+        &[
+            "worktree",
+            "create",
+            "--attempt",
+            data["attempt"]["record"]["id"].as_str().unwrap(),
+        ],
+        0,
+    );
+    let path = PathBuf::from(created["worktree"].as_str().unwrap());
     write(&path, "src/result.txt", "result\n");
     git(&path, &["add", "."]);
     git(&path, &["commit", "-qm", "implement result"]);
@@ -804,7 +815,18 @@ fn changelog_follows_the_latest_integration_of_a_story_reopened_twice() {
         ],
         0,
     );
-    let path = PathBuf::from(data["worktree"].as_str().unwrap());
+    // The worktree is created when work starts (#116).
+    let created = call(
+        root,
+        &[
+            "worktree",
+            "create",
+            "--attempt",
+            data["attempt"]["record"]["id"].as_str().unwrap(),
+        ],
+        0,
+    );
+    let path = PathBuf::from(created["worktree"].as_str().unwrap());
     write(&path, "src/result.txt", "result, again\n");
     git(&path, &["add", "."]);
     git(&path, &["commit", "-qm", "implement result again"]);

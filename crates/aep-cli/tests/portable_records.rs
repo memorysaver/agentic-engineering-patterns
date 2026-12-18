@@ -1,6 +1,7 @@
 //! 5.1: attempt records carry no machine-local path (#115). A worktree is the
 //! checkout that has the attempt's branch; paths written by 5.0.x still resolve
-//! and are removed only by `aep attempt clear-paths`.
+//! and are removed only by `aep attempt clear-paths`. Worktrees are created when
+//! work needs them, not when work is claimed or reconciled (#116).
 use serde_json::{Value, json};
 use std::{
     fs,
@@ -278,4 +279,149 @@ fn a_missing_worktree_names_the_branch_to_check_out() {
     let message = refused(root, &["worktree", "inspect", "--attempt", &id], 3);
     assert!(message.contains(&format!("aep/S-a-{id}")), "{message}");
     assert!(message.contains("aep worktree create"), "{message}");
+}
+
+fn has_branch(root: &Path, branch: &str) -> bool {
+    Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args([
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            &format!("refs/heads/{branch}"),
+        ])
+        .output()
+        .unwrap()
+        .status
+        .success()
+}
+fn worktree_count(root: &Path) -> usize {
+    git(root, &["worktree", "list", "--porcelain"])
+        .lines()
+        .filter(|l| l.starts_with("worktree "))
+        .count()
+}
+
+#[test]
+fn a_claim_creates_its_worktree_only_when_work_starts() {
+    let d = project(&["a"], "test -d src");
+    let root = d.path();
+    let start = [
+        "dispatch", "start", "--story", "S-a", "--base", "HEAD", "--owner", "builder",
+    ];
+
+    // A claim that is cancelled before work starts leaves no worktree or branch.
+    let claimed = call(root, &start, 0);
+    assert!(claimed["worktree"].is_null(), "{claimed}");
+    let id = claimed["attempt"]["record"]["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let branch = claimed["branch"].as_str().unwrap().to_string();
+    assert!(
+        claimed["next"]
+            .as_str()
+            .unwrap()
+            .contains("aep worktree create")
+    );
+    assert_eq!(worktree_count(root), 1);
+    assert!(!has_branch(root, &branch));
+    call(
+        root,
+        &["attempt", "record", &id, "--status", "cancelled"],
+        0,
+    );
+    assert_eq!(worktree_count(root), 1);
+    assert!(!has_branch(root, &branch));
+    let message = refused(root, &["worktree", "create", "--attempt", &id], 3);
+    assert!(message.contains("cancelled"), "{message}");
+
+    git(root, &["add", "."]);
+    git(root, &["commit", "-qm", "cancel the claim"]);
+
+    // Starting work creates it once, at the recorded base.
+    let claimed = call(root, &start, 0);
+    let id = claimed["attempt"]["record"]["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let plan = call(
+        root,
+        &["--dry-run", "worktree", "create", "--attempt", &id],
+        0,
+    );
+    assert_eq!(plan["created"], true, "{plan}");
+    assert_eq!(worktree_count(root), 1);
+    let created = call(root, &["worktree", "create", "--attempt", &id], 0);
+    assert_eq!(created["created"], true, "{created}");
+    let path = PathBuf::from(created["worktree"].as_str().unwrap());
+    assert!(path.ends_with(format!(".aep/worktrees/{id}")), "{created}");
+    assert_eq!(created["launch_request"]["cwd"], created["worktree"]);
+    assert_eq!(
+        git(&path, &["rev-parse", "HEAD"]),
+        git(root, &["rev-parse", "HEAD"])
+    );
+    let again = call(root, &["worktree", "create", "--attempt", &id], 0);
+    assert_eq!(again["created"], false, "{again}");
+    assert_eq!(again["worktree"], created["worktree"]);
+    call(root, &["attempt", "record", &id, "--status", "running"], 0);
+    assert_eq!(worktree_count(root), 2);
+
+    // Another clone of the work checks out the existing branch, never a fresh one.
+    write(&path, "src/a.txt", "a\n");
+    git(&path, &["add", "."]);
+    git(&path, &["commit", "-qm", "implement a"]);
+    let head = git(&path, &["rev-parse", "HEAD"]);
+    git(root, &["worktree", "remove", path.to_str().unwrap()]);
+    let scratch = tempfile::tempdir().unwrap();
+    let elsewhere = scratch.path().join("elsewhere");
+    call(
+        root,
+        &[
+            "worktree",
+            "create",
+            "--attempt",
+            &id,
+            "--path",
+            elsewhere.to_str().unwrap(),
+        ],
+        0,
+    );
+    assert_eq!(git(&elsewhere, &["rev-parse", "HEAD"]), head);
+    call(root, &["verify", "run", "--story", "S-a"], 0);
+}
+
+#[test]
+fn reconciling_creates_no_worktree_until_verification_needs_one() {
+    let d = project(&["a"], "test -d src");
+    let root = d.path();
+    write(root, "src/a.txt", "a\n");
+    git(root, &["add", "."]);
+    git(root, &["commit", "-qm", "a, outside AEP"]);
+    let commit = git(root, &["rev-parse", "HEAD"]);
+    call(
+        root,
+        &[
+            "story",
+            "reconcile",
+            "S-a",
+            "--commit",
+            &commit,
+            "--by",
+            "owner",
+            "--outside-aep",
+        ],
+        0,
+    );
+    git(root, &["add", "."]);
+    git(root, &["commit", "-qm", "reconcile"]);
+    assert_eq!(worktree_count(root), 1);
+    let branches = git(root, &["branch", "--list", "aep/import-*"]);
+    assert!(branches.is_empty(), "{branches}");
+
+    call(root, &["verify", "run", "--story", "S-a"], 0);
+    assert_eq!(worktree_count(root), 2);
+    let branches = git(root, &["branch", "--list", "aep/import-*"]);
+    assert!(!branches.is_empty());
 }
