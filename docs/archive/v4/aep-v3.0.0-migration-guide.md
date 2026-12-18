@@ -7,14 +7,14 @@ split product context.
 
 The evidence-backed path is v2.5.0 → v3.0.0. Repositories on an earlier v2 release
 must also review the cumulative release notes between their pin and v2.5.0; do not
-assume the Project B audit covers an older local schema or custom workflow fork.
+assume the downstream compatibility audit covers an older local schema or custom workflow fork.
 
 The migration is a **skill re-pin plus a controlled runtime cutover**. It is not a
 product-context data migration. Do not rewrite stories, layers, calibration files,
 or autopilot state merely to adopt v3.0.0.
 
-For the concrete evidence behind these instructions, see the
-[Project B v2.5.0 → v3.0.0 compatibility audit](audits/2026-07-15-project-b-v2.5.0-to-v3.0.0-compatibility.md).
+The concrete evidence behind these instructions came from a downstream
+v2.5.0 → v3.0.0 compatibility audit, which is not published.
 
 ## Migration Contract
 
@@ -544,25 +544,6 @@ trail and avoids destroying canary work. Because the migration PR excludes produ
 data, rollback should affect only installed skills, layout entries, the lockfile,
 and the prose pin.
 
-## Project B-specific Cutover Gate
-
-The July 15 compatibility audit found Project B structurally compatible with v3.0.0,
-but not yet at a safe runtime cutover boundary. Before applying this guide there:
-
-1. Finish, merge, and wrap `FIX-L31-DOGFOOD-SECRETS-001` on v2.5.0.
-2. Reconcile its pending canonical story state with the active runtime signal.
-3. Resolve or explicitly map its missing `e2e-verification` module reference.
-4. Confirm the active workspace map and tick lock are empty.
-5. Inspect all 29 registered worktrees; do not delete them in bulk.
-6. Remove the lock-only `aep-testing-guide` object during the re-pin.
-7. Keep all product-context YAML byte-for-byte unchanged.
-8. After merge, prove the Layer 31 gate and rehearse Layer 32 dispatch read-only
-   before resuming autopilot.
-
-The audit also found stale module/activity references concentrated in terminal
-history. Those are cleanup findings, not reasons to mutate history inside the v3
-migration PR.
-
 ## Final Checklist
 
 - [ ] Old-pin story is terminal and wrapped.
@@ -590,4 +571,3 @@ migration PR.
 - [Build convergence pipeline](decisions/build-convergence-pipeline.md)
 - [Deterministic orchestration](decisions/deterministic-orchestration.md)
 - [Lean skills refactor plan](plans/2026-07-14-lean-skills-refactor.md)
-- [Project B compatibility audit](audits/2026-07-15-project-b-v2.5.0-to-v3.0.0-compatibility.md)

@@ -454,9 +454,91 @@ pub fn container_members<'a>(container: &'a Record, records: &'a [Record]) -> Ve
 /// Non-blocking observations about record structure. These never reject a
 /// write; `check` reports them with `severity: warning` so an agent can
 /// complete a container before relying on it.
+/// Whether text holds a path that only means something on one machine: a home
+/// directory (`/Users/<name>`, `/home/<name>`) or a Windows drive path.
+pub fn local_path(text: &str) -> bool {
+    let home = ["/Users/", "/home/"].iter().any(|prefix| {
+        text.match_indices(prefix).any(|(i, _)| {
+            let before = text[..i].chars().last();
+            let boundary = before.is_none_or(|c| !c.is_alphanumeric() && c != '.' && c != '/');
+            let name = text[i + prefix.len()..].chars().next();
+            boundary && name.is_some_and(|c| c.is_alphanumeric() || c == '_')
+        })
+    });
+    let bytes = text.as_bytes();
+    let drive = bytes.windows(3).enumerate().any(|(i, w)| {
+        w[0].is_ascii_alphabetic()
+            && w[1] == b':'
+            && w[2] == b'\\'
+            && (i == 0 || !bytes[i - 1].is_ascii_alphanumeric())
+    });
+    home || drive
+}
+fn local_path_fields(value: &Value, field: &str, out: &mut BTreeSet<String>) {
+    match value {
+        Value::String(s) if local_path(s) => {
+            out.insert(field.to_string());
+        }
+        Value::Array(items) => items.iter().for_each(|v| local_path_fields(v, field, out)),
+        Value::Object(map) => map
+            .iter()
+            .for_each(|(k, v)| local_path_fields(v, &format!("{field}.{k}"), out)),
+        _ => {}
+    }
+}
+/// Fields of a record that hold a machine-local path. Output captured from a
+/// check run (`result`, `execution_error`) is kept as recorded and not reported.
+pub fn local_paths(r: &Record) -> Vec<String> {
+    let mut out = BTreeSet::new();
+    for (field, text) in [("title", &r.title), ("description", &r.description)] {
+        if local_path(text) {
+            out.insert(field.to_string());
+        }
+    }
+    if r.paths.iter().any(|p| local_path(p)) {
+        out.insert("paths".into());
+    }
+    for (key, value) in &r.data {
+        if r.kind == Kind::Evidence && ["result", "execution_error"].contains(&key.as_str()) {
+            continue;
+        }
+        if r.kind == Kind::Attempt
+            && ["worktree", "store"].contains(&key.as_str())
+            && value
+                .as_str()
+                .is_some_and(|p| p.starts_with('/') || local_path(p))
+        {
+            out.insert(key.clone());
+            continue;
+        }
+        local_path_fields(value, key, &mut out);
+    }
+    out.into_iter().collect()
+}
 pub fn advisories(records: &[Record]) -> Vec<Diagnostic> {
     let mut out = vec![];
     for r in records {
+        let fields = local_paths(r);
+        if !fields.is_empty() {
+            let fix = if r.kind == Kind::Attempt
+                && fields
+                    .iter()
+                    .all(|f| ["worktree", "store"].contains(&f.as_str()))
+            {
+                "run `aep attempt clear-paths --dry-run`, then without --dry-run".to_string()
+            } else {
+                "replace it with a path relative to the repository, or remove it".to_string()
+            };
+            out.push(Diagnostic::warning(
+                "local_path",
+                Some(&r.id),
+                format!(
+                    "{} holds a path from one machine in {}; {fix}",
+                    r.kind.name(),
+                    fields.join(", ")
+                ),
+            ));
+        }
         if matches!(r.kind, Kind::Layer | Kind::Wave)
             && !["superseded", "cancelled"].contains(&r.status.as_str())
             && container_members(r, records).is_empty()

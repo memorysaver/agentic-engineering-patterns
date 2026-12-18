@@ -358,28 +358,24 @@ pub fn facts(s: &Store, snap: &Snapshot) -> Result<Value> {
         .ok()
         .and_then(|s| s.lines().next().and_then(|l| l.trim().parse::<i64>().ok()))
         .map(|secs| today() - secs.div_euclid(86_400));
-    let worktrees: Vec<String> = git(root, &["worktree", "list", "--porcelain"])
-        .map(|s| {
-            s.lines()
-                .filter_map(|l| l.strip_prefix("worktree "))
-                .skip(1)
-                .map(String::from)
-                .collect()
-        })
-        .unwrap_or_default();
+    // Attempts record their branch, not a local path: a checkout under
+    // .aep/worktrees/ is an orphan when no running attempt holds its branch.
+    let worktrees = crate::workflow::worktree_branches(root);
     let running: Vec<&Record> = records
         .iter()
         .filter(|r| r.kind == Kind::Attempt && r.status == "running")
         .collect();
-    let running_worktrees: Vec<&str> = running.iter().filter_map(|r| r.text("worktree")).collect();
-    let orphan_worktrees: Vec<&String> = worktrees
+    let running_branches: Vec<&str> = running.iter().filter_map(|r| r.text("branch")).collect();
+    let orphan_worktrees: Vec<String> = worktrees
         .iter()
-        .filter(|w| {
-            w.contains("/.aep/worktrees/")
-                && !running_worktrees
-                    .iter()
-                    .any(|r| w.ends_with(r) || r.ends_with(w.as_str()))
+        .skip(1)
+        .filter(|(path, branch)| {
+            path.to_string_lossy().contains("/.aep/worktrees/")
+                && !branch
+                    .as_deref()
+                    .is_some_and(|b| running_branches.contains(&b))
         })
+        .map(|(path, _)| path.to_string_lossy().to_string())
         .collect();
     let oldest_running_days = running
         .iter()
@@ -496,7 +492,7 @@ pub fn facts(s: &Store, snap: &Snapshot) -> Result<Value> {
             "dirty_files": dirty,
             "unpushed_commits": unpushed,
             "oldest_unpushed_days": oldest_unpushed_days,
-            "worktrees": worktrees.len(),
+            "worktrees": worktrees.len().saturating_sub(1),
             "orphan_attempt_worktrees": orphan_worktrees,
             "running_attempts": running.len(),
             "oldest_running_attempt_days": oldest_running_days,

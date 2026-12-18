@@ -227,12 +227,12 @@ Items 1-2 are the **minimum viable lesson system**. Items 3-4 close the feedback
 
 ## Appendix: Evidence from Layer 0
 
-| Observation                                        | Classification | Evidence                                                                |
-| -------------------------------------------------- | -------------- | ----------------------------------------------------------------------- |
-| LR-003 needed bootstrap resent                     | Process        | Workspace agent sat at idle prompt — permission or initialization stall |
-| LR-007 signal showed `in_review` but PR was merged | Process        | Signal staleness — cross-check via `gh pr view` caught it               |
-| No landing page after Layer 0                      | Polish         | Functional walking skeleton but no public face                          |
-| Auth pages generic                                 | Polish         | Better Auth forms work but look default                                 |
-| Dashboard lacks daemon detail                      | Polish         | List view only, no connection status or actions                         |
-| All 17 stories completed first attempt             | Cost           | S stories: 1-2 ticks, M stories: 2-4 ticks, 0 retries                   |
-| Concurrency rarely hit limit of 5                  | Cost           | Dependency serialization kept typical concurrency at 1-3                |
+| Observation                                   | Classification | Evidence                                                                |
+| --------------------------------------------- | -------------- | ----------------------------------------------------------------------- |
+| One story needed bootstrap resent             | Process        | Workspace agent sat at idle prompt — permission or initialization stall |
+| A signal showed `in_review` but PR was merged | Process        | Signal staleness — cross-check via `gh pr view` caught it               |
+| No landing page after Layer 0                 | Polish         | Functional walking skeleton but no public face                          |
+| Auth pages generic                            | Polish         | Better Auth forms work but look default                                 |
+| Dashboard lacks detail                        | Polish         | List view only, no status or actions                                    |
+| All 17 stories completed first attempt        | Cost           | S stories: 1-2 ticks, M stories: 2-4 ticks, 0 retries                   |
+| Concurrency rarely hit limit of 5             | Cost           | Dependency serialization kept typical concurrency at 1-3                |

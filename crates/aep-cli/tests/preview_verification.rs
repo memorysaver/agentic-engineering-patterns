@@ -106,7 +106,18 @@ fn prepared(root: &Path) -> (String, PathBuf) {
     );
     assert_eq!(data["worker_started"], false);
     let id = data["attempt"]["record"]["id"].as_str().unwrap().into();
-    let path = PathBuf::from(data["worktree"].as_str().unwrap());
+    // The worktree is created when work starts (#116).
+    let created = call(
+        root,
+        &[
+            "worktree",
+            "create",
+            "--attempt",
+            data["attempt"]["record"]["id"].as_str().unwrap(),
+        ],
+        0,
+    );
+    let path = PathBuf::from(created["worktree"].as_str().unwrap());
     write(&path, "src/result.txt", "result\n");
     git(&path, &["add", "."]);
     git(&path, &["commit", "-qm", "implement result"]);
@@ -350,7 +361,16 @@ fn replacing_an_attempt_cannot_drop_the_storys_known_review_findings() {
         ],
         0,
     );
-    let worker = PathBuf::from(started["worktree"].as_str().unwrap());
+    // Recording the start creates the worktree (#116).
+    assert!(started["worktree"].is_null(), "{started}");
+    let retry = started["attempt"]["record"]["id"].as_str().unwrap();
+    call(
+        root,
+        &["attempt", "record", retry, "--status", "running"],
+        0,
+    );
+    let inspected = call(root, &["worktree", "inspect", "--attempt", retry], 0);
+    let worker = PathBuf::from(inspected["worktree"].as_str().unwrap());
     write(&worker, "src/result.txt", "Result with metadata\n");
     git(&worker, &["add", "."]);
     git(&worker, &["commit", "-qm", "Retry with metadata"]);

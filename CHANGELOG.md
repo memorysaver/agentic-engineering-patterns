@@ -14,6 +14,14 @@ See [project release rules](project-rules/release.md).
 This file records AEP releases. A downstream project's ledger records its own
 product work, integration evidence, and release history.
 
+## [Unreleased]
+
+- **Records carry no machine-local path:** `aep dispatch start` and `aep story reconcile` no longer write the attempt's `worktree` path or the shared `store` path into the committed attempt record. AEP finds an attempt's worktree as the checkout that has the attempt's branch, so records keep working in another clone, on another machine, or after `git worktree move`. Paths written by 5.0.x are still read when no checkout has the branch, and a missing worktree is reported with its branch name. (#115)
+- **`aep attempt clear-paths`:** removes the `worktree` and `store` paths that 5.0.x wrote into attempt records, as one transaction; `--dry-run` lists what would change. Read commands never rewrite records, and captured check output and Git history are left as recorded. (#115)
+- **`aep check` warns about local paths:** a home-directory or Windows drive path in any record field is reported as a `local_path` warning naming the fields; it does not fail the check. Output captured from check runs is not reported. (#115)
+- **Worktrees are created when work needs them:** `aep dispatch start` records the claim's base and branch and creates no worktree unless `--worktree` is given. `aep worktree create --attempt <id> [--path <dir>]` creates it when work starts and returns the launch request; `aep attempt record <id> --status running` creates it too. A claim cancelled before work starts leaves no worktree or branch. `aep story reconcile` (also `--outside-aep`) no longer creates a worktree and branch for the inspection attempt; `aep verify run` creates it at the inspected commit if verification is ever run. An existing branch is always checked out as it is, so a worktree can be recreated in another clone without losing work. `aep eval` now matches attempt worktrees to running attempts by branch. (#116)
+- **Roadmap and docs:** the roadmap now matches what has shipped through 5.0.5 and sets 5.1 to records you can carry and trust (#115, #116, #111). Notes from private downstream projects were removed from the published audits, lessons and examples.
+
 ## [5.0.5] — 2026-12-17
 
 5.0.5 unblocks work that landed in a different order or outside AEP. Nothing new is stored outside existing records' data, so a 5.0.4 CLI still reads every project 5.0.5 writes.
@@ -106,7 +114,7 @@ First native release. `aep` is a single Rust binary with embedded guidance; it r
 - Redesign the clap CLI for human-readable help, status, context and operation results. Keep complete structured responses behind `--json`; preserve exit codes and mutation behavior. No TUI is added.
 - Replace the unreleased `aep skills` command family with `aep --skill [NAME] [--ref NAME]`. The default emits a complete SKILL.md entrypoint; named procedures/references emit exact Markdown without metadata footers. Update active entrypoints and embedded guidance together.
 
-- Exercise isolated downstream adoption in Project B, Project A and Project C. Preserve binary migration evidence and legacy hold states; map overlapping story/OpenSpec IDs with source-scoped provenance. Record project-specific cutover gaps separately from CLI fixture success.
+- Exercise isolated adoption in three downstream projects. Preserve binary migration evidence and legacy hold states; map overlapping story/OpenSpec IDs with source-scoped provenance. Record project-specific cutover gaps separately from CLI fixture success.
 
 - Add the native Rust CLI, embedded skill catalog/references, local procedure discovery, short AGENTS.md entrypoint, and tracked project configuration.
 - Introduce project-ledger, project-roadmap/decisions, project-rules, and lesson-learned stores with versioned records, graph checks, revision conflicts, and transaction recovery.
@@ -466,9 +474,9 @@ ships is what survived that: the deterministic half.
   such.** Two independent evaluations failed it — not on machinery, which
   passes, but on prose asserting more than the facts carried. Its per-layer
   regeneration trigger is unbuilt; today it generates per invocation, which the
-  decision doc identifies as the central design error. Findings and a generated
-  example are committed at `docs/human-alignment/example-project-b/` as evidence,
-  not as a model to copy. Use the pulse.
+  decision doc identifies as the central design error. The findings and the
+  generated example brief came from a downstream project and are no longer
+  published; they were evidence, not a model to copy. Use the pulse.
 
 ### Notes
 
@@ -488,14 +496,14 @@ hidden/deprecated alias absent from the documented command set — the supported
 staged-scan form is `gitleaks git --staged`. This is a doc-string example only
 (the scaffolder renders `{{SECRET_SCAN_CMD}}` from the project's actual tooling,
 and no shipped script executes the comment), but it seeded the deprecated form
-into consumers (surfaced by the Project A v3.2.0 Phase-3 review). Re-pin to `@v3.2.1`
+into consumers (surfaced by a downstream v3.2.0 Phase-3 review). Re-pin to `@v3.2.1`
 before the remaining consumer migrations so they inherit the durable form.
 
 ### Fixed
 
 - **`policy.md.tmpl` `secret_scan` example** — `gitleaks protect --staged` →
-  `gitleaks git --staged --redact --no-banner`, matching the form Project D and
-  project-b already settled on
+  `gitleaks git --staged --redact --no-banner`, matching the form downstream projects
+  had already settled on
   (`skills/project-setup/e2e-skill-scaffolding/templates/policy.md.tmpl`).
 
 ## [3.2.0] - 2026-07-16
@@ -826,7 +834,7 @@ confirmed and fixed):
 ## [2.7.0] - 2026-07-10
 
 **Build-convergence pipeline + deterministic orchestration** — one release
-implementing both decision docs upstreamed from Project D's 21-layer run:
+implementing both decision docs upstreamed from a downstream project's 21-layer run:
 [`docs/decisions/build-convergence-pipeline.md`](docs/archive/v4/decisions/build-convergence-pipeline.md)
 and
 [`docs/decisions/deterministic-orchestration.md`](docs/archive/v4/decisions/deterministic-orchestration.md).

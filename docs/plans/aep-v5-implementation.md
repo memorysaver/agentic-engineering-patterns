@@ -1,5 +1,7 @@
 # AEP 5.0 implementation
 
+Status: historical. This plan covered building 5.0, which shipped as `5.0.0-preview.1` and then as the stable 5.0.x line; the unchecked items below record what this plan left open at the time. Current plans are in the [roadmap](../../ROADMAP.md).
+
 Implement the merged [5.0 design](../decisions/aep-v5-rust-cli-architecture.md) on `feat/aep-5-native-cli`. Agent reasoning selects skills and work order. Rust serves content, maintains records, evaluates declared constraints, and executes requested operations.
 
 - [x] Native workspace, JSON/exit contract, versioned records, graph checks.

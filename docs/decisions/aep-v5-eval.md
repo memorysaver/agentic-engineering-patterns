@@ -1,7 +1,7 @@
 # AEP v5：`aep eval`，中立的工程品質監看
 
 狀態：已接受並實作第一版（2026-09-18，使用者提出；原名 `aep watch`，改名 `aep eval`）。四個開放決策使用者都選建議方案：`~/.aep` 同時是安裝腳本的家目錄、`eval` 是第九個內建 skill、`watch` 在 Herdr 下預設 spawn、第一版包含 snapshot／report／skill／watch。
-相關：[migration 乾淨度](aep-v5-migration-cleanliness.md)、[layer／wave 封裝](aep-v5-layer-wave-encapsulation.md)、[結構優先的判斷原則](../lessons/2026-09-17-project-a-layer-20-design-rounds.md)
+相關：[migration 乾淨度](aep-v5-migration-cleanliness.md)、[layer／wave 封裝](aep-v5-layer-wave-encapsulation.md)、結構優先的判斷原則（下游觀察，未公開）
 
 ## 目的
 

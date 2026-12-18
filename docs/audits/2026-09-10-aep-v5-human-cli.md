@@ -1,6 +1,6 @@
 # Human-readable CLI verification
 
-2026-09-10; local 5.0.0-preview.1 candidate. [Decision](../decisions/aep-v5-human-cli.md), [machine evidence](evidence/2026-09-10-human-cli-trial.json).
+2026-09-10; local 5.0.0-preview.1 candidate. [Decision](../decisions/aep-v5-human-cli.md). The machine evidence came from downstream projects and is not published.
 
 ## Result
 
@@ -14,8 +14,8 @@ Independent review found two presentation defects: saved failed verification loo
 
 The copied release binary (SHA-256 `dcf177ca0c90eb99e991eaf87130b8a7e0444e9bed13b6f2e50b9e7f393008dd`) passed the disposable legacy migration/native-write probe. Its fixture was removed, retained sources stayed unchanged, and the executable served guidance outside this checkout.
 
-Each real project ran nine successful commands: help, root skill, project verification skill, doctor, text status, JSON status, check, migration verification and dry-run init. Before/after hashes of all Git-listed tracked and nonignored untracked files matched: Project B 4,805; Project A 2,631; Project C 2,987. Status summaries were bounded and preserved readiness constraints. The machine evidence records exact commands, exit codes and line counts; full transcripts remain under `~/.local/share/aep/trials/2026-09-10-human-cli-live/`.
+Each of three real downstream projects ran nine successful commands: help, root skill, project verification skill, doctor, text status, JSON status, check, migration verification and dry-run init. Before/after hashes of all Git-listed tracked and nonignored untracked files matched in every project. Status summaries were bounded and preserved readiness constraints. The machine evidence records exact commands, exit codes and line counts; full transcripts remain local and are not published.
 
-Active AGENTS, rules and host adapters in all three migration branches now use `aep --skill`. Independent review confirmed that the 28 edits only replace command names; all four edited TOML files parse and the Project C skill frontmatter is unchanged. Historical imported sources were retained. Project A and Project C `bun run check` passed, retaining their existing exact-content formatting debt boundaries (86 and 45 files). Project C operational-truth validation passed. These interface checks do not establish product acceptance, exercise external providers or change the paused Project C worktree.
+Active AGENTS, rules and host adapters in all three migration branches now use `aep --skill`. Independent review confirmed that the 28 edits only replace command names; all four edited TOML files parse and the one edited project skill's frontmatter is unchanged. Historical imported sources were retained. Two projects' own check commands passed, retaining their existing formatting debt boundaries; one project's own validation also passed. These interface checks do not establish product acceptance, exercise external providers or change a paused downstream worktree.
 
 This is a local preview installation and archive, not a tagged/public release. Previous preview audit hashes continue to identify the old binary; the new artifact lives in a checksum-specific build directory.

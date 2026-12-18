@@ -106,7 +106,18 @@ fn prepared(root: &Path) -> (String, PathBuf) {
     );
     assert_eq!(data["worker_started"], false);
     let id = data["attempt"]["record"]["id"].as_str().unwrap().into();
-    let path = PathBuf::from(data["worktree"].as_str().unwrap());
+    // The worktree is created when work starts (#116).
+    let created = call(
+        root,
+        &[
+            "worktree",
+            "create",
+            "--attempt",
+            data["attempt"]["record"]["id"].as_str().unwrap(),
+        ],
+        0,
+    );
+    let path = PathBuf::from(created["worktree"].as_str().unwrap());
     write(&path, "src/result.txt", "result\n");
     git(&path, &["add", "."]);
     git(&path, &["commit", "-qm", "implement result"]);

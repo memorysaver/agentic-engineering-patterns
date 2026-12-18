@@ -136,7 +136,7 @@ Directions are generated based on the product's persona and category. The skill 
 3. **Note strengths and risks** for each direction relative to the target persona
 4. **Suggest 3 directions** — the human may choose one, hybridize, or ignore all three
 
-For a developer tool like Project B (terminal-adjacent, security-conscious audience), example directions might span:
+For a developer tool (terminal-adjacent, security-conscious audience), example directions might span:
 
 | Direction         | Mood                                                     | References                 |
 | ----------------- | -------------------------------------------------------- | -------------------------- |
@@ -237,7 +237,7 @@ Stored at **repo root** alongside `product-context.yaml`. This is the authoritat
 
 ```yaml
 schema: v1
-project: project-b-run
+project: my-project
 calibrated_at: "2026-04-03"
 calibrated_from_layer: 0.5
 
@@ -543,12 +543,12 @@ Items 1-3 are the **minimum viable `/calibrate` skill**. Items 4-5 close the int
 
 ---
 
-## Appendix: Evidence from Layer 0
+## Appendix: Evidence from a downstream Layer 0
 
 | Observation                                             | Impact                                                                           | Solution                                                |
 | ------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| No landing page after 17 stories shipped                | Product has no public face. Cannot share or demo.                                | LR-P01 landing page story, needs visual direction       |
-| Auth pages are generic Better Auth defaults             | First interaction with product looks unbranded                                   | LR-P02 auth polish story, needs brand identity          |
-| Dashboard shows daemon list only                        | No connection status, no actions, no session history                             | LR-P03 dashboard detail story, needs layout direction   |
+| No landing page after 17 stories shipped                | Product has no public face. Cannot share or demo.                                | Landing page story, needs visual direction              |
+| Auth pages are generic library defaults                 | First interaction with product looks unbranded                                   | Auth polish story, needs brand identity                 |
+| Dashboard shows a bare list only                        | No status, no actions, no history                                                | Dashboard detail story, needs layout direction          |
 | Agents consistently produce "functional but generic" UI | Structural property, not a bug. Agents optimize for correctness, not aesthetics. | Design context artifact gives agents visual constraints |
 | Layer 0 + 0.5 = first release                           | The combined result is the MVP that users actually see                           | Design calibration must happen BEFORE .5 implementation |

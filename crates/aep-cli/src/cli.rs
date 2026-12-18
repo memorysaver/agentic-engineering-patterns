@@ -351,10 +351,18 @@ pub enum Dispatch {
 }
 #[derive(Debug, Subcommand)]
 pub enum Worktree {
-    /// Inspect the recorded worktree and current Git state.
+    /// Inspect the attempt's worktree (the checkout that has its branch) and current Git state.
     Inspect {
         #[arg(long)]
         attempt: String,
+    },
+    /// Create the attempt's worktree when this clone has none; prints the launch request.
+    Create {
+        #[arg(long)]
+        attempt: String,
+        /// Where to create it; defaults to .aep/worktrees/<attempt> in the store.
+        #[arg(long)]
+        path: Option<PathBuf>,
     },
 }
 #[derive(Debug, Subcommand)]
@@ -391,6 +399,9 @@ pub enum Attempt {
         #[arg(long)]
         expect: String,
     },
+    /// Remove machine-local paths (`worktree`, `store`) that AEP 5.0.x wrote into
+    /// attempt records. Worktrees are found by branch; preview with --dry-run.
+    ClearPaths,
 }
 #[derive(Debug, Clone, Copy, ValueEnum)]
 pub enum AttemptStatus {

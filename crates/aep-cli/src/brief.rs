@@ -73,7 +73,7 @@ pub fn run(s: &Store, snap: &Snapshot) -> Result<Outcome> {
 fn next_step(s: &Store, snap: &Snapshot, stories: &[&Record]) -> Value {
     if let Some(a) = aep_core::active_attempts(&snap.records).first() {
         let story = a.refs.first().cloned().unwrap_or_default();
-        return json!({"step":"resume","story":story,"attempt":a.id,"attempt_status":a.status,"worktree":a.text("worktree"),
+        return json!({"step":"resume","story":story,"attempt":a.id,"attempt_status":a.status,"worktree":crate::workflow::locate_worktree(s, a).ok().flatten(),
             "detail":format!("Resume {story} in its attempt {} ({})", a.id, a.status),
             "command":format!("aep context {story}")});
     }

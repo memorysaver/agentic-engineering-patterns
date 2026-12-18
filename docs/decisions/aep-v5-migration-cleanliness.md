@@ -1,7 +1,7 @@
 # AEP v5：把專案 migrate 乾淨，以及沒有用過 AEP 的專案
 
 狀態：提案（2026-09-18，使用者要求 review 三個 downstream 專案的 migration 之後整理）。downstream 專案以 A／B／C 代稱；具體識別資訊只保留在本機證據目錄。
-相關：[preview 採用與雙版本並存](aep-v5-preview-adoption.md)、[v4 sunset](aep-v4-sunset.md)、[原始專案遷移紀錄](../audits/2026-09-10-aep-v5-live-migrations.md)、[layer／wave 封裝](aep-v5-layer-wave-encapsulation.md)
+相關：[preview 採用與雙版本並存](aep-v5-preview-adoption.md)、[v4 sunset](aep-v4-sunset.md)、原始專案遷移紀錄（含 downstream 細節，未公開）、[layer／wave 封裝](aep-v5-layer-wave-encapsulation.md)
 
 ## 使用者的定義
 
@@ -73,5 +73,5 @@
 
 ## 執行紀錄
 
-- 2026-09-18：使用者授權「直接幫我移除 v4，簡化 AGENTS.md」。先改 CLI（PR #39，build `dc7aaf75e0028de9`）：`migrate verify` 接受只有 `aep --skill` 入口的 AGENTS.md；`init` 對已有 migration receipt 的專案不再視為 legacy；migrate 指引加入清理段落。接著在三個專案各做一次提案 A 的前半：移除 `.agents/skills/aep-*` 與 `.claude/skills/aep-*` 共 48 個目錄、`skills-lock.json` 的 24 筆 aep 條目，AGENTS.md 換成兩句入口，以原生 decision `aep-v4-removal`（`--by memorysaver`，三筆事件都帶 `--note`）記錄授權。每個專案清理後 `aep check`、`aep migrate verify`、`aep doctor` 通過，`aep --skill` 只列 8 個內建加專案自己的 skill，`init --dry-run` 無變更。三個專案各一個 commit，約 450 個檔案、65,470 行刪除；未 push。receipt 內的 legacy sources（openspec、product-context.yaml、product、project-convention、lessons-learned）與 host hook 設定未動，因為 `migrate verify` 仍以它們的 digest 為準；這部分留給提案 A 的 cleanup receipt。證據在 `~/.local/share/aep/trials/2026-09-18-v4-removal/`。
+- 2026-09-18：使用者授權「直接幫我移除 v4，簡化 AGENTS.md」。先改 CLI（PR #39，build `dc7aaf75e0028de9`）：`migrate verify` 接受只有 `aep --skill` 入口的 AGENTS.md；`init` 對已有 migration receipt 的專案不再視為 legacy；migrate 指引加入清理段落。接著在三個專案各做一次提案 A 的前半：移除 `.agents/skills/aep-*` 與 `.claude/skills/aep-*` 共 48 個目錄、`skills-lock.json` 的 24 筆 aep 條目，AGENTS.md 換成兩句入口，以原生 decision `aep-v4-removal`（`--by memorysaver`，三筆事件都帶 `--note`）記錄授權。每個專案清理後 `aep check`、`aep migrate verify`、`aep doctor` 通過，`aep --skill` 只列 8 個內建加專案自己的 skill，`init --dry-run` 無變更。三個專案各一個 commit，約 450 個檔案、65,470 行刪除；未 push。receipt 內的 legacy sources（openspec、product-context.yaml、product、project-convention、lessons-learned）與 host hook 設定未動，因為 `migrate verify` 仍以它們的 digest 為準；這部分留給提案 A 的 cleanup receipt。證據保留在本機、未公開。
 - 使用者另外指定一個只有 Git 歷史、未用過 AEP 的專案作為提案 C 的實驗對象，待進行。
