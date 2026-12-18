@@ -2,11 +2,19 @@
 
 What we plan to build next, described by what you get. This is a plan, not a promise: order, scope and version numbers can change as we learn. Feedback is welcome. If something here matters to you, or something you need is missing, [open an issue](https://github.com/memorysaver/agentic-engineering-patterns/issues).
 
-Current release: **5.0.5**. Shipped changes are listed in the [changelog](CHANGELOG.md).
+Current release: **5.1.0**. Shipped changes are listed in the [changelog](CHANGELOG.md).
 
 ## Already shipped
 
-Several items from earlier versions of this roadmap shipped in 5.0.x patch releases:
+**5.1: records you can carry and trust.** AEP's records are committed to your repository, and 5.1 keeps them correct once they leave the machine that wrote them:
+
+- **No local paths in records** ([#115](https://github.com/memorysaver/agentic-engineering-patterns/issues/115)): attempts no longer store the worktree's or the store's absolute path; AEP finds an attempt's worktree by its branch. `aep attempt clear-paths` removes paths written by 5.0.x, and `aep check` warns about local paths left in records.
+- **Worktrees only when work needs them** ([#116](https://github.com/memorysaver/agentic-engineering-patterns/issues/116)): dispatching or reconciling a story records its base and branch; the worktree is created when work starts or verification runs.
+- **Native CI provenance** ([#111](https://github.com/memorysaver/agentic-engineering-patterns/issues/111)): a check can confirm on GitHub or GitLab that it ran for exactly the candidate commit, record that run, and be checked again later with `aep evidence verify`.
+
+Upgrading a 5.0.x project: [5.0 to 5.1](docs/workflow/aep-v5-migration.md#50-to-51).
+
+Earlier roadmap items that shipped in 5.0.x patch releases:
 
 - **Retire planned work with the reason recorded**, and **mark one change as replaced by another**: `aep story|change|layer cancel --by <who> [--replaced-by <id>]` (5.0.3).
 - **Roadmap progress:** `aep status` and `aep context` show whether a roadmap record's linked work is not started, in progress or delivered (5.0.3). Storing a delivered or closed state on the record itself is still planned below.
@@ -15,16 +23,6 @@ Several items from earlier versions of this roadmap shipped in 5.0.x patch relea
 - **A clear answer at the parallel limit:** the capacity reason names the attempts holding the slots, and attempts whose story is integrated, released or cancelled no longer count (5.0.3).
 - **One read-only briefing:** `aep brief` shows where the project stands, drafts awaiting acceptance, the next step and recent decisions with their notes (5.0.3).
 - **Work done in a different order or outside AEP:** `aep attempt refresh-base` after a rebase, and `aep story reconcile --outside-aep` (5.0.5).
-
-## v5.1: Records you can carry and trust
-
-AEP's records are committed to your repository. 5.1 makes them stay correct once they leave the machine that wrote them: another clone, another computer, CI, or a reviewer who was not there.
-
-1. **No local paths in records** ([#115](https://github.com/memorysaver/agentic-engineering-patterns/issues/115)): attempts no longer store the worktree's or the store's absolute path. AEP finds an attempt's worktree by its branch, still reads attempts written by 5.0.x, and offers an explicit, previewable command to clear old paths. `aep check` warns about local paths left in records.
-2. **Worktrees only when work needs them** ([#116](https://github.com/memorysaver/agentic-engineering-patterns/issues/116)): dispatching or reconciling a story records its base and branch; the worktree is created when someone starts working or verification runs.
-3. **Native CI provenance** ([#111](https://github.com/memorysaver/agentic-engineering-patterns/issues/111)): a required check can carry verifiable evidence that it ran on CI for exactly the candidate commit, instead of only a label.
-
-Track progress on the [5.1 milestone](https://github.com/memorysaver/agentic-engineering-patterns/milestone/1).
 
 ## v5.2: Finish what you started
 

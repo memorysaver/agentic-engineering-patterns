@@ -35,3 +35,29 @@ AEP 5.0 retires OpenSpec commands, profile configuration, automatic import/expor
 ## Preview to stable 5.0
 
 Back up `.aep/config.toml`. Remove its retired `openspec_profile` key and change `cli_version` to `"5.0.1"`, preserving every other setting. This explicit configuration migration is required because 5.0 rejects unknown fields. Run `aep doctor` and `aep check`, inspect historical imported records and translate any remaining constraints into native rules and change contracts before resuming work. Prior receipts remain historical; rerun candidate verification with the new binary before delivery. The record schema remains 1; no old source files are deleted automatically.
+
+## 5.0 to 5.1
+
+A project's `.aep/config.toml` pins the CLI release it was written with. AEP writes only to a project whose pin has the same major and minor version as the running CLI, because a newer minor release may write records an older one does not understand. A 5.1 CLI therefore reads a 5.0.x project but refuses to change it, and after the pin moves to 5.1 a 5.0.x CLI refuses to change it too. Upgrade everyone who works in the repository, and any CI job that runs `aep`, at the same time.
+
+1. Install 5.1.0 (`npm i -g github:memorysaver/agentic-engineering-patterns#v5.1.0`, or the install script with `AEP_VERSION=v5.1.0`) and confirm `aep --version` prints `aep 5.1.0`.
+2. In `.aep/config.toml`, change the one `cli_version` line and nothing else:
+
+   ```diff
+   -cli_version = "5.0.5"
+   +cli_version = "5.1.0"
+   ```
+
+   The old value may be any 5.0.x release. 5.1 adds no required setting, so the rest of the file stays as it is.
+3. Remove the machine-local paths that 5.0.x wrote into attempt records. Preview first, then apply:
+
+   ```bash
+   aep attempt clear-paths --dry-run
+   aep attempt clear-paths
+   ```
+
+   The preview lists each attempt and the fields it would remove (`worktree`, `store`) and writes nothing. Applying removes them in one transaction. 5.1 finds an attempt's worktree by its branch, so attempts in progress keep working. A project without such paths reports `No attempt record stores a local path`.
+4. Run `aep check`. A `local_path` warning names any record field that still holds a home-directory or drive path, such as a path typed into a story by hand; edit those yourself. Check output captured in evidence is not reported and stays as recorded.
+5. Commit `.aep/config.toml` and the changed records together, for example `git commit -am "Upgrade AEP to 5.1"`.
+
+Git history is not rewritten: earlier commits keep the old paths. 5.1 also adds optional CI provenance for checks; nothing changes until a check declares a `provenance` policy (`aep --skill project --ref verification-setup`).
