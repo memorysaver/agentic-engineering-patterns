@@ -47,7 +47,18 @@ The evidence records the identity of the result under `provenance`: provider, ho
 
 Set `require_provenance_for = ["ci"]` under `[policy]` to stop counting evidence for that environment unless it carries provenance. `aep check` warns when no check could produce it.
 
-GitLab merged results pipelines (which test a different commit), child and downstream pipelines are not supported; a job in them is not found.
+### What provenance does not cover in 5.1
+
+AEP confirms a job only when it ran in the pipeline or run built for exactly the candidate commit. Some CI setups put the job somewhere else; AEP then records the check as `blocked` with the reason in `provenance_error`, and never as a pass.
+
+- **GitLab merged results pipelines and merge trains:** these test a temporary merge of the candidate with the target branch, a different commit from the candidate. If the project runs only such pipelines, AEP finds none for the candidate: `No pipeline on <project> for <commit>`. Run a branch pipeline (`push`) or a merge request pipeline without merged results for the candidate's commit, and list that source in `events`. Merge request pipelines that are not merged results run on the candidate's own commit and are supported (`events = ["merge_request_event"]`).
+- **GitLab child and downstream pipelines:** AEP reads the jobs of the candidate's own pipeline. A job that runs in a child pipeline (`trigger: include`) or another project's pipeline (`trigger: project`) is not among them: `Pipeline <id> has no job named <job>`. Name a job in the parent pipeline that runs after the child pipeline and fails when it fails, such as a trigger with `strategy: depend` followed by a job that `needs` it, or move the job into the parent pipeline.
+- **GitLab includes from outside the repository:** `include: remote`, `template`, `project` and `component` are fetched from elsewhere, so the candidate's commit cannot change them and AEP does not check them. Someone who can change those files can change how every candidate is judged. Pin them (`project` with a `ref` set to a tag or commit, a component with an exact version), or move the configuration into the repository so `include: local` brings it under protection.
+- **GitHub matrix and reusable-workflow jobs:** GitHub names each matrix job with its values, such as `test (ubuntu-latest)`, and a job from a reusable workflow as `<caller> / <job>`. `job` must match one name exactly. When no job has that name AEP reports `Run <id> has no job named <job>`; when several do, `Run <id> has more than one job named <job>; name one job exactly`. Name one full job, or add a job that `needs` the whole matrix and name that one.
+
+When a setup cannot meet these rules, two choices remain. A project verifier (`provider = "command"`, below) can query the pipeline its own way; its evidence says `assurance = "project-verifier"`. Or keep an ordinary check command without provenance, where `environment` stays a label; do not list that environment in `require_provenance_for`.
+
+### Other CI services
 
 For any other service, use `provider = "command"` with `verifier = ["sh", "scripts/ci/verify.sh"]`. AEP runs the verifier from the integration checkout, never the candidate's worktree, with `AEP_STORY`, `AEP_ATTEMPT`, `AEP_HEAD`, `AEP_FINGERPRINT` and `AEP_CHECK` in its environment. It must print exactly one JSON object with `provider`, `repository`, `run_id`, `head_sha` and `conclusion`, and may add `run_attempt`, `job`, `job_id`, `url`, `completed_at` and `event`; other keys are refused. `head_sha` must equal `AEP_HEAD`, and only `conclusion = "success"` passes. Such evidence is marked `assurance = "project-verifier"`, because AEP trusts the script's answer rather than asking the service itself.
 
