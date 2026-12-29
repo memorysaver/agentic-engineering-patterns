@@ -841,3 +841,81 @@ fn changelog_follows_the_latest_integration_of_a_story_reopened_twice() {
     assert_eq!(notes["excluded"][0]["id"], "S", "{notes}");
     assert_eq!(notes["excluded"][0]["reason"], "reopened after integration");
 }
+
+#[test]
+fn roadmap_update_names_missing_or_mismatched_preserved_fields() {
+    let dir = setup();
+    let root = dir.path();
+
+    record(
+        root,
+        "roadmap",
+        json!({
+            "kind": "roadmap",
+            "id": "RM-41",
+            "title": "Original roadmap",
+            "status": "draft",
+            "description": "Initial scope"
+        }),
+    );
+
+    let shown = call(root, &["roadmap", "show", "RM-41"], 0);
+    let rev = shown["revision"].as_str().unwrap().to_string();
+
+    // Partial update omitting created_at must name created_at as missing
+    let partial = tempfile::NamedTempFile::new().unwrap();
+    fs::write(
+        partial.path(),
+        json!({
+            "kind": "roadmap",
+            "id": "RM-41",
+            "title": "Updated roadmap",
+            "status": "draft",
+            "description": "Updated scope"
+        })
+        .to_string(),
+    )
+    .unwrap();
+    let msg = refused(
+        root,
+        &[
+            "roadmap",
+            "update",
+            "RM-41",
+            "--file",
+            partial.path().to_str().unwrap(),
+            "--expect",
+            &rev,
+            "--dry-run",
+        ],
+        2,
+    );
+    assert!(
+        msg.contains("created_at") && msg.contains("missing"),
+        "expected error to name missing created_at, got: {msg}"
+    );
+
+    // Update changing status while keeping created_at must name status
+    let mut changed_record = shown["record"].clone();
+    changed_record["status"] = json!("accepted");
+    let changed = tempfile::NamedTempFile::new().unwrap();
+    fs::write(changed.path(), changed_record.to_string()).unwrap();
+    let msg2 = refused(
+        root,
+        &[
+            "roadmap",
+            "update",
+            "RM-41",
+            "--file",
+            changed.path().to_str().unwrap(),
+            "--expect",
+            &rev,
+            "--dry-run",
+        ],
+        2,
+    );
+    assert!(
+        msg2.contains("status"),
+        "expected error to name mismatched status, got: {msg2}"
+    );
+}

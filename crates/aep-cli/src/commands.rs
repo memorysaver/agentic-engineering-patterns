@@ -716,14 +716,33 @@ fn records(
                 return Err(Error::conflict("Record revision changed"));
             }
             let r: Record = input(file)?;
-            if r.id != *id
-                || r.kind != kind
-                || r.status != old.status
-                || r.created_at != old.created_at
-            {
-                return Err(Error::input(
-                    "Update preserves ID, kind, status, and creation time",
+            let mut mismatches = Vec::new();
+            if r.id != *id {
+                mismatches.push(format!("id (expected {:?}, got {:?})", id, r.id));
+            }
+            if r.kind != kind {
+                mismatches.push(format!("kind (expected {:?}, got {:?})", kind, r.kind));
+            }
+            if r.status != old.status {
+                mismatches.push(format!(
+                    "status (expected {:?}, got {:?})",
+                    old.status, r.status
                 ));
+            }
+            if r.created_at != old.created_at {
+                match (&old.created_at, &r.created_at) {
+                    (Some(_), None) => mismatches.push("created_at (missing)".into()),
+                    (expected, got) => mismatches.push(format!(
+                        "created_at (expected {:?}, got {:?})",
+                        expected, got
+                    )),
+                }
+            }
+            if !mismatches.is_empty() {
+                return Err(Error::input(format!(
+                    "Update preserves ID, kind, status, and creation time: {}",
+                    mismatches.join(", ")
+                )));
             }
             if !["pending", "draft"].contains(&old.status.as_str()) {
                 return Err(Error::blocked(
