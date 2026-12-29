@@ -246,9 +246,12 @@ pub enum RecordAction {
     Record(Input),
     /// Update a draft using its expected revision.
     Update {
+        /// ID of the record to replace.
         id: String,
+        /// Complete YAML or JSON record. Use - for stdin.
         #[arg(long)]
         file: PathBuf,
+        /// Current revision from `show --json`.
         #[arg(long)]
         expect: String,
     },

@@ -514,6 +514,14 @@ fn each_kind_lists_only_the_operations_it_supports() {
     );
     assert!(human(root, &["decision", "supersede", "--help"]).contains("successor decision"));
     assert!(human(root, &["decision", "accept", "--help"]).contains("Person accepting"));
+    let update = human(root, &["roadmap", "update", "--help"]);
+    assert!(update.contains("ID of the record to replace"), "{update}");
+    assert!(update.contains("Complete YAML or JSON record"), "{update}");
+    assert!(update.contains("Use - for stdin"), "{update}");
+    assert!(
+        update.contains("Current revision from `show --json`"),
+        "{update}"
+    );
     assert!(human(root, &["--help"]).contains("runbook"));
 
     record(
